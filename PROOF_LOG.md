@@ -37,7 +37,7 @@ Bu dosya her teoremin kanıt denemelerini kaydeder: kaç kez denendiği, kanıt 
 
 **Kanıt satırları:** `specs/Lib.antt` içinde 4 tanım (`safe_byte`, `safe_text`, `color_code`, `Clean`), `proofs/Lib.antt` içinde 5 cevap (yorumlar ve içe aktarmalar dışında 16 satır), `src/` içinde 1 tür değişmezi ve 9 sözleşme maddesi.
 
-**Süre:** K3 başlangıç okuması 22:46, kanıtın geçtiği çalıştırmanın bitişi 23:02 (İstanbul), yaklaşık 16 dakika.
+**Süre:** K3 başlangıç okuması 22:46, kanıtın geçtiği çalıştırmanın bitişi 23:02, bitiş okuması 23:05 (İstanbul), yaklaşık 19 dakika. Kullanım 80 $'dan 83 $'a çıktı, yaklaşık 3 $.
 
 **Yardım:** Proje sahibinden yardım alınmadı.
 
