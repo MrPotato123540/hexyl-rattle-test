@@ -42,3 +42,14 @@ Görev tanımının 9. kuralı commit'lerde Claude imzası olmamasını istiyord
 ## 2026-12-22: Claude, depoda katkıda bulunan olarak görünür (düzeltme)
 
 Proje sahibi bir önceki kararı düzeltti: Claude'un yalnızca commit mesajındaki bir satırla değil, GitHub deposunun katkıda bulunanlar listesinde görünmesini istiyor. GitHub bu listeyi commit yazarlarından oluşturduğu için bundan sonraki commit'lerin yazarı Claude (`Claude <noreply@anthropic.com>`) oluyor. Commit'ler PR olarak açılıyor ve proje sahibi kendi hesabıyla birleştiriyor. Bu yüzden `Co-Authored-By` satırına artık gerek yok. Daha önce gönderilmiş commit'ler yeniden yazılmadı; onların yazarı proje sahibi olarak kalıyor.
+
+## 2026-12-22: B sürümü (bağımlılıksız Rust) çıkarıldı
+
+Görev tanımı, hexyl'in seçili bölümünü dış kütüphane kullanmadan Rust ile yeniden yazan bir B sürümü öngörüyordu. Proje sahibi Aşama 1'in başında bu sürümü çıkardı. Gerekçesi şu: B'nin cevaplayacağı sorular hexyl'in kendi çıktılarıyla cevaplanabilir; dış kütüphane kullanması bunu değiştirmez ve hexyl tarafında hiçbir şeyin sıfırdan yazılmasına gerek yoktur. Sıfırdan yazılacak tek şey Rattle sürümüdür (D). Bu kararla şunlar değişti:
+
+- B için yazılmış taslak kod depoya hiç gönderilmedi ve gönderilmeyecek.
+- B'nin kullanıldığı her karşılaştırma ve ölçüm artık değiştirilmemiş hexyl v0.17.0 (A) ile yapılıyor. A'nın komut satırı ayrıştırıcısı (clap) ve D'nin kapsamı dışında kalan özellikleri de taşıdığı, raporda her sayının yanında bu çekinceyle anılacak.
+- 9.1'deki hata ekleme deneyinde Rust tarafının hataları, atılacak bir dalda hexyl'in kendi koduna eklenecek ve hexyl'in kendi testlerine ve rastgele karşılaştırmaya karşı çalıştırılacak. Aynı anlamla eklenemeyen bir hata "uygulanamaz" olarak kaydedilecek.
+- Satır sayısı karşılaştırmaları A'nın ilgili kodu ile D arasında yapılacak.
+
+Aşama 0 belgelerinde B'den söz eden yerler o günün kaydı olarak değiştirilmeden bırakıldı.
