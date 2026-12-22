@@ -1,6 +1,6 @@
 # Durum
 
-**Son güncelleme:** 2026-12-23 (Aşama 3 sonu)
+**Son güncelleme:** 2026-12-23 (Aşama 4 sonu)
 
 Aşama 0 tamamlandı; belgeleri `docs/phase0/` altında.
 
@@ -12,4 +12,6 @@ Aşama 2 tamamlandı. Rattle sürümü `rattle/src/` altında sıfırdan yazıld
 
 Aşama 3 tamamlandı. Kanıtlı derleme `.github/workflows/rattle-proved.yml` iş akışında Bazel ile çalışıyor. Dört teorem aksiyomsuz kanıtlandı: K0 bellek güvenliği (çalıştırma 51152008977), K3 dosyanın terminale komut gönderememesi (51155295495), K1 çekirdeğin çıktısının `render` tanımına eşit olması (51169098950) ve K2a kısaltma kapalıyken `decode(render) = girdi` (51176176454). Ayrıntılar ve maliyetler `PROOF_LOG.md` ve `COST.csv` dosyalarında. Her adımda kanıtsız derleme hexyl'le karşılaştırıldı ve fark çıkmadı. `run`'ın standart çıktıya yazdığının `render`'a eşit olduğu (G/Ç katmanı) henüz kanıtlanmadı, testle doğrulandı.
 
-**Sıradaki adım:** Aşama 4: K2b (kısaltma açıkken, konum sütunu görünürse bayt kaybolmaz) ve bütçe kalırsa G/Ç katmanı.
+Aşama 4 tamamlandı. K2b, kısaltma açık ve konum sütunu görünürken `decode_squeezed(render) = girdi`, aksiyomsuz kanıtlandı (çalıştırma 51185538897, yaklaşık 8 $). G/Ç katmanı kanıtlanmadı, test edildi; gerekçesi `DECISIONS.md` dosyasında.
+
+**Sıradaki adım:** Aşama 5: 9.1 hata ekleme, 9.2 zararsız değişiklik, 9.3 sözleşme bozma deneyleri, ardından Bölüm 8'deki yan ölçümler ve rapor.
