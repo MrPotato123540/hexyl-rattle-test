@@ -96,3 +96,27 @@ Koşulları: `1 ≤ panels` (programın `Options` değişmezi bunu zaten sağlı
 **Yardım:** Proje sahibinden yardım alınmadı. Kanıtı yazmadan önce Rattle'ın sabitlenmiş commit'teki kütüphanesinden (`native.List`, `native.Bool`, `std.Bool`) önsav adlarını ve işleçlerin bağlanma yönünü (`++` ve `&&` sola bağlanıyor) okudum.
 
 **Takıldığım yer:** Takılmadım. Uzun eşitlik zincirlerini elle yazmak yerine küçük bir Python betiğiyle ürettim, böylece aynı terimlerin tekrarında yazım hatası olmadı. K1'de öğrenilen biçim (yakıt, adım önsavları) burada doğrudan işe yaradı.
+
+## K2b: Bayt kaybolmaz (kısaltma açık, konum sütunu görünür)
+
+**Sonuç:** Kanıtlandı, 2026-12-23. Çalıştırma 51185538897'de bütün kanıtlar denetlenerek geçti, aksiyom yok. Ham günlük `results/raw/phase4-K2b-run51185538897.log`. Aynı commit'te kanıtsız derleme hexyl'le karşılaştırıldı ve fark çıkmadı (çalıştırma 51185538762).
+
+**Ne kanıtlandı:** `proofs/Squeezed.antt` içindeki `k2b` teoremi:
+
+> `decode_squeezed color border characters panels position (render color border true characters panels true position input) ≡ input`
+
+İlk `true` konum sütununun görünmesi, ikincisi kısaltmanın açık olması. Koşullar: `1 ≤ panels`, `all_bytes input ≡ true`, `position < 2^64` ve `length input < 2^64` (bir dosya bundan uzun olamaz). Görev tanımındaki ön koşul "konum sütunu görünür veya kısaltma kapalı" idi; kısaltma kapalı hâli K2a, görünür sütunla kısaltmalı hâli K2b kapsıyor. Konum sütunu gizli ve kısaltma açıkken kaç satırın atlandığı çıktıdan okunamaz; bu durum teoremin dışında.
+
+**`decode_squeezed` nasıl okuyor:** K2a'daki okuyucuya üç şey ekleniyor. Her satırın konum sütunundaki onaltılık basamaklar çiftler hâlinde baytlara çevrilip büyük uçlu (big-endian) sayı olarak okunuyor. Konum sütununda `*` olan bir satır, kendinden önceki satırın tek bir bayt değeriyle dolu satırların başladığını gösteriyor; ondan sonraki satırın konumu, bu satırların kaç bayt tuttuğunu söylüyor (konumlar 2^64'te başa döndüğü için fark 2^64'e göre alınıyor). Bir `*` dizisi dosyanın sonuna kadar sürerse hexyl'in yazdığı baytsız son satırın konumu aynı işi görüyor.
+
+**Tanımın sınanması:** `proofs/Examples.antt` içinde 7 örnek: sıfırlarla dolu girdi, tekrar sonrası farklı veri, satır ortasında biten tekrar, iki ayrı tekrar dizisi, 2^64'ü geçip başa dönen konum, tekrarsız girdi ve boş girdi. Kanıt dosyasına bilerek yanlış bir önsav ekleyince derleme yalnızca orada durdu (çalıştırma 51186337939, `results/raw/phase4-K2b-false-lemma-run51186337939.log`), sonra geri aldım.
+
+**Deneme sayısı:** 5 kanıtlı derleme (yanlış önsav denemesi hariç). İlki `decode_squeezed` tanımı ve örneklerdi; yeni branch'te önbellek olmadığı için 13 dakika sürdü ve geçti. İkincisinde 10 hata çıktı: bir tanım satırının imzadaki adları kullanamaması, `append_assoc` argümanlarında eksik parantez, dışa açık önsavların imzasında özel adlar ve türü belirsiz bir boş liste. Üçüncüsünde mod fonksiyonlarının açılmadığı iki hata kaldı (`abbrev` gerekiyordu). Dördüncüsü geçti.
+
+**Kanıt satırları:** `proofs/Squeezed.antt` yaklaşık 700 satır (çoğu uzun terimler; Python betiğiyle üretildi), 30'a yakın önsav. Ana adımlar: konumun sütundan geri okunması (`digits-back`, `column-back`; baştaki sıfır baytların değeri değiştirmediği `lead-zeros`), `*` satırının ayırt edilmesi (`star-seen`, `data-unseen`), bir veri satırı adımı (`data-step`), baytsız son satır (`zero-step`) ve kısaltma durum makinesinin üç durumu üzerinde satır satır tümevarım (`sq-lines`, 13 durum).
+
+**Süre:** Başlangıç okuması 00:45 (Aşama 3'ün bitiş okuması), kanıtın geçtiği çalıştırmanın bitişi 01:25, bitiş okuması 01:31 (İstanbul), yaklaşık 46 dakika. Kullanım 99 $'dan 107 $'a çıktı, yaklaşık 8 $.
+
+**Yardım:** Proje sahibinden yardım alınmadı.
+
+**Takıldığım yer:** Hataların hepsi dilin kurallarıyla ilgiliydi (adların görünürlüğü, açılma), mantıkla ilgili değil. Her biri hata iletisinin önerdiği değişiklikle bir denemede çözüldü.
