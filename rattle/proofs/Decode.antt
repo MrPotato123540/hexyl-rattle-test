@@ -355,3 +355,7 @@ pub k2a : (color : Bool) (border : ℕ) (shown characters : Bool) (panels positi
     → decode color border shown characters panels position (render color border shown characters panels false position input) ≡ input
 k2a color border shown characters panels position input one ok =
   k2a-at color border shown characters panels position input (ltb 0 (length input)) one ok refl
+
+-- (temporary) a false statement, to see that this file is checked.
+pub wrong-check : (b : ℕ) → b ≡ 0
+wrong-check b = omega
