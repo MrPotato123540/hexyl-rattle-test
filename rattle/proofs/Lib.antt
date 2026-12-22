@@ -12,9 +12,10 @@ from Rattle.hexview.crate.needs use
     output-impl-Output-text-invariant_of-self-goal
 from Rattle.hexview.specs use Clean, code, empty, safe_text, text
 from RattleGenerated.Prelude use [], refl, true, ◌++◌, ◌∷◌, ◌≡◌
+from std.List use append-nil, append_assoc
 from std.Path use ap, subst, sym, ◌∙◌
 
-pub ruleset default_tactic = (auto)
+pub ruleset default_tactic = (auto, append-nil, append_assoc)
 
 -- K3. `Output`'s invariant, `Clean bytes`, holds for each way of changing its bytes: each adds a
 -- piece that `Clean` has a case for.

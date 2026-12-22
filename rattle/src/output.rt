@@ -3,6 +3,9 @@
 
 //! The bytes waiting to be written. Its invariant is K3: what it holds is a run of hexyl's colour
 //! codes and of bytes that a terminal doesn't take as commands, so a file can't send one through it.
+//! Contracts see an `Output` as the list of its bytes.
+
+use core::marker::Model;
 
 /// The colour codes that `code` writes, by number: ESC [ 9 0 m, ESC [ 3 6 m, ESC [ 3 2 m,
 /// ESC [ 3 3 m, and ESC [ 3 9 m for any other number.
@@ -37,14 +40,22 @@ pub struct Output {
     ghost clean: { specs.Clean bytes },
 }
 
+impl Model for Output {
+    ghost Value = { List ℕ };
+    ghost Output = { λ bytes. bytes };
+}
+
 impl Output {
-    pub fn new() -> Output {
+    pub fn new() -> Output
+        ensures { result ≡ [] }
+    {
         Output { bytes: Vec::new() }
     }
 
     /// Appends bytes that hold no control byte but the newline.
     pub fn text(&mut self, piece: &[u8])
         requires { specs.safe_text piece.now ≡ true }
+        ensures { self.new ≡ self.old ++ piece.now }
     {
         self.bytes.extend_from_slice(piece);
     }
@@ -52,25 +63,34 @@ impl Output {
     /// Appends a byte that isn't a control byte, or a newline.
     pub fn byte(&mut self, byte: u8)
         requires { specs.safe_byte byte ≡ true }
+        ensures { self.new ≡ self.old ++ [ byte ] }
     {
         self.bytes.push(byte);
     }
 
     /// Appends one of hexyl's colour codes.
-    pub fn code(&mut self, which: u8) {
+    pub fn code(&mut self, which: u8)
+        ensures { self.new ≡ self.old ++ specs.color_code which }
+    {
         let piece = code_bytes(which);
         self.bytes.extend_from_slice(&piece);
     }
 
-    pub fn len(&self) -> usize {
+    pub fn len(&self) -> usize
+        ensures { result ≡ length self.now }
+    {
         self.bytes.len()
     }
 
-    pub fn as_slice(&self) -> &[u8] {
+    pub fn as_slice(&self) -> &[u8]
+        ensures { result.now ≡ self.now }
+    {
         self.bytes.as_slice()
     }
 
-    pub fn clear(&mut self) {
+    pub fn clear(&mut self)
+        ensures { self.new ≡ [] }
+    {
         self.bytes.clear();
     }
 }

@@ -3,7 +3,9 @@
 
 -- The definitions that the contracts of `src/` use.
 
-from RattleGenerated.Prelude use Bool, List, [], cond, eqb, false, leb, not, true, ℕ, ◌&&◌, ◌++◌, ◌||◌, ◌∷◌, ◌≡◌
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, List, [], cond, eqb, false, leb, ltb, not, true, ℕ, ◌%◌, ◌&&◌, ◌++◌, ◌+◌, ◌-◌, ◌/◌, ◌||◌, ◌∷◌, ◌≡◌
 
 -- K3: a file can't send the terminal a command.
 --
@@ -31,3 +33,80 @@ pub data Clean : List ℕ → Type 0 where
   empty : Clean []
   text : {before : List ℕ} → Clean before → (piece : List ℕ) → safe_text piece ≡ true → Clean (before ++ piece)
   code : {before : List ℕ} → Clean before → (which : ℕ) → Clean (before ++ color_code which)
+
+-- K1: what hexyl prints, written as plainly as we could.
+--
+-- A byte is a number below 256 and the output is a list of them. The options come as their
+-- fields: `color`, `border` (0 unicode, 1 ascii, 2 none), `position`, `characters` and `panels`.
+-- A line has `width = 8 * panels` cells, and each function below that walks a line counts the
+-- cells left (`fuel`) and the cell that it is at (`index`), as the code's loops do.
+
+abbrev pub hex_digit : ℕ → ℕ
+hex_digit v = cond (ltb v 10) (48 + v) (87 + v)
+
+-- Two lowercase hexadecimal digits.
+abbrev pub hex : ℕ → List ℕ
+hex b = [ hex_digit (b / 16), hex_digit (b % 16) ]
+
+-- The colour code that a byte gets: 0 for NULL, 1 for printable ASCII, 2 for other ASCII, 3 for
+-- the rest. 5 stands for "no colour written in this panel yet".
+abbrev pub color_of : ℕ → ℕ
+color_of b = cond (eqb b 0) 0 (cond (leb 33 b && leb b 126) 1 (cond (ltb b 128) 2 3))
+
+abbrev pub unset : ℕ
+unset = 5
+
+-- The default character table: ⋄ for NULL, the byte for printable ASCII and the space, _ for
+-- other ASCII whitespace, • for other ASCII and × for the rest, in UTF-8.
+abbrev pub char_of : ℕ → List ℕ
+char_of b =
+  cond (eqb b 0) [ 226, 139, 132 ]
+    (cond (leb 32 b && leb b 126) [ b ]
+      (cond (eqb b 9 || eqb b 10 || eqb b 12 || eqb b 13) [ 95 ]
+        (cond (ltb b 128) [ 226, 128, 162 ] [ 195, 151 ])))
+
+-- │, | or a space between the columns, and ┊, | or a space between panels of one column.
+abbrev pub outer_sep : ℕ → List ℕ
+outer_sep border = cond (eqb border 0) [ 226, 148, 130 ] (cond (eqb border 1) [ 124 ] [ 32 ])
+
+abbrev pub inner_sep : ℕ → List ℕ
+inner_sep border = cond (eqb border 0) [ 226, 148, 138 ] (cond (eqb border 1) [ 124 ] [ 32 ])
+
+-- `count` copies of `piece`.
+abbrev pub repeat : List ℕ → ℕ → List ℕ
+repeat piece zero = []
+repeat piece (suc count) = piece ++ repeat piece count
+
+-- The colour code written before a byte, and the colour in use after it.
+abbrev pub paint : Bool → ℕ → ℕ → List ℕ
+paint color state b = cond (color && not (eqb state (color_of b))) (color_code (color_of b)) []
+
+abbrev pub repaint : Bool → ℕ → ℕ → ℕ
+repaint color state b = cond (color && not (eqb state (color_of b))) (color_of b) state
+
+-- What closes a cell: 0 nothing, 1 the end of a panel, 2 the end of the line's last panel.
+abbrev pub end_after : ℕ → ℕ → ℕ
+end_after index width = cond (not (eqb (index % 8) 7)) 0 (cond (eqb index (width - 1)) 2 1)
+
+abbrev pub panel_end : Bool → ℕ → ℕ → Bool → List ℕ
+panel_end color border end is_hex =
+  cond (eqb end 0) []
+    (cond color (color_code 4) [] ++ cond is_hex [ 32 ] [] ++ cond (eqb end 2) (outer_sep border) (inner_sep border))
+
+abbrev pub after_end : Bool → ℕ → ℕ → ℕ
+after_end color end state = cond (eqb end 0) state (cond color unset state)
+
+-- What a cell shows: 0 a byte, 1 nothing, 2 the `*` of a folded line.
+abbrev pub hex_cell : Bool → ℕ → ℕ → ℕ → ℕ → ℕ → List ℕ
+hex_cell color border kind b end state =
+  cond (eqb kind 0) ([ 32 ] ++ paint color state b ++ hex b)
+    (cond (eqb kind 2) (cond color (color_code 0) [] ++ [ 42 ] ++ cond color (color_code 4) [] ++ [ 32, 32 ]) [ 32, 32, 32 ])
+  ++ panel_end color border end true
+
+abbrev pub char_cell : Bool → ℕ → ℕ → ℕ → ℕ → ℕ → List ℕ
+char_cell color border kind b end state =
+  cond (eqb kind 0) (paint color state b ++ char_of b) [ 32 ] ++ panel_end color border end false
+
+abbrev pub cell_state : Bool → ℕ → ℕ → ℕ → ℕ → ℕ
+cell_state color kind b end state =
+  after_end color end (cond (eqb kind 0) (repaint color state b) state)
