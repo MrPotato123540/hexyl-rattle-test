@@ -12,6 +12,25 @@ pub const CODE_GREEN: u8 = 2;
 pub const CODE_YELLOW: u8 = 3;
 pub const CODE_RESET: u8 = 4;
 
+/// The bytes of the colour code that `which` names.
+fn code_bytes(which: u8) -> [u8; 5]
+    ensures { result ≡ specs.color_code which }
+{
+    let tens = if which == CODE_GRAY { b'9' } else { b'3' };
+    let ones = if which == CODE_GRAY {
+        b'0'
+    } else if which == CODE_CYAN {
+        b'6'
+    } else if which == CODE_GREEN {
+        b'2'
+    } else if which == CODE_YELLOW {
+        b'3'
+    } else {
+        b'9'
+    };
+    [0x1b, b'[', tens, ones, b'm']
+}
+
 #[derive(Drop)]
 pub struct Output {
     bytes: Vec<u8>,
@@ -39,19 +58,7 @@ impl Output {
 
     /// Appends one of hexyl's colour codes.
     pub fn code(&mut self, which: u8) {
-        let tens = if which == CODE_GRAY { b'9' } else { b'3' };
-        let ones = if which == CODE_GRAY {
-            b'0'
-        } else if which == CODE_CYAN {
-            b'6'
-        } else if which == CODE_GREEN {
-            b'2'
-        } else if which == CODE_YELLOW {
-            b'3'
-        } else {
-            b'9'
-        };
-        let piece = [0x1b, b'[', tens, ones, b'm'];
+        let piece = code_bytes(which);
         self.bytes.extend_from_slice(&piece);
     }
 

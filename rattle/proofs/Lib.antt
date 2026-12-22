@@ -4,4 +4,39 @@
 from RattleGenerated.Prelude use ThisTarget
 mod proofs ⦃this_target : ThisTarget⦄ where
 
-pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.core.specs.Lemmas.Traits.Clone use equal_appends
+from Rattle.hexview.crate.needs use
+    output-impl-Output-byte-invariant_of-self-goal, output-impl-Output-clear-invariant_of-self-goal,
+    output-impl-Output-code-invariant_of-self-goal, output-impl-Output-new-invariant_of-result-goal,
+    output-impl-Output-text-invariant_of-self-goal
+from Rattle.hexview.specs use Clean, code, empty, safe_text, text
+from RattleGenerated.Prelude use [], refl, true, ◌++◌, ◌≡◌
+from std.Path use ap, subst, sym, ◌∙◌
+
+pub ruleset default_tactic = (auto)
+
+-- K3. `Output`'s invariant, `Clean bytes`, holds for each way of changing its bytes: each adds a
+-- piece that `Clean` has a case for.
+
+pub output-impl-Output-new-invariant_of-result {𝓁} : output-impl-Output-new-invariant_of-result-goal {𝓁}
+output-impl-Output-new-invariant_of-result known = subst Clean (sym known.new.ensures.value) empty
+
+pub output-impl-Output-clear-invariant_of-self {𝓁} : output-impl-Output-clear-invariant_of-self-goal {𝓁}
+output-impl-Output-clear-invariant_of-self known = subst Clean (sym known.clear.ensures.empties) empty
+
+pub output-impl-Output-text-invariant_of-self {𝓁} : output-impl-Output-text-invariant_of-self-goal {𝓁}
+output-impl-Output-text-invariant_of-self known =
+  subst Clean (sym (equal_appends known.extend_from_slice.ensures.value))
+    (text known.ranges.self-invariant known.args.piece.now known.requires)
+
+pub output-impl-Output-byte-invariant_of-self {𝓁} : output-impl-Output-byte-invariant_of-self-goal {𝓁}
+output-impl-Output-byte-invariant_of-self known =
+  let safe : safe_text [ known.args.byte ] ≡ true = grind_qf only (known.requires) in
+  subst Clean (sym known.push.ensures.value) (text known.ranges.self-invariant [ known.args.byte ] safe)
+
+pub output-impl-Output-code-invariant_of-self {𝓁} : output-impl-Output-code-invariant_of-self-goal {𝓁}
+output-impl-Output-code-invariant_of-self known =
+  let appended = equal_appends known.extend_from_slice.ensures.value in
+  let named = ap (λ piece. known.args.self.old.bytes ++ piece) known.code_bytes-piece.ensures in
+  subst Clean (sym (appended ∙ named)) (code known.ranges.self-invariant known.args.which)
