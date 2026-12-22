@@ -7,7 +7,7 @@ from Prim.Native.Nat use suc, zero
 from RattleGenerated.Prelude use
     Bool, List, [], cond, eqb, false, leb, length, ltb, not, true, ℕ, ◌%◌, ◌&&◌, ◌*◌, ◌++◌, ◌+◌, ◌-◌, ◌/◌, ◌^◌, ◌||◌, ◌∷◌, ◌≡◌
 from native.List use drop, get_or, take
-from Rattle.core.specs.Numbers.Bits use big_endian
+from Rattle.core.specs.Numbers.Bits use big_endian, of_big_endian
 
 -- K3: a file can't send the terminal a command.
 --
@@ -397,3 +397,56 @@ decode color border shown characters panels position out =
        (take (length out - length (border_line border shown characters panels true)
                          - length (border_line border shown characters panels false))
              (drop (length (border_line border shown characters panels true)) out)))
+
+-- K2b: with squeezing on and the position column shown, no byte is lost either. A `*` line stands
+-- for lines filled with the byte of the line before it, and the next line's position says how
+-- many bytes they hold. `decode_squeezed` reads positions back from the column.
+
+abbrev pub is_hex_char : ℕ → Bool
+is_hex_char c = (leb 48 c && leb c 57) || (leb 97 c && leb c 102)
+
+-- The bytes that pairs of digits at the start of `o` spell, at most `fuel` of them.
+abbrev pub read_pairs : ℕ → List ℕ → List ℕ
+read_pairs zero o = []
+read_pairs (suc fuel) o =
+  cond (is_hex_char (get_or o 0 0))
+    ((unhex (get_or o 0 0) * 16 + unhex (get_or o 1 0)) ∷ read_pairs fuel (drop 2 o)) []
+
+-- Where the position column's digits, or its `*`, start in a line.
+abbrev pub column_start : Bool → ℕ → ℕ
+column_start color border = length (outer_sep border ++ cond color (color_code 0) [])
+
+abbrev pub column_value : Bool → ℕ → List ℕ → ℕ
+column_value color border o = of_big_endian (read_pairs 8 (drop (column_start color border) o))
+
+abbrev pub is_star_line : Bool → ℕ → List ℕ → Bool
+is_star_line color border o = eqb (get_or o (column_start color border) 0) 42
+
+-- How far position `q` is past position `p`, as positions wrap at 2^64.
+abbrev pub dist : ℕ → ℕ → ℕ
+dist q p = (q + 2 ^ 64 - p) % 2 ^ 64
+
+-- The bytes of the lines in `o`. `next` is the position of the first byte not read yet, `fill`
+-- the first byte of the last line read, and `pending` says that a `*` line stands since then.
+abbrev pub decode_squeezed_lines : Bool → ℕ → Bool → ℕ → ℕ → ℕ → ℕ → Bool → List ℕ → List ℕ
+decode_squeezed_lines color border characters panels zero next fill pending o = []
+decode_squeezed_lines color border characters panels (suc fuel) next fill pending o =
+  cond (eqb (length o) 0) []
+    (cond (is_star_line color border o)
+       (decode_squeezed_lines color border characters panels fuel next fill true
+          (drop (length (line color border true characters panels next (repeat [ fill ] (panels * 8)) 0 true true)) o))
+       (cond pending (repeat [ fill ] (dist (column_value color border o) next)) []
+        ++ line_bytes color border true panels (column_value color border o) o
+        ++ decode_squeezed_lines color border characters panels fuel
+             ((column_value color border o + length (line_bytes color border true panels (column_value color border o) o))
+                % 2 ^ 64)
+             (get_or (line_bytes color border true panels (column_value color border o) o) 0 0) false
+             (line_rest color border true characters panels (column_value color border o) o)))
+
+abbrev pub decode_squeezed : Bool → ℕ → Bool → ℕ → ℕ → List ℕ → List ℕ
+decode_squeezed color border characters panels position out =
+  cond (empty_mark true (drop (length (border_line border true characters panels true)) out)) []
+    (decode_squeezed_lines color border characters panels (length out) position 0 false
+       (take (length out - length (border_line border true characters panels true)
+                         - length (border_line border true characters panels false))
+             (drop (length (border_line border true characters panels true)) out)))
