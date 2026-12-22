@@ -42,3 +42,33 @@ Bu dosya her teoremin kanıt denemelerini kaydeder: kaç kez denendiği, kanıt 
 **Yardım:** Proje sahibinden yardım alınmadı.
 
 **Takıldığım yer:** Üretilen değişmez türünün adının ve biçiminin belgede yazmaması; iki denemede hata iletilerinden çıkarıldı.
+
+## K1: Çıktı, tanıma uygundur
+
+**Sonuç:** Kanıtlandı, 2026-12-23. Çalıştırma 51169098950'de bütün kanıtlar denetlenerek geçti, aksiyom yok. Ham günlük `results/raw/phase3-K1-run51169098950.log`. Bundan önce `render.rt`'deki her fonksiyonun sözleşmesi çalıştırma 51165280662'de kanıtlanmıştı (`results/raw/phase3-K1-functions-run51165280662.log`).
+
+**Ne kanıtlandı:** `specs/Lib.antt` içindeki `render color border shown characters panels squeeze position input`, hexyl'in seçilmiş bayt dizisi `input` için yazdığı çıktının okunması kolay, optimize edilmemiş tanımı: üst kenarlık, `lines_from` ile girdinin tam satırları (kısaltma durumuyla birlikte) ve en sonda kalan baytlar, "No content" satırı ve alt kenarlık. Çekirdek fonksiyon `render_bytes(out, options, position, input)` için şu sözleşme kanıtlandı:
+
+> `out.new ≡ out.old ++ specs.render options.color options.border options.position options.characters options.panels options.squeeze position input.now`
+
+`render_bytes`, `run`'ın satır satır kullandığı fonksiyonların aynısını (`push_header`, `push_full_line`, `push_end`) bellekteki bir dilim üzerinde çağırır.
+
+**Sınır:** `run` girdiyi dosyadan parça parça okur ve aynı adım fonksiyonlarını kullanır, ama `render_bytes`'ı çağırmaz. `run`'ın standart çıktıya yazdığının `render`'a eşit olduğu, görev tanımındaki G/Ç katmanının teoremidir ve henüz kanıtlanmadı; testle doğrulandı (Aşama 2'de 101.196 durumda hexyl'le aynı).
+
+**Tanımın sınanması:** `proofs/Examples.antt` içinde 13 örnek derlemede iki tarafı hesaplanarak denetleniyor. 7'si elle hesaplandı (`hex 171`, NUL baytının simgesi, iki konum değeri, ilk anlamlı bayt, `repeat` ve tek baytlık tam bir çıktı); 6'sının sağ tarafı hexyl v0.17.0'ın aynı seçenekler ve baytlarla verdiği gerçek çıktı (iki panel, boş girdi, sıfırlarla kısaltma, renkli ve konumsuz, ascii kenarlık, kenarlıksız `-s 5`). Tanımın boş olmadığını görmek için bir örneği bilerek yanlış yazdım; derleme o örnekte durdu (çalıştırma 51170141402, `results/raw/phase3-K1-wrong-example-run51170141402.log`), sonra geri aldım.
+
+**Deneme sayısı:** 13 kanıtlı derleme (yanlış örnek denemesi hariç).
+
+1. İlk üç deneme, `Output`'a bir model ekleyince bozulan K3 cevaplarını onarmaya gitti; alan adları hata iletilerinden okundu.
+2. Sonra yaprak fonksiyonların (onaltılık basamak, renk, hücre, panel sonu) sözleşmeleri tek seferde geçti.
+3. Satır, kenarlık, konum ve kısaltma adımlarının sözleşmeleri eklendi. Hücre döngüleri, her döngü adımında tanımın bir adım açılmasını gerektirdi; bunun için "yakıt" biçimindeki tanımların (`hex_from`, `char_from`, `hex_of_from`, `filled_from`) birer adım ve bitiş önsavı yazıldı ve her hücrenin türü tek bir fonksiyona (`cell_at`) toplandı.
+4. Kenarlık ve "No content" satırları, birçok dallanma iç içe olduğunda taktikle kapanmadı. Her biri tek dallı yardımcı fonksiyonlara bölününce geçti.
+5. Tüm çıktı için `lines_from`'un bir adım ve bitiş önsavı (`lines_from-step`, `lines_from-end`) elle yazıldı; `render_bytes`'ın döngü değişmezi "şimdiye kadar yazılan ++ kalan girdinin tanımı ≡ baştaki ++ bütün tanım" biçiminde. Son iki deneme örnek dosyasının modül olarak bildirilmesine gitti.
+
+**Kanıt satırları:** `proofs/Lib.antt` içinde K1 için 12 önsav (yorumlar hariç 89 satır, ikisi `lines_from` için elle yazılmış eşitlik zincirleri), `proofs/Invariants.antt` içinde 8 döngü değişmezi (yaklaşık 50 satır), `specs/Lib.antt` içinde tanımlar, `src/render.rt` içinde sözleşmeler. Geri kalan hedefleri varsayılan taktik kapattı.
+
+**Süre:** K1 başlangıç okuması 23:05, kanıtın geçtiği çalıştırmanın bitişi 00:05, bitiş okuması 00:08 (İstanbul), yaklaşık 63 dakika. Kullanım 83 $'dan 94 $'a çıktı, yaklaşık 11 $.
+
+**Yardım:** Proje sahibinden yardım alınmadı. Rattle'ın sabitlenmiş commit'teki kaynağını (kütüphane önsavlarının adları, `tests/programs` örnekleri) okumak için indirdim; çalıştırılan bir şey yok.
+
+**Takıldığım yer:** Yakıtla tanımlanmış bir tanımın döngü adımında kendiliğinden açılmaması. `width - index` biçimindeki yakıtı `suc (...)` biçimine çeviren küçük önsavlar gerekti.
