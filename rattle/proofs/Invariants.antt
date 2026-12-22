@@ -7,9 +7,9 @@ mod invariants ⦃this_target : ThisTarget⦄ where
 from Rattle.hexview.crate.given use
     impl-Source-fill-given, impl-Source-skip-given, parse-given, render-first_digit-given,
     render-is_filled_with-given, render-push_char_panels-given, render-push_digits-given,
-    render-push_groups-given, render-push_hex_panels-given, render-push_repeated-given, run-given
-from Rattle.hexview.specs use char_from, filled_from, filled_with, first_from, hex_from, hex_of_from, repeat, unset
-from RattleGenerated.Prelude use length, ⊤, ◌*◌, ◌++◌, ◌-◌, ◌≡◌, ◌≤◌
+    render-push_groups-given, render-push_hex_panels-given, render-push_repeated-given, render-render_bytes-given, run-given
+from Rattle.hexview.specs use lines_from, render, char_from, filled_from, filled_with, first_from, hex_from, hex_of_from, repeat, unset
+from RattleGenerated.Prelude use length, ltb, ⊤, ◌*◌, ◌++◌, ◌-◌, ◌≡◌, ◌≤◌
 from Rattle.std.specs.Lemmas.Fs use ghost_for
 
 -- `equals` never passes the end of `body`, so `split_at(equals)` is in bounds.
@@ -89,4 +89,14 @@ abbrev pub render-is_filled_with {𝓁} : render-is_filled_with-given {𝓁, _}
 render-is_filled_with = record {
   loop-index = λ now. (now.index ≤ length now.bytes.now)
     × (filled_from now.bytes.now now.value (length now.bytes.now - now.index) now.index ≡ filled_with now.bytes.now now.value);
+}
+
+abbrev pub render-render_bytes {𝓁} : render-render_bytes-given {𝓁, _}
+render-render_bytes = record {
+  loop-fuel = λ now. (length now.rest.now ≤ now.fuel) × (now.width ≡ now.options.panels * 8)
+    × (now.any ≡ ltb 0 (length now.input.now))
+    × (now.out.old ++ lines_from now.options.color now.options.border now.options.position now.options.characters
+         now.options.panels now.fuel now.state.squeezer now.state.squeeze_byte now.state.position now.rest.now now.any
+       ≡ now.args.out.old ++ render now.options.color now.options.border now.options.position now.options.characters
+         now.options.panels now.options.squeeze now.position now.input.now);
 }

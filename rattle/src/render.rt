@@ -90,7 +90,11 @@ pub struct State {
     pub position: u64,
 }
 
-pub fn start(options: Options, position: u64) -> State {
+pub fn start(options: Options, position: u64) -> State
+    ensures squeezer { result.squeezer ≡ specs.start_state options.squeeze }
+    ensures byte { result.squeeze_byte ≡ 0 }
+    ensures at { result.position ≡ position }
+{
     let squeezer = if options.squeeze { SQUEEZE_IGNORE } else { SQUEEZE_DISABLED };
     State { squeezer: squeezer, squeeze_byte: 0, position: position }
 }
@@ -626,4 +630,27 @@ fn push_no_content(out: &mut Output, options: Options)
     out.text(bar());
     push_no_content_chars(out, options.characters);
     out.byte(b'\n');
+}
+
+/// K1's core: hexyl's whole output for `input`, the bytes left after --skip and --length, with the
+/// first at `position`. `run` does the same, line by line, as it reads.
+pub fn render_bytes(out: &mut Output, options: Options, position: u64, input: &[u8])
+    ensures {
+        out.new ≡ out.old ++ specs.render options.color options.border options.position options.characters
+          options.panels options.squeeze position input.now
+    }
+{
+    push_header(out, options);
+    let width = line_width(options);
+    let mut state = start(options, position);
+    let any = input.len() > 0;
+    let mut rest = input;
+    let mut fuel = input.len();
+    while fuel > 0 && rest.len() >= width {
+        let (line, after) = rest.split_at(width);
+        state = push_full_line(out, options, state, line);
+        rest = after;
+        fuel -= 1;
+    }
+    push_end(out, options, state, rest, rest.len(), any);
 }
