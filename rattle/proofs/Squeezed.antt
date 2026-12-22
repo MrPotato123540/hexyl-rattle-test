@@ -39,17 +39,17 @@ pub data Mode : Type 0 where
 abbrev empty_bytes : List ℕ
 empty_bytes = []
 
-pub state_of : Mode → ℕ
+abbrev pub state_of : Mode → ℕ
 state_of plain = 1
 state_of filled = 2
 state_of folded = 3
 
-pub folding : Mode → Bool
+abbrev pub folding : Mode → Bool
 folding plain = false
 folding filled = false
 folding folded = true
 
-pub keeps_byte : Mode → Bool
+abbrev pub keeps_byte : Mode → Bool
 keeps_byte plain = false
 keeps_byte filled = true
 keeps_byte folded = true
