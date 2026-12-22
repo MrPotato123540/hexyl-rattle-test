@@ -1,0 +1,538 @@
+// Copyright (c) 2026 hexyl-rattle-test contributors
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//
+// A rewrite, from scratch, of part of hexyl v0.17.0 (https://github.com/sharkdp/hexyl), whose license
+// texts are in THIRD_PARTY_LICENSES.md. SPEC.md says which options it takes and what it prints.
+
+//! Reads the arguments and the input, and writes what `render` makes of them.
+
+#![targets("x86_64-linux")]
+
+mod render;
+
+use std::env::{self, Args};
+use std::fs::File;
+use std::io;
+
+use render::{Border, Options, State};
+
+const INPUT: u32 = 0;
+const OUTPUT: u32 = 1;
+
+/// hexyl reads through an 8 KiB `BufReader` and writes through an 8 KiB `BufWriter`.
+const CHUNK: usize = 8192;
+
+/// hexyl accepts byte counts up to `i64::MAX`.
+const LARGEST_COUNT: u64 = 9223372036854775807;
+
+/// What the command line asked for. `None` means the option wasn't given.
+#[derive(Drop)]
+struct Request {
+    file: Option<Vec<u8>>,
+    panels: Option<u64>,
+    color: Option<bool>,
+    border: Option<Border>,
+    no_position: bool,
+    no_characters: bool,
+    plain: bool,
+    no_squeezing: bool,
+    skip: Option<u64>,
+    length: Option<u64>,
+}
+
+/// Why the command line was refused. hexyl exits with 2 for what clap refuses and with 1 for
+/// values that it checks itself.
+#[derive(Clone, Copy)]
+enum Refusal {
+    Usage,
+    Value,
+}
+
+fn exit_code(refusal: Refusal) -> u8 {
+    match refusal {
+        Refusal::Usage => 2,
+        Refusal::Value => 1,
+    }
+}
+
+/// A decimal count with no sign, as hexyl's `--skip`, `--length` and `--panels` take it here.
+fn parse_count(text: &[u8], largest: u64) -> Option<u64> {
+    if text.len() == 0 {
+        return None;
+    }
+    let mut value: u64 = 0;
+    let mut index = 0;
+    while index < text.len() {
+        let digit = text[index];
+        if digit < b'0' || digit > b'9' {
+            return None;
+        }
+        let d = (digit - b'0') as u64;
+        if value > (largest - d) / 10 {
+            return None;
+        }
+        value = value * 10 + d;
+        index += 1;
+    }
+    Some(value)
+}
+
+fn starts_with(text: &[u8], prefix: &[u8]) -> bool {
+    if text.len() < prefix.len() {
+        return false;
+    }
+    let mut index = 0;
+    while index < prefix.len() {
+        if text[index] != prefix[index] {
+            return false;
+        }
+        index += 1;
+    }
+    true
+}
+
+fn same(a: &[u8], b: &[u8]) -> bool {
+    a.len() == b.len() && starts_with(a, b)
+}
+
+/// The options that take a value.
+#[derive(Clone, Copy)]
+enum Valued {
+    Panels,
+    Color,
+    Border,
+    Skip,
+    Length,
+}
+
+/// The options that take none.
+#[derive(Clone, Copy)]
+enum Flag {
+    NoPosition,
+    NoCharacters,
+    Plain,
+    NoSqueezing,
+}
+
+#[derive(Clone, Copy)]
+enum Named {
+    WithValue(Valued),
+    Alone(Flag),
+}
+
+fn long_name(name: &[u8]) -> Option<Named> {
+    if same(name, b"panels") {
+        Some(Named::WithValue(Valued::Panels))
+    } else if same(name, b"color") {
+        Some(Named::WithValue(Valued::Color))
+    } else if same(name, b"border") {
+        Some(Named::WithValue(Valued::Border))
+    } else if same(name, b"skip") {
+        Some(Named::WithValue(Valued::Skip))
+    } else if same(name, b"length") {
+        Some(Named::WithValue(Valued::Length))
+    } else if same(name, b"no-position") {
+        Some(Named::Alone(Flag::NoPosition))
+    } else if same(name, b"no-characters") {
+        Some(Named::Alone(Flag::NoCharacters))
+    } else if same(name, b"plain") {
+        Some(Named::Alone(Flag::Plain))
+    } else if same(name, b"no-squeezing") {
+        Some(Named::Alone(Flag::NoSqueezing))
+    } else {
+        None
+    }
+}
+
+/// hexyl's short options, with `-c` and `-l` as its other names for `-n`.
+fn short_name(letter: u8) -> Option<Named> {
+    if letter == b's' {
+        Some(Named::WithValue(Valued::Skip))
+    } else if letter == b'n' || letter == b'c' || letter == b'l' {
+        Some(Named::WithValue(Valued::Length))
+    } else if letter == b'P' {
+        Some(Named::Alone(Flag::NoPosition))
+    } else if letter == b'p' {
+        Some(Named::Alone(Flag::Plain))
+    } else if letter == b'v' {
+        Some(Named::Alone(Flag::NoSqueezing))
+    } else {
+        None
+    }
+}
+
+fn set_flag(request: &mut Request, flag: Flag) {
+    match flag {
+        Flag::NoPosition => request.no_position = true,
+        Flag::NoCharacters => request.no_characters = true,
+        Flag::Plain => request.plain = true,
+        Flag::NoSqueezing => request.no_squeezing = true,
+    }
+}
+
+fn set_value(request: &mut Request, option: Valued, value: &[u8]) -> Result<(), Refusal> {
+    match option {
+        Valued::Panels => match parse_count(value, u64::MAX) {
+            Some(panels) => {
+                if panels == 0 {
+                    return Err(Refusal::Value);
+                }
+                request.panels = Some(panels);
+            }
+            None => return Err(Refusal::Value),
+        },
+        Valued::Color => {
+            if same(value, b"always") {
+                request.color = Some(true);
+            } else if same(value, b"never") {
+                request.color = Some(false);
+            } else {
+                return Err(Refusal::Usage);
+            }
+        }
+        Valued::Border => {
+            if same(value, b"unicode") {
+                request.border = Some(Border::Unicode);
+            } else if same(value, b"ascii") {
+                request.border = Some(Border::Ascii);
+            } else if same(value, b"none") {
+                request.border = Some(Border::Blank);
+            } else {
+                return Err(Refusal::Usage);
+            }
+        }
+        Valued::Skip => match parse_count(value, LARGEST_COUNT) {
+            Some(count) => request.skip = Some(count),
+            None => return Err(Refusal::Value),
+        },
+        Valued::Length => match parse_count(value, LARGEST_COUNT) {
+            Some(count) => request.length = Some(count),
+            None => return Err(Refusal::Value),
+        },
+    }
+    Ok(())
+}
+
+fn set_file(request: &mut Request, path: &[u8]) -> Result<(), Refusal> {
+    if let Some(_) = request.file {
+        return Err(Refusal::Usage);
+    }
+    request.file = Some(path.to_vec());
+    Ok(())
+}
+
+/// Reads the command line the way clap reads hexyl's, for the options that SPEC.md lists.
+fn parse(mut arguments: Args) -> Result<Request, Refusal> {
+    let mut request = Request {
+        file: None,
+        panels: None,
+        color: None,
+        border: None,
+        no_position: false,
+        no_characters: false,
+        plain: false,
+        no_squeezing: false,
+        skip: None,
+        length: None,
+    };
+    let _program = arguments.next_bytes();
+    let mut only_files = false;
+    while let Some(argument) = arguments.next_bytes() {
+        if only_files || same(argument, b"-") || !starts_with(argument, b"-") {
+            set_file(&mut request, argument)?;
+        } else if same(argument, b"--") {
+            only_files = true;
+        } else if starts_with(argument, b"--") {
+            let body = argument.split_at(2).1;
+            let mut equals = 0;
+            while equals < body.len() && body[equals] != b'=' {
+                equals += 1;
+            }
+            let (name, rest) = body.split_at(equals);
+            match long_name(name) {
+                Some(Named::WithValue(option)) => {
+                    if rest.len() > 0 {
+                        set_value(&mut request, option, rest.split_at(1).1)?;
+                    } else {
+                        match arguments.next_bytes() {
+                            Some(value) => set_value(&mut request, option, value)?,
+                            None => return Err(Refusal::Usage),
+                        }
+                    }
+                }
+                Some(Named::Alone(flag)) => {
+                    if rest.len() > 0 {
+                        return Err(Refusal::Usage);
+                    }
+                    set_flag(&mut request, flag);
+                }
+                None => return Err(Refusal::Usage),
+            }
+        } else {
+            // A cluster of short options such as `-Pv`, or one that takes the rest as its value, as in `-s5`.
+            let mut index = 1;
+            while index < argument.len() {
+                match short_name(argument[index]) {
+                    Some(Named::Alone(flag)) => {
+                        set_flag(&mut request, flag);
+                        index += 1;
+                    }
+                    Some(Named::WithValue(option)) => {
+                        let mut rest = argument.split_at(index + 1).1;
+                        if rest.len() > 0 && rest[0] == b'=' {
+                            rest = rest.split_at(1).1;
+                        }
+                        if rest.len() > 0 {
+                            set_value(&mut request, option, rest)?;
+                        } else {
+                            match arguments.next_bytes() {
+                                Some(value) => set_value(&mut request, option, value)?,
+                                None => return Err(Refusal::Usage),
+                            }
+                        }
+                        index = argument.len();
+                    }
+                    None => return Err(Refusal::Usage),
+                }
+            }
+        }
+    }
+    Ok(request)
+}
+
+/// hexyl's defaults: `--plain` turns the colour and the border off unless they are given, and two
+/// panels are what it picks for an output that isn't a terminal.
+fn options_of(request: &Request) -> Options {
+    let color = match request.color {
+        Some(color) => color,
+        None => !request.plain,
+    };
+    let border = match request.border {
+        Some(border) => border,
+        None => {
+            if request.plain {
+                Border::Blank
+            } else {
+                Border::Unicode
+            }
+        }
+    };
+    let panels = match request.panels {
+        Some(panels) => panels,
+        None => 2,
+    };
+    Options {
+        panels: panels,
+        color: color,
+        border: border,
+        position: !request.no_position && !request.plain,
+        characters: !request.no_characters && !request.plain,
+        squeeze: !request.no_squeezing,
+    }
+}
+
+#[derive(Drop)]
+enum Input {
+    Standard,
+    Opened(File),
+}
+
+/// Reads from the input through a buffer, and stops after `left` bytes once `limited` is set.
+#[derive(Drop)]
+struct Source {
+    input: Input,
+    chunk: [u8; CHUNK],
+    start: usize,
+    end: usize,
+    limited: bool,
+    left: u64,
+    ended: bool,
+}
+
+/// A failed read ends the input, since SPEC.md leaves read errors out.
+#[unconfined]
+fn read_some(input: &mut Input, buffer: &mut [u8]) -> usize {
+    match input {
+        Input::Standard => match io::read(INPUT, buffer) {
+            Ok(count) => count,
+            Err(_) => 0,
+        },
+        Input::Opened(file) => match file.read(buffer) {
+            Ok(count) => count,
+            Err(_) => 0,
+        },
+    }
+}
+
+impl Source {
+    /// Whether a byte is waiting in the buffer, after reading more if it was empty.
+    #[unconfined]
+    fn has_more(&mut self) -> bool {
+        if self.start < self.end {
+            return true;
+        }
+        if self.ended {
+            return false;
+        }
+        let count = read_some(&mut self.input, &mut self.chunk);
+        if count == 0 {
+            self.ended = true;
+            return false;
+        }
+        self.start = 0;
+        self.end = count;
+        true
+    }
+
+    /// Drops the first `count` bytes, or all of them if there are fewer.
+    #[unconfined]
+    fn skip(&mut self, count: u64) {
+        let mut left = count;
+        while left > 0 && self.has_more() {
+            let waiting = (self.end - self.start) as u64;
+            let taken = if waiting < left { waiting } else { left };
+            self.start += taken as usize;
+            left -= taken;
+        }
+    }
+
+    /// Fills `line` as far as the input goes, and returns how many bytes it holds.
+    #[unconfined]
+    fn fill(&mut self, line: &mut [u8]) -> usize {
+        let mut filled = 0;
+        while filled < line.len() {
+            if self.limited && self.left == 0 {
+                return filled;
+            }
+            if !self.has_more() {
+                return filled;
+            }
+            let mut taken = self.end - self.start;
+            if taken > line.len() - filled {
+                taken = line.len() - filled;
+            }
+            if self.limited && (taken as u64) > self.left {
+                taken = self.left as usize;
+            }
+            let mut index = 0;
+            while index < taken {
+                line[filled + index] = self.chunk[self.start + index];
+                index += 1;
+            }
+            self.start += taken;
+            filled += taken;
+            if self.limited {
+                self.left -= taken as u64;
+            }
+        }
+        filled
+    }
+}
+
+/// A write may take only some of the bytes.
+#[unconfined]
+fn write_all(bytes: &[u8]) -> bool {
+    let mut rest = bytes;
+    while rest.len() > 0 {
+        match io::write(OUTPUT, rest) {
+            Ok(written) => {
+                if written == 0 {
+                    return false;
+                }
+                rest = rest.split_at(written).1;
+            }
+            Err(_) => return false,
+        }
+    }
+    true
+}
+
+/// Writes `out` once it holds a buffer's worth.
+#[unconfined]
+fn flush_some(out: &mut Vec<u8>) -> bool {
+    if out.len() < CHUNK {
+        return true;
+    }
+    let written = write_all(out.as_slice());
+    out.clear();
+    written
+}
+
+#[unconfined]
+fn open(request: &Request) -> Option<Input> {
+    match &request.file {
+        None => Some(Input::Standard),
+        Some(path) => {
+            if same(path.as_slice(), b"-") {
+                return Some(Input::Standard);
+            }
+            let Ok(name) = String::from_utf8(path.clone()) else {
+                return None;
+            };
+            match File::open(name) {
+                Ok(file) => Some(Input::Opened(file)),
+                Err(_) => None,
+            }
+        }
+    }
+}
+
+#[unconfined]
+fn run(request: Request) -> u8 {
+    let options = options_of(&request);
+    let Some(input) = open(&request) else {
+        return 1;
+    };
+    let mut source = Source {
+        input: input,
+        chunk: [0; CHUNK],
+        start: 0,
+        end: 0,
+        limited: false,
+        left: 0,
+        ended: false,
+    };
+    let skipped = match request.skip {
+        Some(count) => count,
+        None => 0,
+    };
+    source.skip(skipped);
+    if let Some(length) = request.length {
+        source.limited = true;
+        source.left = length;
+    }
+
+    let mut out = Vec::new();
+    render::push_header(&mut out, options);
+    let width = render::line_width(options);
+    let mut line = Vec::new();
+    line.resize(width, 0);
+    let mut state: State = render::start(options, skipped);
+    let mut any = false;
+    loop {
+        let count = source.fill(line.as_mut_slice());
+        if count > 0 {
+            any = true;
+        }
+        if count < width {
+            render::push_end(&mut out, options, state, line.as_slice().split_at(count).0, any);
+            break;
+        }
+        state = render::push_full_line(&mut out, options, state, line.as_slice());
+        if !flush_some(&mut out) {
+            return 1;
+        }
+    }
+    if !write_all(out.as_slice()) {
+        return 1;
+    }
+    0
+}
+
+#[unconfined]
+fn main() -> u8 {
+    match parse(env::args()) {
+        Ok(request) => run(request),
+        Err(refusal) => exit_code(refusal),
+    }
+}
