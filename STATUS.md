@@ -16,4 +16,6 @@ Aşama 4 tamamlandı. K2b, kısaltma açık ve konum sütunu görünürken `deco
 
 Aşama 5 tamamlandı. Testler, sözleşmeler ve tanımlar `dd6c033` commit'inde donduruldu. 9.1'de 13 hatalı sürümün 12'sinde kanıt durdu; durmayan H10w kanıtlanmamış G/Ç katmanında ve onu testler yakaladı. 9.2'de üç zararsız değişiklikten ikisi kanıtı kırdı ve ikisi de birer denemede onarıldı. 9.3'te zayıflatılan iki sözleşme (S1, S3) yeşil kaldı. Yan ölçümler (Ö5–Ö9) bitti. Sonuçlar `REPORT.md` dosyasında, ham çıktılar `results/raw/phase5/` altında; deney iş akışları `.github/workflows/experiments.yml` ve `measurements.yml`.
 
-**Sıradaki adım:** Proje sahibinin talimatıyla son adım: açık PR'lar main'e birleştirilip main dışındaki dallar silinecek.
+Son adım: PR #1–#6 sırayla, merge commit ile main'e birleştirildi; main'in geçmişi yeniden yazılmadı ve main'in içeriği `phase5-experiments` dalınınkiyle aynı. Hata deneyindeki bozuk kod hiçbir dala girmediği için main'de de yok; yalnızca `bench/mutations/` altında deneyin yama dosyaları var.
+
+**Kalan:** main dışındaki altı dal (`derleyici-actions`, `phase1-reference`, `phase2-unproved`, `phase3-proofs`, `phase4-proofs`, `phase5-experiments`) bu bulut ortamından silinemedi, çünkü vekil sunucu dal silmeye izin vermiyor. Proje sahibinin GitHub'daki dallar sayfasından silmesi gerekiyor.
