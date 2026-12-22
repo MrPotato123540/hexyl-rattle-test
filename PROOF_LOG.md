@@ -72,3 +72,27 @@ Bu dosya her teoremin kanıt denemelerini kaydeder: kaç kez denendiği, kanıt 
 **Yardım:** Proje sahibinden yardım alınmadı. Rattle'ın sabitlenmiş commit'teki kaynağını (kütüphane önsavlarının adları, `tests/programs` örnekleri) okumak için indirdim; çalıştırılan bir şey yok.
 
 **Takıldığım yer:** Yakıtla tanımlanmış bir tanımın döngü adımında kendiliğinden açılmaması. `width - index` biçimindeki yakıtı `suc (...)` biçimine çeviren küçük önsavlar gerekti.
+
+## K2a: Bayt kaybolmaz (kısaltma kapalı)
+
+**Sonuç:** Kanıtlandı, 2026-12-23. Çalıştırma 51176176454'te bütün kanıtlar denetlenerek geçti, aksiyom yok. Ham günlük `results/raw/phase3-K2a-run51176176454.log`. Aynı commit'te kanıtsız derleme hexyl'le karşılaştırıldı ve fark çıkmadı (çalıştırma 51176176430).
+
+**Ne kanıtlandı:** `proofs/Decode.antt` içindeki `k2a` teoremi:
+
+> `decode color border shown characters panels position (render color border shown characters panels false position input) ≡ input`
+
+Koşulları: `1 ≤ panels` (programın `Options` değişmezi bunu zaten sağlıyor) ve `input`'un her öğesinin bir bayt olması (`all_bytes input ≡ true`). `false`, kısaltmanın kapalı olduğu (`-v`) anlamına geliyor. `input`, `--skip` ve `--length` uygulandıktan sonra kalan bayttır (`specs/Lib.antt` içinde `selected`); `position` da `render`'ın aldığı ilk konumdur. Renk, kenarlık türü, konum sütunu, karakter paneli ve panel sayısının bütün değerleri için geçerli.
+
+**`decode` nasıl okuyor:** `specs/Lib.antt` içinde, yalnızca kanıt için bir tanım; programda böyle bir komut yok. Kenarlıkları uzunluklarıyla atlıyor. Her satırda konum sütununu, o satırın konumundan hesaplanan uzunluğuyla atlıyor; sonra onaltılık hücreleri soldan okuyor: bir hücre boşlukla başlıyor, ardından ya bir renk kodu (ESC ile başlayan 5 bayt) ya da iki onaltılık basamak geliyor; üç boşluk boş hücre demek ve satırın baytlarının bittiğini gösteriyor. Okunan her hücre ve satır, okunan bayt ve renk durumuyla yeniden hesaplanan uzunluğu kadar atlanıyor. Boş girdinin "No content" satırı, ilk baytı │ olup 4. ve 5. baytları boşluk (konum sütunu varken) ya da " N" (yokken) olan tek satır olduğu için ayırt ediliyor; bir veri satırında bu konumlarda renk kodu ya da onaltılık basamak bulunduğu kanıtın bir parçası.
+
+**Tanımın sınanması:** `proofs/Examples.antt` içinde 7 örnek, `render`'ın çıktısını `decode`'a verip girdiyi geri aldı (renkli iki panel, kenarlıksız tek panel ve `-s 5`, iki boş girdi, tam bir satır, ascii kenarlık ve 2³² sınırını geçen konum, kontrol baytları). Kanıt dosyasının gerçekten denetlendiğini görmek için dosyaya bilerek yanlış bir önsav ekledim; derleme yalnızca orada durdu (çalıştırma 51177003439, `results/raw/phase3-K2a-false-lemma-run51177003439.log`), sonra geri aldım.
+
+**Deneme sayısı:** 3 kanıtlı derleme (yanlış önsav denemesi hariç). İlki eksik bir içe aktarma yüzünden derlenmedi, ikincisinde `decode` tanımı ve 7 örnek geçti, üçüncüsünde kanıtın tamamı ilk yazıldığı hâliyle geçti.
+
+**Kanıt satırları:** `proofs/Decode.antt` içinde 26 önsav, yorumlar ve içe aktarmalar dışında yaklaşık 290 satır, hepsi elle yazılmış eşitlik zincirleri; yalnızca birkaç yaprak olgu (`digit-back`, `cell-shows` gibi) `grind_qf` ve `omega` ile kapandı. Ana adımlar: bir hücrenin geri okunması, bir satırın hücrelerinin geri okunması (`cells-read`, satır üzerinde tümevarım), satırın uzunluğuyla atlanması, bütün satırların geri okunması (`lines-read`, satır sayısı üzerinde tümevarım) ve kenarlıklarla birlikte bütün çıktı (`k2a`).
+
+**Süre:** K2a başlangıç okuması 00:08, kanıtın geçtiği çalıştırmanın bitişi 00:39, bitiş okuması 00:45 (İstanbul), yaklaşık 37 dakika. Kullanım 94 $'dan 99 $'a çıktı, yaklaşık 5 $.
+
+**Yardım:** Proje sahibinden yardım alınmadı. Kanıtı yazmadan önce Rattle'ın sabitlenmiş commit'teki kütüphanesinden (`native.List`, `native.Bool`, `std.Bool`) önsav adlarını ve işleçlerin bağlanma yönünü (`++` ve `&&` sola bağlanıyor) okudum.
+
+**Takıldığım yer:** Takılmadım. Uzun eşitlik zincirlerini elle yazmak yerine küçük bir Python betiğiyle ürettim, böylece aynı terimlerin tekrarında yazım hatası olmadı. K1'de öğrenilen biçim (yakıt, adım önsavları) burada doğrudan işe yaradı.

@@ -1,6 +1,6 @@
 # Durum
 
-**Son güncelleme:** 2026-12-22 (Aşama 2 sonu)
+**Son güncelleme:** 2026-12-23 (Aşama 3 sonu)
 
 Aşama 0 tamamlandı; belgeleri `docs/phase0/` altında.
 
@@ -10,4 +10,6 @@ Aşama 1 tamamlandı: Rattle sürümünün neyi yapacağı `SPEC.md` dosyasında
 
 Aşama 2 tamamlandı. Rattle sürümü `rattle/src/` altında sıfırdan yazıldı: `render.rt` satırları hexyl'in metnine çeviriyor ve hiç G/Ç yapmıyor, `main.rt` argümanları ve girdiyi okuyor. Kod, `.github/workflows/rattle-unproved.yml` iş akışında kendi derlediğimiz derleyiciyle `rattle build --unproved` ile derlendi (C sürümü) ve aynı işte derlenen hexyl v0.17.0 (A) ile karşılaştırıldı. Çalıştırma 51142204109'da sabit takımın 1.196 durumunda ve 100.000 rastgele durumda (tohum 20261222) hiç fark çıkmadı. Ham sonuçlar `results/raw/phase2_*` dosyalarında.
 
-**Sıradaki adım:** Aşama 3 (`specs/` tanımları ve K0, K3, K1, K2a kanıtları), proje sahibinin onayından sonra başlayacak. Görev tanımına göre tanımlar kanıta başlamadan önce proje sahibine gösterilecek.
+Aşama 3 tamamlandı. Kanıtlı derleme `.github/workflows/rattle-proved.yml` iş akışında Bazel ile çalışıyor. Dört teorem aksiyomsuz kanıtlandı: K0 bellek güvenliği (çalıştırma 51152008977), K3 dosyanın terminale komut gönderememesi (51155295495), K1 çekirdeğin çıktısının `render` tanımına eşit olması (51169098950) ve K2a kısaltma kapalıyken `decode(render) = girdi` (51176176454). Ayrıntılar ve maliyetler `PROOF_LOG.md` ve `COST.csv` dosyalarında. Her adımda kanıtsız derleme hexyl'le karşılaştırıldı ve fark çıkmadı. `run`'ın standart çıktıya yazdığının `render`'a eşit olduğu (G/Ç katmanı) henüz kanıtlanmadı, testle doğrulandı.
+
+**Sıradaki adım:** Aşama 4: K2b (kısaltma açıkken, konum sütunu görünürse bayt kaybolmaz) ve bütçe kalırsa G/Ç katmanı.
