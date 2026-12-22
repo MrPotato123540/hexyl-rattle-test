@@ -1,0 +1,13 @@
+diff -ruN a/src/lib.rs b/src/lib.rs
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -377,7 +377,8 @@
+                 })
+                 .collect(),
+             byte_char_panel: (0u8..=u8::MAX)
+-                .map(|i| format!("{}", Byte(i).as_char(self.character_table)))
++                // H8: ESC goes into the character column as it is.
++                .map(|i| if i == 0x1b { "\x1b".to_string() } else { format!("{}", Byte(i).as_char(self.character_table)) })
+                 .collect(),
+             byte_hex_panel_g: (0u8..=u8::MAX).map(|i| format!("{i:02x}")).collect(),
+             squeezer: if self.use_squeeze {

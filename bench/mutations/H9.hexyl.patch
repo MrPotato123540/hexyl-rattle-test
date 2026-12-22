@@ -1,0 +1,13 @@
+diff -ruN a/src/lib.rs b/src/lib.rs
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -95,7 +95,8 @@
+     fn category(self) -> ByteCategory {
+         if self.0 == 0x00 {
+             ByteCategory::Null
+-        } else if self.0.is_ascii_graphic() {
++        // H9: 0x7F counts as printable.
++        } else if self.0.is_ascii_graphic() || self.0 == 0x7f {
+             ByteCategory::AsciiPrintable
+         } else if self.0.is_ascii_whitespace() {
+             ByteCategory::AsciiWhitespace

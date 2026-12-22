@@ -1,0 +1,13 @@
+diff -ruN a/rattle/src/main.rt b/rattle/src/main.rt
+--- a/rattle/src/main.rt
++++ b/rattle/src/main.rt
+@@ -419,7 +419,8 @@
+     #[unconfined]
+     fn fill(&mut self, line: &mut [u8]) -> usize {
+         let mut filled = 0;
+-        while filled < line.len() {
++        // H11: the loop goes one byte past the end of the line buffer.
++        while filled <= line.len() {
+             if self.limited && self.left == 0 {
+                 return filled;
+             }

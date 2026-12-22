@@ -1,0 +1,13 @@
+diff -ruN a/src/lib.rs b/src/lib.rs
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -765,6 +765,9 @@
+                     }
+                 } else {
+                     self.squeezer = Squeezer::Ignore;
++                    // H6: the first line after a folded run is left out.
++                    self.idx += 8 * self.panels;
++                    continue;
+                 }
+             }
+ 

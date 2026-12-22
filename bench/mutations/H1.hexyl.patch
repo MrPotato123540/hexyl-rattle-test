@@ -1,0 +1,13 @@
+diff -ruN a/src/lib.rs b/src/lib.rs
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -824,7 +824,8 @@
+                 write!(self.writer, "{0:>9}{0:>9}", "│")?;
+             }
+             writeln!(self.writer)?;
+-        } else if let Some(n) = leftover {
++        } else if let Some(n) = leftover.filter(|&n| n == 0) {
++            // H1: the last, partial line is left out.
+             // last line is incomplete
+             self.squeezer = Squeezer::Ignore;
+             self.print_position_panel()?;

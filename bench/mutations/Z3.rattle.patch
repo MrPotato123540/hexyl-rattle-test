@@ -1,0 +1,28 @@
+diff -ruN a/rattle/src/render.rt b/rattle/src/render.rt
+--- a/rattle/src/render.rt
++++ b/rattle/src/render.rt
+@@ -451,6 +451,13 @@
+     }
+ }
+ 
++/// One cell of the hex panels, and what follows it.
++fn push_hex_step(out: &mut Output, options: Options, bytes: &[u8], count: usize, star: bool, index: usize, width: usize, color: &mut u8) {
++    let end = end_after(index, width);
++    let (cell, byte) = cell_at(options.position, bytes, count, star, index);
++    push_hex_cell(out, options, cell, byte, end, color);
++}
++
+ /// The hex panels of a line that shows the first `count` of `bytes`. `star` puts `*` in the first
+ /// cell when the position column is hidden and the cell is empty, as hexyl does for a folded line.
+ fn push_hex_panels(out: &mut Output, options: Options, bytes: &[u8], count: usize, star: bool)
+@@ -463,9 +470,7 @@
+     let mut color = COLOR_UNSET;
+     let mut index = 0;
+     while index < width {
+-        let end = end_after(index, width);
+-        let (cell, byte) = cell_at(options.position, bytes, count, star, index);
+-        push_hex_cell(out, options, cell, byte, end, &mut color);
++        push_hex_step(out, options, bytes, count, star, index, width, &mut color);
+         index += 1;
+     }
+ }

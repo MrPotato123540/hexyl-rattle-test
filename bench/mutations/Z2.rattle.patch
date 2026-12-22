@@ -1,0 +1,13 @@
+diff -ruN a/rattle/src/render.rt b/rattle/src/render.rt
+--- a/rattle/src/render.rt
++++ b/rattle/src/render.rt
+@@ -264,8 +264,8 @@
+     ensures { out.new ≡ out.old ++ specs.border_body unicode options.position options.characters options.panels top }
+ {
+     let left = border_left(unicode, top);
+-    let column = border_column(unicode, top);
+     let right = border_right(unicode, top);
++    let column = border_column(unicode, top);
+     let line = border_line(unicode);
+     out.text(left);
+     push_shown_part(out, options.position, line, column);

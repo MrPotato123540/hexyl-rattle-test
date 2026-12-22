@@ -120,3 +120,19 @@ Koşulları: `1 ≤ panels` (programın `Options` değişmezi bunu zaten sağlı
 **Yardım:** Proje sahibinden yardım alınmadı.
 
 **Takıldığım yer:** Hataların hepsi dilin kurallarıyla ilgiliydi (adların görünürlüğü, açılma), mantıkla ilgili değil. Her biri hata iletisinin önerdiği değişiklikle bir denemede çözüldü.
+
+## Aşama 5: deneylerde kanıtın davranışı ve bakım maliyeti
+
+Ayrıntılı tablolar `REPORT.md` dosyasında; burada kanıt yazımıyla ilgili kısım var.
+
+**Hata ekleme (9.1):** 13 hatalı Rattle sürümünün 12'sinde kanıtlı derleme durdu ve her seferinde hatalı fonksiyonun sözleşme maddesini gösterdi (`push_end`, `cell_at`, `hex_digit`, `push_full_line`, `push_char`, `color_of`, `run`, `Source::fill`). Durmayan tek sürüm, kanıtlanmamış G/Ç katmanındaki H10w. Ham günlükler `results/raw/phase5/experiments-run51194811648/`.
+
+**Zararsız değişiklikler (9.2):**
+
+- Z1 (yerel değişkenin adı): Döngü değişmezi değişkeni adıyla andığı için kırıldı (`now.rest`). Onarım 1 deneme: değişmezde iki yerde adı değiştirmek. Yeşil (Z1-fix1).
+- Z2 (iki bağımsız satırın yeri): Kırılmadı.
+- Z3 (döngü gövdesini ayrı fonksiyona taşımak): Yeni fonksiyonun sözleşmesi olmadığı için kırıldı. Onarım 1 deneme: `push_hex_step`'e `index < width` ön koşulu ve gövdenin `hex_cell` ile `cell_state` karşılığını söyleyen iki `ensures` (11 satır). Yeşil (Z3-fix1).
+
+İki onarımın maliyeti Aşama 5'in genel kredisi içinde ayrı okunamayacak kadar küçük kaldı. Her biri kırılan hedefin iletisini okuyarak, ilk denemede yazıldı.
+
+**Sözleşme bozma (9.3):** S1 ve S3 kanıtı hiç etkilemedi. S2'de çağıranların ön koşul hedefleri kaldı. S4'te K2a ve K2b'nin kanıt metni `byte_at` ve `line_bytes`'ın yeni tanımına uymadığı için kırıldı (`Decode.antt` 122 ve 142, `Squeezed.antt` 269); kanıt metni uyarlanmadı, çünkü değişiklik iki teoremin de temel okuma önsavına dokunuyor ve uyarlama K2b kadar büyük bir iş görünüyor. Görev tanımı en çok üç deneme izin veriyor; sıfır deneme yapıldı ve sonuç "sonuçsuz" olarak kaydedildi. S5'te teorem genelleştirilince tür uyuşmadı; aynı dosyaya eklenen `s5-witness` önsavı (konum gizliyken 16 ve 24 sıfır baytının aynı çıktıyı vermesi) hesaplamayla (`refl`) yazıldı ve derleme onda hata göstermedi; Rattle aynı dosyadaki öteki hatalardan sonra da denetime devam ediyor (S4'te `Decode.antt`'ta iki ayrı hata raporlandı). Aynı durumda hexyl de iki girdiye bayt bayt aynı çıktıyı veriyor. Yani genelleştirilmiş teorem gerçekten yanlış.

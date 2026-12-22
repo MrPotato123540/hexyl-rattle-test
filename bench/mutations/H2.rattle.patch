@@ -1,0 +1,15 @@
+diff -ruN a/rattle/src/render.rt b/rattle/src/render.rt
+--- a/rattle/src/render.rt
++++ b/rattle/src/render.rt
+@@ -443,7 +443,10 @@
+     ensures byte { result.1 ≡ specs.byte_at position bytes.now count star index }
+ {
+     if index < count && index < bytes.len() {
+-        (CELL_BYTE, bytes[index])
++        // H2: the 8th and 9th bytes of a line trade places.
++        let from = if index == 7 && count > 8 { 8 } else if index == 8 { 7 } else { index };
++        let byte = if from < bytes.len() { bytes[from] } else { 0 };
++        (CELL_BYTE, byte)
+     } else if star && index == 0 && !position {
+         (CELL_STAR, 0)
+     } else {

@@ -1,0 +1,25 @@
+diff -ruN a/src/lib.rs b/src/lib.rs
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -542,7 +542,9 @@
+         match self.squeezer {
+             Squeezer::Print | Squeezer::Delete => self.writer.write_all(b" ")?,
+             Squeezer::Ignore | Squeezer::Disabled => {
+-                if let Some(&b) = self.line_buf.get(i as usize) {
++                // H2: the 8th and 9th bytes of a line trade places.
++                let j = if i == 7 && self.line_buf.len() > 8 { 8 } else if i == 8 { 7 } else { i };
++                if let Some(&b) = self.line_buf.get(j as usize) {
+                     if self.show_color && self.curr_color != Some(Byte(b).color(self.color_scheme))
+                     {
+                         self.writer.write_all(Byte(b).color(self.color_scheme))?;
+@@ -667,6 +669,10 @@
+             self.reorder_buffer_to_little_endian(&mut buf);
+         };
+ 
++        // H2: the 8th and 9th bytes of a line trade places.
++        if buf.len() > 8 {
++            buf.swap(7, 8);
++        }
+         for (i, &b) in buf.iter().enumerate() {
+             self.print_byte(i, b)?;
+         }

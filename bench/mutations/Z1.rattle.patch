@@ -1,0 +1,22 @@
+diff -ruN a/rattle/src/render.rt b/rattle/src/render.rt
+--- a/rattle/src/render.rt
++++ b/rattle/src/render.rt
+@@ -644,13 +644,13 @@
+     let width = line_width(options);
+     let mut state = start(options, position);
+     let any = input.len() > 0;
+-    let mut rest = input;
++    let mut remaining = input;
+     let mut fuel = input.len();
+-    while fuel > 0 && rest.len() >= width {
+-        let (line, after) = rest.split_at(width);
++    while fuel > 0 && remaining.len() >= width {
++        let (line, after) = remaining.split_at(width);
+         state = push_full_line(out, options, state, line);
+-        rest = after;
++        remaining = after;
+         fuel -= 1;
+     }
+-    push_end(out, options, state, rest, rest.len(), any);
++    push_end(out, options, state, remaining, remaining.len(), any);
+ }

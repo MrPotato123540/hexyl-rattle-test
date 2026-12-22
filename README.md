@@ -14,7 +14,7 @@ The code, contracts and proofs in this repository are written with Claude Duet. 
 
 ## Status
 
-Phase 0 (environment and feasibility) is complete, and the Rattle compiler has been built from source with GitHub Actions; its checksum matches the one the community published. Phase 1 defined what the Rattle version must do, in [SPEC.md](SPEC.md), and prepared the comparison harness in `bench/`, which reports no differences when it compares hexyl with itself. Phase 2 wrote the Rattle version from scratch in [`rattle/src`](rattle/src) and built it without proofs; on the fixed suite and on 100,000 random cases its output is byte-for-byte identical to hexyl's. Proving it is the next phase.
+All five phases are complete; the results are in [REPORT.md](REPORT.md) (in Turkish). The Rattle version in [`rattle/src`](rattle/src) gives byte-for-byte the same output as hexyl `v0.17.0` on 1,196 fixed and 100,000 random cases. Five theorems are proved with no axioms: memory safety (K0), no terminal control byte from the file reaches the output (K3), the core's output equals a readable specification (K1), and no byte is lost, without squeezing (K2a) and with squeezing while the position column is shown (K2b). The I/O layer is not proved; it is tested. The proofs took about 29 dollars of Claude Duet credit and 28 proved builds, with no help from the project owner. In the experiments of phase 5, the proofs stopped 12 of 13 deliberately broken versions; the one that got through changed the unproved I/O layer, and two weakened contracts still built green. See [PROOF_LOG.md](PROOF_LOG.md), [COST.csv](COST.csv) and [FINDINGS.md](FINDINGS.md).
 
 ## License
 

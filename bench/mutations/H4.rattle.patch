@@ -1,0 +1,23 @@
+diff -ruN a/rattle/src/render.rt b/rattle/src/render.rt
+--- a/rattle/src/render.rt
++++ b/rattle/src/render.rt
+@@ -533,7 +533,8 @@
+     if state.squeezer == SQUEEZE_PRINT || state.squeezer == SQUEEZE_DELETE {
+         if is_filled_with(line, state.squeeze_byte) {
+             if state.squeezer == SQUEEZE_DELETE {
+-                state.position = state.position.wrapping_add(width as u64);
++                // H4: the position moves one byte too little on each line.
++                state.position = state.position.wrapping_add(width as u64).wrapping_sub(1);
+                 return state;
+             }
+         } else {
+@@ -546,7 +547,8 @@
+     } else {
+         push_line(out, options, state.position, line, width, false, false);
+     }
+-    state.position = state.position.wrapping_add(width as u64);
++    // H4: the position moves one byte too little on each line.
++    state.position = state.position.wrapping_add(width as u64).wrapping_sub(1);
+     if folded {
+         state.squeezer = SQUEEZE_DELETE;
+     }

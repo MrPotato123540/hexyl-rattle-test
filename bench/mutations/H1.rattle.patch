@@ -1,0 +1,12 @@
+diff -ruN a/rattle/src/render.rt b/rattle/src/render.rt
+--- a/rattle/src/render.rt
++++ b/rattle/src/render.rt
+@@ -569,7 +569,7 @@
+     if !any {
+         push_no_content(out, options);
+     } else if count > 0 {
+-        push_line(out, options, state.position, rest, count, false, true);
++        // H1: the last, partial line is left out.
+     } else if state.squeezer == SQUEEZE_DELETE {
+         push_line(out, options, state.position, rest, 0, false, true);
+     }

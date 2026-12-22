@@ -1,0 +1,191 @@
+# One batch of the phase 5 experiments; experiments.yml calls it. See that file for what each job does.
+name: Experiment batch
+
+on:
+  workflow_call:
+    inputs:
+      names:
+        description: JSON list of experiment names
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  RATTLE_COMMIT: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+  RATTLE_SHA256: f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
+  COMPILER_RUN: "51065885581"
+  HEXYL_COMMIT: 8eb6d4771ce1ec7af65d06bd335457783b77d557
+  SEED: "20261222"
+
+jobs:
+  experiment:
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        name: ${{ fromJSON(inputs.names) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    env:
+      NAME: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check out Rattle at the pinned commit
+        uses: actions/checkout@v4
+        with:
+          repository: anthropics/rattle
+          ref: ${{ env.RATTLE_COMMIT }}
+          path: rattle-src
+
+      - name: Download our own compiler build
+        uses: actions/download-artifact@v4
+        with:
+          name: rattle-compiler
+          run-id: ${{ env.COMPILER_RUN }}
+          github-token: ${{ github.token }}
+          path: compiler
+
+      - name: Unpack the compiler and check its SHA-256
+        run: |
+          set -euo pipefail
+          archive=$(ls compiler/*.tar.zst | head -n1)
+          mkdir -p compiler/unpacked
+          zstd -dc "$archive" | tar -xf - -C compiler/unpacked
+          binary=$(ls compiler/unpacked/*/rattle)
+          echo "$RATTLE_SHA256  $binary" | sha256sum -c -
+          mkdir -p rattle-src/rattle/build
+          install -m 755 "$binary" rattle-src/rattle/build/rattle
+
+      - name: Add swap
+        run: |
+          sudo fallocate -l 16G /swapfile2 && sudo chmod 600 /swapfile2
+          sudo mkswap /swapfile2 >/dev/null && sudo swapon /swapfile2
+
+      - name: Restore Bazel's cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/bazel
+          key: experiments-${{ env.RATTLE_COMMIT }}-${{ github.run_id }}
+          restore-keys: experiments-${{ env.RATTLE_COMMIT }}-
+
+      - name: Build hexyl v0.17.0 unchanged (A)
+        run: |
+          set -euo pipefail
+          mkdir -p bin out
+          git clone --quiet https://github.com/sharkdp/hexyl hexyl-src
+          git -C hexyl-src checkout --quiet "$HEXYL_COMMIT"
+          (cd hexyl-src && cargo build --release --locked --quiet)
+          install -m 755 hexyl-src/target/release/hexyl bin/A
+
+      - name: Apply the Rattle patch
+        run: |
+          set -euo pipefail
+          if [ -f "bench/mutations/$NAME.rattle.patch" ]; then
+            patch -p1 < "bench/mutations/$NAME.rattle.patch"
+            git diff --stat
+          else
+            echo "no Rattle patch"
+          fi
+
+      - name: Build Rattle's library without proofs
+        working-directory: rattle-src/rattle
+        run: bazel build --output_groups=code //library/{core,os,access,heap,global,alloc,std}
+
+      - name: Build the Rattle rewrite without proofs (C)
+        run: |
+          lib=rattle-src/rattle/bazel-bin/library
+          set +e
+          rattle-src/rattle/build/rattle build --unproved --crate-name hexview --output bin/C \
+            --library-crates core,os,access,heap,global,alloc,std \
+            $(for c in core os access heap global alloc std; do echo $c=$lib/$c/$c.rti; done) \
+            hexview=rattle/src/main.rt,core,std > out/unproved.log 2>&1
+          echo $? > out/unproved.status
+          tail -n 40 out/unproved.log
+
+      - name: Prove and build the Rattle rewrite (D)
+        working-directory: rattle
+        run: |
+          set +e
+          start=$(date +%s)
+          bazel build //:hexview > ../out/prove.log 2>&1
+          echo $? > ../out/prove.status
+          echo $(( $(date +%s) - start )) > ../out/prove.seconds
+          # Every error in full, each line cut at 600 characters.
+          sed -n '/^error: /,$p' ../out/prove.log | grep -v DeprecationWarning | cut -c1-600 | head -n 3000
+          echo "prove status $(cat ../out/prove.status), $(cat ../out/prove.seconds) s"
+
+      - name: Save Bazel's cache
+        if: matrix.name == 'base'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/bazel
+          key: experiments-${{ env.RATTLE_COMMIT }}-${{ github.run_id }}
+
+      - name: Build and test hexyl with the hexyl patch
+        run: |
+          set +e
+          if [ ! -f "bench/mutations/$NAME.hexyl.patch" ]; then echo "no hexyl patch"; exit 0; fi
+          cd hexyl-src
+          patch -p1 < "../bench/mutations/$NAME.hexyl.patch"
+          cargo build --release --locked --quiet > ../out/hexyl-build.log 2>&1; echo $? > ../out/hexyl-build.status
+          [ "$(cat ../out/hexyl-build.status)" = 0 ] && install -m 755 target/release/hexyl ../bin/H
+          for t in "--lib" "--bins" "--test integration_tests"; do
+            label=$(echo "$t" | tr -d ' -')
+            cargo test --locked $t > "../out/test-$label.log" 2>&1; echo $? > "../out/test-$label.status"
+            grep -E '^test result|^test .* FAILED|panicked' "../out/test-$label.log" | head -n 20
+          done
+
+      - name: Compare the changed builds with A
+        run: |
+          set +e
+          for b in C H; do
+            [ -x "bin/$b" ] || continue
+            python3 -I bench/compare.py suite --ref bin/A --cand bin/$b --out out/suite-$b.json --show 2 | tail -n 8
+            python3 -I bench/compare.py fuzz --ref bin/A --cand bin/$b -n 100000 --seed "$SEED" --out out/fuzz-$b.json --show 2 | tail -n 8
+          done
+          python3 -I bench/demo.py "$NAME" --ref bin/A --cand rattle=bin/C --cand hexyl=bin/H --out out/demo.json
+
+      - name: Sum up
+        if: always()
+        run: |
+          python3 - <<'EOF'
+          import json, os
+          def read(p):
+              return open(p).read().strip() if os.path.exists(p) else None
+          def counts(p):
+              if not os.path.exists(p):
+                  return None
+              d = json.load(open(p))
+              return {"cases": d["cases"], "mismatches": d["mismatches"],
+                      "first": d["first_mismatches"][:1]}
+          def tests(label):
+              log = f"out/test-{label}.log"
+              if not os.path.exists(log):
+                  return None
+              lines = [l for l in open(log, errors="replace") if l.startswith("test result")]
+              return {"status": read(f"out/test-{label}.status"), "results": [l.strip() for l in lines]}
+          r = {
+              "name": os.environ["NAME"],
+              "rattle_patch": os.path.exists(f"bench/mutations/{os.environ['NAME']}.rattle.patch"),
+              "hexyl_patch": os.path.exists(f"bench/mutations/{os.environ['NAME']}.hexyl.patch"),
+              "unproved_build_status": read("out/unproved.status"),
+              "prove_status": read("out/prove.status"),
+              "prove_seconds": read("out/prove.seconds"),
+              "suite_C": counts("out/suite-C.json"), "fuzz_C": counts("out/fuzz-C.json"),
+              "hexyl_build_status": read("out/hexyl-build.status"),
+              "hexyl_unit_lib": tests("lib"), "hexyl_unit_bins": tests("bins"),
+              "hexyl_integration": tests("testintegration_tests"),
+              "suite_H": counts("out/suite-H.json"), "fuzz_H": counts("out/fuzz-H.json"),
+          }
+          d = json.load(open("out/demo.json")) if os.path.exists("out/demo.json") else {}
+          if "cands" in d:
+              r["demo"] = {k: (None if v is None else {"same": v["same"], "status": v["status"], "first_difference": v["first_difference"]})
+                           for k, v in d["cands"].items()}
+          elif "same_output" in d:
+              r["demo"] = {"pair_same_output_in_A": d["same_output"]}
+          print("EXPERIMENT_RESULT " + json.dumps(r))
+          EOF

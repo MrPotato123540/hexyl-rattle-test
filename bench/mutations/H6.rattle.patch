@@ -1,0 +1,13 @@
+diff -ruN a/rattle/src/render.rt b/rattle/src/render.rt
+--- a/rattle/src/render.rt
++++ b/rattle/src/render.rt
+@@ -538,6 +538,9 @@
+             }
+         } else {
+             state.squeezer = SQUEEZE_IGNORE;
++            // H6: the first line after a folded run is left out.
++            state.position = state.position.wrapping_add(width as u64);
++            return state;
+         }
+     }
+     let folded = state.squeezer == SQUEEZE_PRINT;
