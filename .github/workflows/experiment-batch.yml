@@ -114,7 +114,8 @@ jobs:
           bazel build //:hexview > ../out/prove.log 2>&1
           echo $? > ../out/prove.status
           echo $(( $(date +%s) - start )) > ../out/prove.seconds
-          grep -n -A12 '^error\|^ERROR' ../out/prove.log | grep -v DeprecationWarning | head -n 400
+          # Every error in full, each line cut at 600 characters.
+          sed -n '/^error: /,$p' ../out/prove.log | grep -v DeprecationWarning | cut -c1-600 | head -n 3000
           echo "prove status $(cat ../out/prove.status), $(cat ../out/prove.seconds) s"
 
       - name: Save Bazel's cache

@@ -12,7 +12,14 @@ diff -ruN a/rattle/specs/Lib.antt b/rattle/specs/Lib.antt
  
  -- The hex cells of a line of `width` cells, from `index` on, `fuel` of them, with the colour
  -- `state` in use.
-@@ -364,8 +366,12 @@
+@@ -361,11 +363,15 @@
+         (drop (length (hex_cell color border 0 (cell_byte o) (end_after index width) state)) o))
+     []
+ 
++-- S4: puts the 8th and 9th bytes of a line read back in their places.
++abbrev pub swap_back : List ℕ → List ℕ
++swap_back l = cond (ltb 8 (length l)) (take 7 l ++ (get_or l 8 0 ∷ get_or l 7 0 ∷ drop 9 l)) l
++
  -- The bytes of the line at the start of `o`, at `position`.
  abbrev pub line_bytes : Bool → ℕ → Bool → ℕ → ℕ → List ℕ → List ℕ
  line_bytes color border shown panels position o =
@@ -20,10 +27,6 @@ diff -ruN a/rattle/specs/Lib.antt b/rattle/specs/Lib.antt
 -    (drop (length (position_column color border shown position false)) o)
 +  swap_back (read_cells color border (panels * 8) (panels * 8) 0 unset
 +    (drop (length (position_column color border shown position false)) o))
-+
-+-- S4: puts the 8th and 9th bytes of a line read back in their places.
-+abbrev pub swap_back : List ℕ → List ℕ
-+swap_back l = cond (ltb 8 (length l)) (take 7 l ++ (get_or l 8 0 ∷ get_or l 7 0 ∷ drop 9 l)) l
  
  -- What follows that line: the line is as long as `line` makes it for those bytes. Only the last
  -- line can be short, and it is written as the end's line.
