@@ -287,3 +287,37 @@ finish color border shown characters panels state position bytes count any =
     (cond (ltb 0 count) (line color border shown characters panels position bytes count false true)
        (cond (eqb state 3) (line color border shown characters panels position bytes 0 false true) []))
   ++ border_line border shown characters panels false
+
+-- The whole output, for `input`, the bytes left after --skip and --length.
+
+-- `n` bytes of `input` from `start` on (0 past its end).
+abbrev pub chunk : List ℕ → ℕ → ℕ → List ℕ
+chunk input start zero = []
+chunk input start (suc n) = get_or input start 0 ∷ chunk input (suc start) n
+
+-- The end, once fewer than a full line of bytes is left.
+abbrev pub rest_of : Bool → ℕ → Bool → Bool → ℕ → ℕ → ℕ → List ℕ → ℕ → List ℕ
+rest_of color border shown characters panels state position input start =
+  finish color border shown characters panels state position
+    (chunk input start (length input - start)) (length input - start) (ltb 0 (length input))
+
+-- The lines from byte `start` on, at most `fuel` full lines of them, then the end.
+abbrev pub lines_from : Bool → ℕ → Bool → Bool → ℕ → ℕ → ℕ → ℕ → ℕ → List ℕ → ℕ → List ℕ
+lines_from color border shown characters panels zero state byte position input start =
+  rest_of color border shown characters panels state position input start
+lines_from color border shown characters panels (suc fuel) state byte position input start =
+  cond (leb (panels * 8) (length input - start))
+    (full_line color border shown characters panels state byte position (chunk input start (panels * 8))
+     ++ lines_from color border shown characters panels fuel
+          (next_state state byte (chunk input start (panels * 8)))
+          (next_byte state byte (chunk input start (panels * 8)))
+          (next_position panels position) input (start + panels * 8))
+    (rest_of color border shown characters panels state position input start)
+
+-- What hexyl writes for `input`: `squeeze` is whether -v was left out, `position` the first
+-- byte's position (--skip plus --display-offset). A line takes at least 8 bytes, so `length input`
+-- lines are always enough.
+abbrev pub render : Bool → ℕ → Bool → Bool → ℕ → Bool → ℕ → List ℕ → List ℕ
+render color border shown characters panels squeeze position input =
+  border_line border shown characters panels true
+  ++ lines_from color border shown characters panels (length input) (cond squeeze 1 0) 0 position input 0
