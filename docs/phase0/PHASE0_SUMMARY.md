@@ -23,6 +23,6 @@ Bu oturumun ağ ayarları Bazel'in sunucularına izin vermiyor, oysa Rattle'ın 
 1. **Yol 1'e onay:** Depona bir Actions iş akışı ekleyip Rattle'ı kaynaktan derlememe izin veriyor musun? Örnek depolara göre bu yaklaşık dört saat sürüyor.
 2. **Depoya yazma izni:** Claude GitHub uygulamasını yalnızca `hexyl-rattle-test` deposuna kurabilir misin? Kurmazsan dosyaları ben hazırlarım, sen yüklersin, ama Actions günlüklerini okuyamam.
 3. **Telif satırındaki ad:** GitHub kullanıcı adın mı, yoksa genel bir ad mı yazılsın?
-4. **Harcama:** Ayarlar > Kullanım sayfasındaki güncel değeri yazarsan `MALIYET.csv` dosyasına ekleyeceğim.
+4. **Harcama:** Ayarlar > Kullanım sayfasındaki güncel değeri yazarsan `COST.csv` dosyasına ekleyeceğim.
 
 Bu kararlar gelmeden hiçbir şeyi depona göndermeyeceğim, Actions'ı açmayacağım ve üçüncü kişinin derlediği dosyayı indirmeyeceğim.

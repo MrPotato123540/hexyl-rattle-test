@@ -1,4 +1,4 @@
-# LISANS_NOTLARI.md — Lisanslar ve alınacak önlemler
+# LICENSE_NOTES.md — Lisanslar ve alınacak önlemler
 
 Bu notlar, sabitlenen commit'lerdeki lisans dosyaları okunarak yazıldı. Hukuki danışmanlık değildir; bir lisans metninin ne izin verdiğini ve ne istediğini düz bir dille özetler. Senin karar vermen gereken yerleri ayrıca işaretledim.
 

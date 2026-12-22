@@ -1,6 +1,6 @@
-# ORTAM.md — Aşama 0: Ortam ve fizibilite
+# ENVIRONMENT.md — Aşama 0: Ortam ve fizibilite
 
-Bu belge, hexyl'in seçili bir bölümünü Rattle ile yeniden yazma projesinin başlangıç koşullarını kaydeder. Görev tanımının ikinci sürümüne (`DUET_GOREV_v2.md`) göre güncellendi. Burada yazan her sayı, aynı klasördeki `raw/makine.txt` dosyasındaki ham çıktıdan ya da adı verilen belgeden alınmıştır. Ölçüm 22 Aralık 2026'da, Claude Duet'in bu görev için açtığı bulut makinesinde yapıldı.
+Bu belge, hexyl'in seçili bir bölümünü Rattle ile yeniden yazma projesinin başlangıç koşullarını kaydeder. Görev tanımının ikinci sürümüne (`DUET_GOREV_v2.md`) göre güncellendi. Burada yazan her sayı, aynı klasördeki `raw/machine.txt` dosyasındaki ham çıktıdan ya da adı verilen belgeden alınmıştır. Ölçüm 22 Aralık 2026'da, Claude Duet'in bu görev için açtığı bulut makinesinde yapıldı.
 
 ## 1. Sabitlenen sürümler
 
@@ -24,7 +24,7 @@ Bu belge, hexyl'in seçili bir bölümünü Rattle ile yeniden yazma projesinin 
 | Ağ | Bkz. 3. bölüm | Ağ erişimi gerekli | Ağ erişimi gerekli | **Engel var** |
 | Araçlar | git 2.43.0, gh 2.89.0, gcc 13.3.0, clang 18.1.3, make 4.3, Python 3.13.18, rustup 1.28.2 | gcc ve Bazelisk | rustup, Bash 4.4+, coreutils 8.31+ | Bazel ve hyperfine kurulu değil |
 
-İşlemci bayrakları, Rattle'ın tehdit modelinin varsaydığı x86-64-v3 düzeyini karşılıyor. Bu bölümdeki her değer `raw/makine.txt` dosyasında ham hâliyle duruyor.
+İşlemci bayrakları, Rattle'ın tehdit modelinin varsaydığı x86-64-v3 düzeyini karşılıyor. Bu bölümdeki her değer `raw/machine.txt` dosyasında ham hâliyle duruyor.
 
 ## 3. Ağ erişimi ve bunun anlamı
 
@@ -93,4 +93,4 @@ Her iki yolda da Rattle'ı burada değil Actions'ta çalıştırmak gerekiyor. B
 
 ## 8. Harcama
 
-Aşama 0'ın harcamasını göremiyorum. Ayarlar > Kullanım sayfasındaki değeri bana yazarsan `MALIYET.csv` dosyasına eklerim.
+Aşama 0'ın harcamasını göremiyorum. Ayarlar > Kullanım sayfasındaki değeri bana yazarsan `COST.csv` dosyasına eklerim.
