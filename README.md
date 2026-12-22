@@ -14,7 +14,7 @@ The code, contracts and proofs in this repository are written with Claude Duet. 
 
 ## Status
 
-Phase 0 (environment and feasibility) is complete, and the Rattle compiler has been built from source with GitHub Actions; its checksum matches the one the community published. Phase 1 defined what the Rattle version must do, in [SPEC.md](SPEC.md), and prepared the comparison harness in `bench/`, which reports no differences when it compares hexyl with itself. Writing the Rattle version is the next phase.
+Phase 0 (environment and feasibility) is complete, and the Rattle compiler has been built from source with GitHub Actions; its checksum matches the one the community published. Phase 1 defined what the Rattle version must do, in [SPEC.md](SPEC.md), and prepared the comparison harness in `bench/`, which reports no differences when it compares hexyl with itself. Phase 2 wrote the Rattle version from scratch in [`rattle/src`](rattle/src) and built it without proofs; on the fixed suite and on 100,000 random cases its output is byte-for-byte identical to hexyl's. Proving it is the next phase.
 
 ## License
 

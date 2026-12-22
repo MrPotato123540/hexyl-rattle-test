@@ -53,3 +53,11 @@ Görev tanımı, hexyl'in seçili bölümünü dış kütüphane kullanmadan Rus
 - Satır sayısı karşılaştırmaları A'nın ilgili kodu ile D arasında yapılacak.
 
 Aşama 0 belgelerinde B'den söz eden yerler o günün kaydı olarak değiştirilmeden bırakıldı.
+
+## 2026-12-22: Rattle sürümünün yapısı ve kanıtsız derlemesi
+
+Rattle sürümü iki dosyaya bölündü. `rattle/src/render.rt` hiç G/Ç yapmadan bir satırı ya da girdinin sonunu hexyl'in metnine çeviriyor; Aşama 3'teki K1, K2 ve K3 kanıtları bu dosyanın fonksiyonları üzerine kurulacak. `rattle/src/main.rt` argümanları okuyor, girdiyi 8 KiB'lık bir tamponla okuyup tam satırlara bölüyor ve çıktıyı 8 KiB biriktirip yazıyor; bu boyutlar hexyl'in `BufReader` ve `BufWriter` varsayılanlarıyla aynı. G/Ç yapan fonksiyonlar şimdilik `#[unconfined]` işaretli ve hiçbir fonksiyonda sözleşme yok; sözleşmeler Aşama 3'te yazılacak.
+
+`--skip`, dosyada da standart girdide de baytları okuyup atarak uygulanıyor. hexyl dosyada ileri sarıyor, ama `SPEC.md` 10. bölümde gösterildiği gibi çıktı iki yolda da aynı.
+
+Bazel bu bulut makinesinde çalışmadığı için C sürümü `.github/workflows/rattle-unproved.yml` ile derleniyor. İş akışı derleyiciyi kendi 51065885581 numaralı çalıştırmamızın çıktısından alıyor ve SHA-256 değerini denetliyor; Rattle'ın kütüphanesini Rattle'ın kendi Bazel kurallarıyla kanıtsız derliyor, ardından C'yi ve hexyl v0.17.0'ı derleyip ikisini karşılaştırıyor.
