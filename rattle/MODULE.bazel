@@ -1,0 +1,8 @@
+# The Rattle rewrite of part of hexyl, as a Bazel module that uses Rattle's rules.
+# CI checks out anthropics/rattle at the pinned commit beside this folder, in rattle-src/.
+
+bazel_dep(name = "rattle")
+local_path_override(
+    module_name = "rattle",
+    path = "../rattle-src/rattle",
+)

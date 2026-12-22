@@ -1,0 +1,103 @@
+-- Copyright (c) 2026 hexyl-rattle-test contributors
+-- SPDX-License-Identifier: MIT OR Apache-2.0
+
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.hexview.crate.given use
+    impl-Source-fill-given, impl-Source-skip-given, parse-given, render-first_digit-given,
+    render-is_filled_with-given, render-push_char_panels-given, render-push_digits-given,
+    render-push_groups-given, render-push_hex_panels-given, render-push_repeated-given, render-render_bytes-given, run-given
+from Rattle.hexview.specs use border_line, lines_body, render, char_from, filled_from, filled_with, first_from, hex_from, hex_of_from, repeat, unset
+from RattleGenerated.Prelude use false, length, ltb, ⊤, ◌*◌, ◌++◌, ◌-◌, ◌≡◌, ◌≤◌
+from Rattle.std.specs.Lemmas.Fs use ghost_for
+
+-- `equals` never passes the end of `body`, so `split_at(equals)` is in bounds.
+abbrev pub parse {𝓁} : parse-given {𝓁, _}
+parse = record {
+  loop-arguments = λ _. ⊤;
+  loop-equals = λ now. now.equals ≤ length now.body.now;
+  loop-index = λ _. ⊤;
+}
+
+-- `run` opens a file but promises nothing about its IO, so any log is allowed.
+-- A loop keeps only what its invariant says, so each loop that changes a `Source` restates its
+-- invariant: the bytes waiting in its buffer lie within the buffer.
+abbrev pub impl-Source-skip {𝓁} : (generics : _) → impl-Source-skip-given {𝓁, _} generics
+impl-Source-skip generics = record {
+  loop-left = λ now. (now.self.old.start ≤ now.self.old.end) × (now.self.old.end ≤ 8192);
+}
+
+abbrev pub impl-Source-fill {𝓁} : (generics : _) → impl-Source-fill-given {𝓁, _} generics
+impl-Source-fill generics = record {
+  loop-filled = λ now. (now.self.old.start ≤ now.self.old.end) × (now.self.old.end ≤ 8192);
+}
+
+abbrev pub run {𝓁} : run-given {𝓁, _}
+run = record {
+  File-ghosts = record { allows = ghost_for (λ _. ⊤) };
+  loop-count = λ now. (now.source.start ≤ now.source.end) × (now.source.end ≤ 8192);
+}
+
+-- K1. Each loop that writes keeps "what is written so far, then what the spec says is left" equal
+-- to "what was there, then the whole spec". The spec counts the cells left as `width - index`.
+
+abbrev pub render-push_repeated {𝓁} : render-push_repeated-given {𝓁, _}
+render-push_repeated = record {
+  loop-done = λ now. (now.done ≤ now.count)
+    × (now.out.old ++ repeat now.piece.now (now.count - now.done) ≡ now.args.out.old ++ repeat now.piece.now now.count);
+}
+
+abbrev pub render-push_groups {𝓁} : render-push_groups-given {𝓁, _}
+render-push_groups = record {
+  loop-done = λ now. (now.done ≤ now.count)
+    × (now.out.old ++ repeat (repeat now.piece.now now.width ++ now.column.now) (now.count - now.done)
+       ≡ now.args.out.old ++ repeat (repeat now.piece.now now.width ++ now.column.now) now.count);
+}
+
+abbrev pub render-first_digit {𝓁} : render-first_digit-given {𝓁, _}
+render-first_digit = record {
+  loop-first = λ now. (now.first ≤ 4) × (first_from now.digits.now (4 - now.first) now.first ≡ first_from now.digits.now 4 0);
+}
+
+abbrev pub render-push_digits {𝓁} : render-push_digits-given {𝓁, _}
+render-push_digits = record {
+  loop-index = λ now. (now.first ≤ now.index) × (now.index ≤ 8)
+    × (now.out.old ++ hex_of_from now.digits.now (8 - now.index) now.index
+       ≡ now.args.out.old ++ hex_of_from now.digits.now (8 - now.first) now.first);
+}
+
+abbrev pub render-push_hex_panels {𝓁} : render-push_hex_panels-given {𝓁, _}
+render-push_hex_panels = record {
+  loop-index = λ now. (now.index ≤ now.width) × (now.width ≡ now.options.panels * 8)
+    × (now.out.old ++ hex_from now.options.color now.options.border now.options.position now.bytes.now now.count now.star
+         now.width (now.width - now.index) now.index now.color
+       ≡ now.args.out.old ++ hex_from now.options.color now.options.border now.options.position now.bytes.now now.count now.star
+         now.width now.width 0 unset);
+}
+
+abbrev pub render-push_char_panels {𝓁} : render-push_char_panels-given {𝓁, _}
+render-push_char_panels = record {
+  loop-index = λ now. (now.index ≤ now.width) × (now.width ≡ now.options.panels * 8)
+    × (now.out.old ++ char_from now.options.color now.options.border now.bytes.now now.count
+         now.width (now.width - now.index) now.index now.color
+       ≡ now.args.out.old ++ char_from now.options.color now.options.border now.bytes.now now.count
+         now.width now.width 0 unset);
+}
+
+abbrev pub render-is_filled_with {𝓁} : render-is_filled_with-given {𝓁, _}
+render-is_filled_with = record {
+  loop-index = λ now. (now.index ≤ length now.bytes.now)
+    × (filled_from now.bytes.now now.value (length now.bytes.now - now.index) now.index ≡ filled_with now.bytes.now now.value);
+}
+
+abbrev pub render-render_bytes {𝓁} : render-render_bytes-given {𝓁, _}
+render-render_bytes = record {
+  loop-fuel = λ now. (length now.rest.now ≤ now.fuel) × (now.width ≡ now.options.panels * 8)
+    × (now.any ≡ ltb 0 (length now.input.now))
+    × (now.out.old ++ lines_body now.options.color now.options.border now.options.position now.options.characters
+         now.options.panels now.fuel now.state.squeezer now.state.squeeze_byte now.state.position now.rest.now now.any
+       ++ border_line now.options.border now.options.position now.options.characters now.options.panels false
+       ≡ now.args.out.old ++ render now.options.color now.options.border now.options.position now.options.characters
+         now.options.panels now.options.squeeze now.position now.input.now);
+}

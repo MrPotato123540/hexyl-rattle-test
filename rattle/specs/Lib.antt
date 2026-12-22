@@ -1,0 +1,399 @@
+-- Copyright (c) 2026 hexyl-rattle-test contributors
+-- SPDX-License-Identifier: MIT OR Apache-2.0
+
+-- The definitions that the contracts of `src/` use.
+
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, List, [], cond, eqb, false, leb, length, ltb, not, true, ℕ, ◌%◌, ◌&&◌, ◌*◌, ◌++◌, ◌+◌, ◌-◌, ◌/◌, ◌^◌, ◌||◌, ◌∷◌, ◌≡◌
+from native.List use drop, get_or, take
+from Rattle.core.specs.Numbers.Bits use big_endian
+
+-- K3: a file can't send the terminal a command.
+--
+-- Terminals take ESC (27) and the other ASCII control bytes (0 to 31, and 127) as commands. hexyl
+-- writes ESC only in its five fixed colour codes. `Clean out` says that `out` is a run of those
+-- codes and of pieces in which no byte but the newline (10) is a control byte. So with the codes
+-- taken out, what is left has no control byte but the newline.
+
+abbrev pub safe_byte : ℕ → Bool
+safe_byte b = eqb b 10 || (leb 32 b && not (eqb b 127))
+
+abbrev pub safe_text : List ℕ → Bool
+safe_text [] = true
+safe_text (b ∷ rest) = safe_byte b && safe_text rest
+
+-- ESC [ 9 0 m, ESC [ 3 6 m, ESC [ 3 2 m, ESC [ 3 3 m, and ESC [ 3 9 m for any other number.
+abbrev pub color_code : ℕ → List ℕ
+color_code which =
+  cond (eqb which 0) [ 27, 91, 57, 48, 109 ]
+    (cond (eqb which 1) [ 27, 91, 51, 54, 109 ]
+      (cond (eqb which 2) [ 27, 91, 51, 50, 109 ]
+        (cond (eqb which 3) [ 27, 91, 51, 51, 109 ] [ 27, 91, 51, 57, 109 ])))
+
+pub data Clean : List ℕ → Type 0 where
+  empty : Clean []
+  text : {before : List ℕ} → Clean before → (piece : List ℕ) → safe_text piece ≡ true → Clean (before ++ piece)
+  code : {before : List ℕ} → Clean before → (which : ℕ) → Clean (before ++ color_code which)
+
+-- K1: what hexyl prints, written as plainly as we could.
+--
+-- A byte is a number below 256 and the output is a list of them. The options come as their
+-- fields: `color`, `border` (0 unicode, 1 ascii, 2 none), `position`, `characters` and `panels`.
+-- A line has `width = 8 * panels` cells, and each function below that walks a line counts the
+-- cells left (`fuel`) and the cell that it is at (`index`), as the code's loops do.
+
+abbrev pub hex_digit : ℕ → ℕ
+hex_digit v = cond (ltb v 10) (48 + v) (87 + v)
+
+-- Two lowercase hexadecimal digits.
+abbrev pub hex : ℕ → List ℕ
+hex b = [ hex_digit (b / 16), hex_digit (b % 16) ]
+
+-- The colour code that a byte gets: 0 for NULL, 1 for printable ASCII, 2 for other ASCII, 3 for
+-- the rest. 5 stands for "no colour written in this panel yet".
+abbrev pub color_of : ℕ → ℕ
+color_of b = cond (eqb b 0) 0 (cond (leb 33 b && leb b 126) 1 (cond (ltb b 128) 2 3))
+
+abbrev pub unset : ℕ
+unset = 5
+
+-- The default character table: ⋄ for NULL, the byte for printable ASCII and the space, _ for
+-- other ASCII whitespace, • for other ASCII and × for the rest, in UTF-8.
+abbrev pub char_of : ℕ → List ℕ
+char_of b =
+  cond (eqb b 0) [ 226, 139, 132 ]
+    (cond (leb 32 b && leb b 126) [ b ]
+      (cond (eqb b 9 || eqb b 10 || eqb b 12 || eqb b 13) [ 95 ]
+        (cond (ltb b 128) [ 226, 128, 162 ] [ 195, 151 ])))
+
+-- │, | or a space between the columns, and ┊, | or a space between panels of one column.
+abbrev pub outer_sep : ℕ → List ℕ
+outer_sep border = cond (eqb border 0) [ 226, 148, 130 ] (cond (eqb border 1) [ 124 ] [ 32 ])
+
+abbrev pub inner_sep : ℕ → List ℕ
+inner_sep border = cond (eqb border 0) [ 226, 148, 138 ] (cond (eqb border 1) [ 124 ] [ 32 ])
+
+-- `count` copies of `piece`.
+abbrev pub repeat : List ℕ → ℕ → List ℕ
+repeat piece zero = []
+repeat piece (suc count) = piece ++ repeat piece count
+
+-- The colour code written before a byte, and the colour in use after it.
+abbrev pub paint : Bool → ℕ → ℕ → List ℕ
+paint color state b = cond (color && not (eqb state (color_of b))) (color_code (color_of b)) []
+
+abbrev pub repaint : Bool → ℕ → ℕ → ℕ
+repaint color state b = cond (color && not (eqb state (color_of b))) (color_of b) state
+
+-- What closes a cell: 0 nothing, 1 the end of a panel, 2 the end of the line's last panel.
+abbrev pub end_after : ℕ → ℕ → ℕ
+end_after index width = cond (not (eqb (index % 8) 7)) 0 (cond (eqb index (width - 1)) 2 1)
+
+abbrev pub panel_end : Bool → ℕ → ℕ → Bool → List ℕ
+panel_end color border end is_hex =
+  cond (eqb end 0) []
+    (cond color (color_code 4) [] ++ cond is_hex [ 32 ] [] ++ cond (eqb end 2) (outer_sep border) (inner_sep border))
+
+abbrev pub after_end : Bool → ℕ → ℕ → ℕ
+after_end color end state = cond (eqb end 0) state (cond color unset state)
+
+-- What a cell shows: 0 a byte, 1 nothing, 2 the `*` of a folded line.
+abbrev pub hex_cell : Bool → ℕ → ℕ → ℕ → ℕ → ℕ → List ℕ
+hex_cell color border kind b end state =
+  cond (eqb kind 0) ([ 32 ] ++ paint color state b ++ hex b)
+    (cond (eqb kind 2) (cond color (color_code 0) [] ++ [ 42 ] ++ cond color (color_code 4) [] ++ [ 32, 32 ]) [ 32, 32, 32 ])
+  ++ panel_end color border end true
+
+abbrev pub char_cell : Bool → ℕ → ℕ → ℕ → ℕ → ℕ → List ℕ
+char_cell color border kind b end state =
+  cond (eqb kind 0) (paint color state b ++ char_of b) [ 32 ] ++ panel_end color border end false
+
+abbrev pub cell_state : Bool → ℕ → ℕ → ℕ → ℕ → ℕ
+cell_state color kind b end state =
+  after_end color end (cond (eqb kind 0) (repaint color state b) state)
+
+-- The kind of the cell at `index`, on a line that shows the first `count` of `bytes`. `star`
+-- marks the first hex cell of a folded line, when the position column is hidden.
+abbrev pub kind_at : Bool → List ℕ → ℕ → Bool → ℕ → ℕ
+kind_at position bytes count star index =
+  cond (ltb index count && ltb index (length bytes)) 0 (cond (star && eqb index 0 && not position) 2 1)
+
+-- The byte that such a cell shows, or 0 for a cell that shows none.
+abbrev pub byte_at : Bool → List ℕ → ℕ → Bool → ℕ → ℕ
+byte_at position bytes count star index =
+  cond (eqb (kind_at position bytes count star index) 0) (get_or bytes index 0) 0
+
+-- The hex cells of a line of `width` cells, from `index` on, `fuel` of them, with the colour
+-- `state` in use.
+abbrev pub hex_from : Bool → ℕ → Bool → List ℕ → ℕ → Bool → ℕ → ℕ → ℕ → ℕ → List ℕ
+hex_from color border position bytes count star width zero index state = []
+hex_from color border position bytes count star width (suc fuel) index state =
+  hex_cell color border (kind_at position bytes count star index) (byte_at position bytes count star index)
+    (end_after index width) state
+  ++ hex_from color border position bytes count star width fuel (suc index)
+       (cell_state color (kind_at position bytes count star index) (byte_at position bytes count star index)
+          (end_after index width) state)
+
+-- The character cells, likewise. They never show a `*`.
+abbrev pub char_from : Bool → ℕ → List ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → List ℕ
+char_from color border bytes count width zero index state = []
+char_from color border bytes count width (suc fuel) index state =
+  char_cell color border (kind_at true bytes count false index) (byte_at true bytes count false index)
+    (end_after index width) state
+  ++ char_from color border bytes count width fuel (suc index)
+       (cell_state color (kind_at true bytes count false index) (byte_at true bytes count false index)
+          (end_after index width) state)
+
+-- The position's digits: its 8 big-endian bytes, leaving out at most 4 leading zero bytes, in hex.
+abbrev pub first_from : List ℕ → ℕ → ℕ → ℕ
+first_from digits zero index = index
+first_from digits (suc fuel) index = cond (eqb (get_or digits index 1) 0) (first_from digits fuel (suc index)) index
+
+abbrev pub hex_of_from : List ℕ → ℕ → ℕ → List ℕ
+hex_of_from digits zero index = []
+hex_of_from digits (suc fuel) index = hex (get_or digits index 0) ++ hex_of_from digits fuel (suc index)
+
+abbrev pub position_digits : ℕ → List ℕ
+position_digits position =
+  hex_of_from (big_endian 8 position) (8 - first_from (big_endian 8 position) 4 0) (first_from (big_endian 8 position) 4 0)
+
+-- The position column. hexyl writes its outer separator, and with colour the offset's colour, even
+-- when the column is hidden. `star` puts the `*` of a folded line in it.
+abbrev pub position_column : Bool → ℕ → Bool → ℕ → Bool → List ℕ
+position_column color border shown position star =
+  outer_sep border ++ cond color (color_code 0) []
+  ++ cond shown
+       (cond star ([ 42 ] ++ cond color (color_code 4) [] ++ repeat [ 32 ] 7)
+          (position_digits position ++ cond color (color_code 4) [])
+        ++ outer_sep border)
+       []
+
+-- One line: the first `count` of `bytes`, at `position`.
+abbrev pub line : Bool → ℕ → Bool → Bool → ℕ → ℕ → List ℕ → ℕ → Bool → Bool → List ℕ
+line color border shown characters panels position bytes count star_position star_cell =
+  position_column color border shown position star_position
+  ++ hex_from color border shown bytes count star_cell (panels * 8) (panels * 8) 0 unset
+  ++ cond characters (char_from color border bytes count (panels * 8) (panels * 8) 0 unset) []
+  ++ [ 10 ]
+
+-- The pieces of the lines above and below the panels: a corner (0 left, 1 between columns,
+-- 2 right) and the line itself. The ascii border uses + and -.
+abbrev pub corner : Bool → Bool → ℕ → List ℕ
+corner unicode top which =
+  cond (not unicode) [ 43 ]
+    (cond top (cond (eqb which 0) [ 226, 148, 140 ] (cond (eqb which 1) [ 226, 148, 172 ] [ 226, 148, 144 ]))
+              (cond (eqb which 0) [ 226, 148, 148 ] (cond (eqb which 1) [ 226, 148, 180 ] [ 226, 148, 152 ])))
+
+abbrev pub dash : Bool → List ℕ
+dash unicode = cond unicode [ 226, 148, 128 ] [ 45 ]
+
+-- The position column's part of a border line: 8 dashes and a column corner, when it is shown.
+abbrev pub shown_part : Bool → List ℕ → List ℕ → List ℕ
+shown_part shown line column = cond shown (repeat line 8 ++ column) []
+
+-- The character panels' part of a border line, when they are shown.
+abbrev pub chars_part : Bool → ℕ → List ℕ → List ℕ → List ℕ
+chars_part characters panels line column =
+  cond characters (column ++ repeat (repeat line 8 ++ column) (panels - 1) ++ repeat line 8) []
+
+-- The line above (`top`) or below the panels, which only the unicode and ascii borders have.
+abbrev pub border_body : Bool → Bool → Bool → ℕ → Bool → List ℕ
+border_body unicode shown characters panels top =
+  corner unicode top 0 ++ shown_part shown (dash unicode) (corner unicode top 1)
+  ++ repeat (repeat (dash unicode) 25 ++ corner unicode top 1) (panels - 1)
+  ++ repeat (dash unicode) 25
+  ++ chars_part characters panels (dash unicode) (corner unicode top 1)
+  ++ corner unicode top 2 ++ [ 10 ]
+
+abbrev pub border_line : ℕ → Bool → Bool → ℕ → Bool → List ℕ
+border_line border shown characters panels top =
+  cond (eqb border 0 || eqb border 1) (border_body (eqb border 0) shown characters panels top) []
+
+-- hexyl's line for an empty input: its widths are fixed and it always uses │.
+abbrev pub bar : List ℕ
+bar = [ 226, 148, 130 ]
+
+abbrev pub space : List ℕ
+space = [ 32 ]
+
+abbrev pub no_content_words : List ℕ
+no_content_words = [ 32, 78, 111, 32, 99, 111, 110, 116, 101, 110, 116 ]
+
+abbrev pub no_content_shown : Bool → List ℕ
+no_content_shown shown = cond shown (bar ++ repeat space 8) []
+
+abbrev pub no_content_chars : Bool → List ℕ
+no_content_chars characters = cond characters (repeat space 8 ++ bar ++ repeat space 8 ++ bar) []
+
+abbrev pub no_content : Bool → Bool → List ℕ
+no_content shown characters =
+  no_content_shown shown
+  ++ bar ++ no_content_words ++ repeat space 14
+  ++ bar ++ repeat space 25 ++ bar
+  ++ no_content_chars characters
+  ++ [ 10 ]
+
+-- Whether every byte of `bytes` from `index` on, `fuel` of them, is `value`.
+abbrev pub filled_from : List ℕ → ℕ → ℕ → ℕ → Bool
+filled_from bytes value zero index = true
+filled_from bytes value (suc fuel) index = eqb (get_or bytes index value) value && filled_from bytes value fuel (suc index)
+
+abbrev pub filled_with : List ℕ → ℕ → Bool
+filled_with bytes value = filled_from bytes value (length bytes) 0
+
+-- hexyl's squeezer: 0 disabled, 1 no line repeated, 2 the last line was one byte value, 3 a `*`
+-- line was written and lines that repeat it are left out. One full `line` of `panels * 8` bytes,
+-- with the squeezer `state`, the repeated byte `byte` and the line's `position`.
+abbrev pub skips : ℕ → ℕ → List ℕ → Bool
+skips state byte bytes = eqb state 3 && filled_with bytes byte
+
+abbrev pub settled : ℕ → ℕ → List ℕ → ℕ
+settled state byte bytes =
+  cond ((eqb state 2 || eqb state 3) && not (filled_with bytes byte)) 1 state
+
+abbrev pub full_line : Bool → ℕ → Bool → Bool → ℕ → ℕ → ℕ → ℕ → List ℕ → List ℕ
+full_line color border shown characters panels state byte position bytes =
+  cond (skips state byte bytes) []
+    (cond (eqb (settled state byte bytes) 2)
+       (line color border shown characters panels position bytes 0 true true)
+       (line color border shown characters panels position bytes (panels * 8) false false))
+
+-- The squeezer, the repeated byte and the position after such a line. Positions wrap at 2^64.
+abbrev pub after_folding : ℕ → ℕ
+after_folding state = cond (eqb state 2) 3 state
+
+abbrev pub starts : ℕ → List ℕ → Bool
+starts state bytes =
+  (eqb state 1 || eqb state 2) && ltb 0 (length bytes) && filled_with bytes (get_or bytes 0 0)
+
+abbrev pub next_state : ℕ → ℕ → List ℕ → ℕ
+next_state state byte bytes =
+  cond (skips state byte bytes) state
+    (cond (starts (after_folding (settled state byte bytes)) bytes) 2 (after_folding (settled state byte bytes)))
+
+abbrev pub next_byte : ℕ → ℕ → List ℕ → ℕ
+next_byte state byte bytes =
+  cond (not (skips state byte bytes) && starts (after_folding (settled state byte bytes)) bytes) (get_or bytes 0 0) byte
+
+abbrev pub next_position : ℕ → ℕ → ℕ
+next_position panels position = (position + panels * 8) % 2 ^ 64
+
+-- The end of the input: what is left after the last full line, the first `count` of `bytes`, then
+-- the line below the panels. `any` says whether the input had any byte.
+abbrev pub finish_body : Bool → ℕ → Bool → Bool → ℕ → ℕ → ℕ → List ℕ → ℕ → Bool → List ℕ
+finish_body color border shown characters panels state position bytes count any =
+  cond (not any) (no_content shown characters)
+    (cond (ltb 0 count) (line color border shown characters panels position bytes count false true)
+       (cond (eqb state 3) (line color border shown characters panels position bytes 0 false true) []))
+
+abbrev pub finish : Bool → ℕ → Bool → Bool → ℕ → ℕ → ℕ → List ℕ → ℕ → Bool → List ℕ
+finish color border shown characters panels state position bytes count any =
+  finish_body color border shown characters panels state position bytes count any
+  ++ border_line border shown characters panels false
+
+-- The whole output, for `input`, the bytes left after --skip and --length.
+
+-- The squeezer at the start: 1 (waiting for a line to repeat) with squeezing, 0 without.
+abbrev pub start_state : Bool → ℕ
+start_state squeeze = cond squeeze 1 0
+
+-- The lines of `input`, with at most `fuel` full lines, then what is left. `any` says whether
+-- the whole input had any byte.
+abbrev pub lines_body : Bool → ℕ → Bool → Bool → ℕ → ℕ → ℕ → ℕ → ℕ → List ℕ → Bool → List ℕ
+lines_body color border shown characters panels zero state byte position input any =
+  finish_body color border shown characters panels state position input (length input) any
+lines_body color border shown characters panels (suc fuel) state byte position input any =
+  cond (leb (panels * 8) (length input))
+    (full_line color border shown characters panels state byte position (take (panels * 8) input)
+     ++ lines_body color border shown characters panels fuel
+          (next_state state byte (take (panels * 8) input))
+          (next_byte state byte (take (panels * 8) input))
+          (next_position panels position) (drop (panels * 8) input) any)
+    (finish_body color border shown characters panels state position input (length input) any)
+
+-- What hexyl writes for `input`: `squeeze` is whether -v was left out, `position` the first
+-- byte's position (--skip plus --display-offset). A full line takes at least 8 bytes, so
+-- `length input` lines are always enough.
+abbrev pub render : Bool → ℕ → Bool → Bool → ℕ → Bool → ℕ → List ℕ → List ℕ
+render color border shown characters panels squeeze position input =
+  border_line border shown characters panels true
+  ++ lines_body color border shown characters panels (length input) (start_state squeeze) 0 position input
+       (ltb 0 (length input))
+  ++ border_line border shown characters panels false
+
+-- K2: no byte is lost. `decode` reads the bytes back from hexyl's output, knowing the options and
+-- the first position. It is a definition for the proof only; the program offers no such command.
+
+-- The bytes that --skip and --length leave of a file: what `render` gets.
+abbrev pub selected : ℕ → Bool → ℕ → List ℕ → List ℕ
+selected skip limited count file = cond limited (take count (drop skip file)) (drop skip file)
+
+-- Whether every item is a byte.
+abbrev pub all_bytes : List ℕ → Bool
+all_bytes [] = true
+all_bytes (b ∷ rest) = ltb b 256 && all_bytes rest
+
+-- A digit's value.
+abbrev pub unhex : ℕ → ℕ
+unhex c = cond (leb c 57) (c - 48) (c - 87)
+
+-- Whether the hex cell at the start of `o` shows a byte: a space, then a colour code or a digit,
+-- where an empty cell has three spaces.
+abbrev pub shows_byte : List ℕ → Bool
+shows_byte o = eqb (get_or o 0 0) 32 && not (eqb (get_or o 1 0) 32)
+
+-- Where such a cell's two digits start: after the space, and after a colour code if one is there.
+abbrev pub digits_at : List ℕ → ℕ
+digits_at o = cond (eqb (get_or o 1 0) 27) 6 1
+
+abbrev pub cell_byte : List ℕ → ℕ
+cell_byte o = unhex (get_or o (digits_at o) 0) * 16 + unhex (get_or o (suc (digits_at o)) 0)
+
+-- The bytes of the hex cells from `index` on, `fuel` of them, up to the first empty one. Each cell
+-- read is skipped by its length, which the byte and the colour in use fix.
+abbrev pub read_cells : Bool → ℕ → ℕ → ℕ → ℕ → ℕ → List ℕ → List ℕ
+read_cells color border width zero index state o = []
+read_cells color border width (suc fuel) index state o =
+  cond (shows_byte o)
+    (cell_byte o ∷ read_cells color border width fuel (suc index)
+        (cell_state color 0 (cell_byte o) (end_after index width) state)
+        (drop (length (hex_cell color border 0 (cell_byte o) (end_after index width) state)) o))
+    []
+
+-- The bytes of the line at the start of `o`, at `position`.
+abbrev pub line_bytes : Bool → ℕ → Bool → ℕ → ℕ → List ℕ → List ℕ
+line_bytes color border shown panels position o =
+  read_cells color border (panels * 8) (panels * 8) 0 unset
+    (drop (length (position_column color border shown position false)) o)
+
+-- What follows that line: the line is as long as `line` makes it for those bytes. Only the last
+-- line can be short, and it is written as the end's line.
+abbrev pub line_rest : Bool → ℕ → Bool → Bool → ℕ → ℕ → List ℕ → List ℕ
+line_rest color border shown characters panels position o =
+  drop (length (line color border shown characters panels position
+          (line_bytes color border shown panels position o)
+          (length (line_bytes color border shown panels position o)) false
+          (ltb (length (line_bytes color border shown panels position o)) (panels * 8)))) o
+
+-- The bytes of the lines in `o`, at most `fuel` lines.
+abbrev pub decode_lines : Bool → ℕ → Bool → Bool → ℕ → ℕ → ℕ → List ℕ → List ℕ
+decode_lines color border shown characters panels zero position o = []
+decode_lines color border shown characters panels (suc fuel) position o =
+  cond (eqb (length o) 0) []
+    (line_bytes color border shown panels position o
+     ++ decode_lines color border shown characters panels fuel (next_position panels position)
+          (line_rest color border shown characters panels position o))
+
+-- Whether the lines between the borders are "No content": they start with │, and its 4th and 5th
+-- bytes are spaces with the position column, or " N" without it.
+abbrev pub empty_mark : Bool → List ℕ → Bool
+empty_mark shown o = eqb (get_or o 0 0) 226 && eqb (get_or o 3 0) 32 && eqb (get_or o 4 0) (cond shown 32 78)
+
+abbrev pub decode : Bool → ℕ → Bool → Bool → ℕ → ℕ → List ℕ → List ℕ
+decode color border shown characters panels position out =
+  cond (empty_mark shown (drop (length (border_line border shown characters panels true)) out)) []
+    (decode_lines color border shown characters panels (length out) position
+       (take (length out - length (border_line border shown characters panels true)
+                         - length (border_line border shown characters panels false))
+             (drop (length (border_line border shown characters panels true)) out)))
