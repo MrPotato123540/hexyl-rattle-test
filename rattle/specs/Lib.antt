@@ -188,14 +188,22 @@ corner unicode top which =
 abbrev pub dash : Bool → List ℕ
 dash unicode = cond unicode [ 226, 148, 128 ] [ 45 ]
 
+-- The position column's part of a border line: 8 dashes and a column corner, when it is shown.
+abbrev pub shown_part : Bool → List ℕ → List ℕ → List ℕ
+shown_part shown line column = cond shown (repeat line 8 ++ column) []
+
+-- The character panels' part of a border line, when they are shown.
+abbrev pub chars_part : Bool → ℕ → List ℕ → List ℕ → List ℕ
+chars_part characters panels line column =
+  cond characters (column ++ repeat (repeat line 8 ++ column) (panels - 1) ++ repeat line 8) []
+
 -- The line above (`top`) or below the panels, which only the unicode and ascii borders have.
 abbrev pub border_body : Bool → Bool → Bool → ℕ → Bool → List ℕ
 border_body unicode shown characters panels top =
-  corner unicode top 0 ++ cond shown (repeat (dash unicode) 8 ++ corner unicode top 1) []
+  corner unicode top 0 ++ shown_part shown (dash unicode) (corner unicode top 1)
   ++ repeat (repeat (dash unicode) 25 ++ corner unicode top 1) (panels - 1)
   ++ repeat (dash unicode) 25
-  ++ cond characters (corner unicode top 1 ++ repeat (repeat (dash unicode) 8 ++ corner unicode top 1) (panels - 1)
-                      ++ repeat (dash unicode) 8) []
+  ++ chars_part characters panels (dash unicode) (corner unicode top 1)
   ++ corner unicode top 2 ++ [ 10 ]
 
 abbrev pub border_line : ℕ → Bool → Bool → ℕ → Bool → List ℕ
@@ -203,12 +211,27 @@ border_line border shown characters panels top =
   cond (eqb border 0 || eqb border 1) (border_body (eqb border 0) shown characters panels top) []
 
 -- hexyl's line for an empty input: its widths are fixed and it always uses │.
+abbrev pub bar : List ℕ
+bar = [ 226, 148, 130 ]
+
+abbrev pub space : List ℕ
+space = [ 32 ]
+
+abbrev pub no_content_words : List ℕ
+no_content_words = [ 32, 78, 111, 32, 99, 111, 110, 116, 101, 110, 116 ]
+
+abbrev pub no_content_shown : Bool → List ℕ
+no_content_shown shown = cond shown (bar ++ repeat space 8) []
+
+abbrev pub no_content_chars : Bool → List ℕ
+no_content_chars characters = cond characters (repeat space 8 ++ bar ++ repeat space 8 ++ bar) []
+
 abbrev pub no_content : Bool → Bool → List ℕ
 no_content shown characters =
-  cond shown ([ 226, 148, 130 ] ++ repeat [ 32 ] 8) []
-  ++ [ 226, 148, 130 ] ++ [ 32, 78, 111, 32, 99, 111, 110, 116, 101, 110, 116 ] ++ repeat [ 32 ] 14
-  ++ [ 226, 148, 130 ] ++ repeat [ 32 ] 25 ++ [ 226, 148, 130 ]
-  ++ cond characters (repeat [ 32 ] 8 ++ [ 226, 148, 130 ] ++ repeat [ 32 ] 8 ++ [ 226, 148, 130 ]) []
+  no_content_shown shown
+  ++ bar ++ no_content_words ++ repeat space 14
+  ++ bar ++ repeat space 25 ++ bar
+  ++ no_content_chars characters
   ++ [ 10 ]
 
 -- Whether every byte of `bytes` from `index` on, `fuel` of them, is `value`.

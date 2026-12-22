@@ -232,32 +232,53 @@ fn push_groups(out: &mut Output, piece: &[u8], width: usize, column: &[u8], coun
     }
 }
 
-/// The line above or below the panels. `top` picks the corners.
-fn push_border(out: &mut Output, options: Options, top: bool)
-    ensures { out.new ≡ out.old ++ specs.border_line options.border options.position options.characters options.panels top }
+/// The position column's part of a border line.
+fn push_shown_part(out: &mut Output, shown: bool, line: &[u8], column: &[u8])
+    requires { (specs.safe_text line.now ≡ true) × (specs.safe_text column.now ≡ true) }
+    ensures { out.new ≡ out.old ++ specs.shown_part shown line.now column.now }
 {
-    if options.border != BORDER_UNICODE && options.border != BORDER_ASCII {
-        return;
+    if shown {
+        push_repeated(out, line, 8);
+        out.text(column);
     }
-    let unicode = options.border == BORDER_UNICODE;
+}
+
+/// The character panels' part of a border line.
+fn push_chars_part(out: &mut Output, characters: bool, panels: u64, line: &[u8], column: &[u8])
+    requires { (specs.safe_text line.now ≡ true) × (specs.safe_text column.now ≡ true) × (1 ≤ panels) }
+    ensures { out.new ≡ out.old ++ specs.chars_part characters panels line.now column.now }
+{
+    if characters {
+        out.text(column);
+        push_groups(out, line, 8, column, panels - 1);
+        push_repeated(out, line, 8);
+    }
+}
+
+/// The line above or below the panels, for the unicode or ascii border. `top` picks the corners.
+fn push_border_body(out: &mut Output, options: Options, unicode: bool, top: bool)
+    ensures { out.new ≡ out.old ++ specs.border_body unicode options.position options.characters options.panels top }
+{
     let left = border_left(unicode, top);
     let column = border_column(unicode, top);
     let right = border_right(unicode, top);
     let line = border_line(unicode);
     out.text(left);
-    if options.position {
-        push_repeated(out, line, 8);
-        out.text(column);
-    }
+    push_shown_part(out, options.position, line, column);
     push_groups(out, line, PANEL_WIDTH, column, options.panels - 1);
     push_repeated(out, line, PANEL_WIDTH);
-    if options.characters {
-        out.text(column);
-        push_groups(out, line, 8, column, options.panels - 1);
-        push_repeated(out, line, 8);
-    }
+    push_chars_part(out, options.characters, options.panels, line, column);
     out.text(right);
     out.byte(b'\n');
+}
+
+/// The line above or below the panels. `top` picks the corners.
+fn push_border(out: &mut Output, options: Options, top: bool)
+    ensures { out.new ≡ out.old ++ specs.border_line options.border options.position options.characters options.panels top }
+{
+    if options.border == BORDER_UNICODE || options.border == BORDER_ASCII {
+        push_border_body(out, options, options.border == BORDER_UNICODE, top);
+    }
 }
 
 pub fn push_header(out: &mut Output, options: Options)
@@ -551,25 +572,58 @@ pub fn push_end(out: &mut Output, options: Options, state: State, rest: &[u8], c
     push_footer(out, options);
 }
 
+fn bar() -> &'static [u8]
+    ensures safe { specs.safe_text result.now ≡ true }
+    ensures value { result.now ≡ specs.bar }
+{
+    BAR
+}
+
+fn space() -> &'static [u8]
+    ensures safe { specs.safe_text result.now ≡ true }
+    ensures value { result.now ≡ specs.space }
+{
+    SPACE
+}
+
+fn no_content_words() -> &'static [u8]
+    ensures safe { specs.safe_text result.now ≡ true }
+    ensures value { result.now ≡ specs.no_content_words }
+{
+    NO_CONTENT
+}
+
+fn push_no_content_shown(out: &mut Output, shown: bool)
+    ensures { out.new ≡ out.old ++ specs.no_content_shown shown }
+{
+    if shown {
+        out.text(bar());
+        push_repeated(out, space(), 8);
+    }
+}
+
+fn push_no_content_chars(out: &mut Output, characters: bool)
+    ensures { out.new ≡ out.old ++ specs.no_content_chars characters }
+{
+    if characters {
+        push_repeated(out, space(), 8);
+        out.text(bar());
+        push_repeated(out, space(), 8);
+        out.text(bar());
+    }
+}
+
 /// hexyl's line for an empty input. Its widths are fixed and it always uses `│`.
 fn push_no_content(out: &mut Output, options: Options)
     ensures { out.new ≡ out.old ++ specs.no_content options.position options.characters }
 {
-    if options.position {
-        out.text(BAR);
-        push_repeated(out, SPACE, 8);
-    }
-    out.text(BAR);
-    out.text(NO_CONTENT);
-    push_repeated(out, SPACE, 14);
-    out.text(BAR);
-    push_repeated(out, SPACE, PANEL_WIDTH);
-    out.text(BAR);
-    if options.characters {
-        push_repeated(out, SPACE, 8);
-        out.text(BAR);
-        push_repeated(out, SPACE, 8);
-        out.text(BAR);
-    }
+    push_no_content_shown(out, options.position);
+    out.text(bar());
+    out.text(no_content_words());
+    push_repeated(out, space(), 14);
+    out.text(bar());
+    push_repeated(out, space(), PANEL_WIDTH);
+    out.text(bar());
+    push_no_content_chars(out, options.characters);
     out.byte(b'\n');
 }
