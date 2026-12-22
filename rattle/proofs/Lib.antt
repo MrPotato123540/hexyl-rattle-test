@@ -10,12 +10,24 @@ from Rattle.hexview.crate.needs use
     output-impl-Output-byte-invariant_of-self-goal, output-impl-Output-clear-invariant_of-self-goal,
     output-impl-Output-code-invariant_of-self-goal, output-impl-Output-new-invariant_of-result-goal,
     output-impl-Output-text-invariant_of-self-goal
-from Rattle.hexview.specs use Clean, code, empty, safe_text, text
-from RattleGenerated.Prelude use [], refl, true, ◌++◌, ◌∷◌, ◌≡◌
+from Rattle.hexview.specs use Clean, code, empty, repeat, safe_text, text
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use List, [], refl, true, ℕ, ◌++◌, ◌-◌, ◌<◌, ◌∷◌, ◌≡◌
 from std.List use append-nil, append_assoc
 from std.Path use ap, subst, sym, ◌∙◌
 
-pub ruleset default_tactic = (auto, append-nil, append_assoc)
+-- K1. One step of each spec that walks a line: with a cell left, the cells from `index` on are
+-- that cell, then the cells from the next one on.
+
+pub repeat-step : (piece : List ℕ) (count done : ℕ) → done < count
+    → repeat piece (count - done) ≡ piece ++ repeat piece (count - suc done)
+repeat-step piece count done _ =
+  let fuel : count - done ≡ suc (count - suc done) = omega in ap (repeat piece) fuel
+
+pub repeat-none : (piece : List ℕ) (count : ℕ) → repeat piece (count - count) ≡ []
+repeat-none piece count = let fuel : count - count ≡ 0 = omega in ap (repeat piece) fuel
+
+pub ruleset default_tactic = (auto, append-nil, append_assoc, repeat-step, repeat-none)
 
 -- K3. `Output`'s invariant, `Clean bytes`, holds for each way of changing its bytes: each adds a
 -- piece that `Clean` has a case for.
