@@ -46,6 +46,12 @@ builds)
   cd "$ROOT"
   for k in const body signature; do
     fine "o6_C_$k" --prepare "python3 -I $ROOT/bench/edit.py rattle-$k $ROOT" 'rattle_c'
+    # The last build of each kind really holds the change and still prints what hexyl prints.
+    sha256sum bin/C
+    for f in tests/inputs/*; do
+      cmp -s <("$HEX/target/debug/hexyl" --panels 2 --color always "$f") <(./bin/C --panels 2 --color always "$f") || echo "C differs from hexyl on $f"
+    done
+    echo "checked bin/C after the $k changes on $(ls tests/inputs | wc -l) inputs"
   done
   git -C "$ROOT" diff --stat
   ;;
@@ -54,6 +60,9 @@ proofs)
   cd "$ROOT/rattle"
   bazel build //:hexview
   for k in const body signature; do
+    # One build with its output shown first, so that a change that breaks a proof is seen.
+    python3 -I "$ROOT/bench/edit.py" "rattle-$k" "$ROOT"
+    if ! { set -o pipefail; bazel build //:hexview 2>&1 | tail -n 60; }; then echo "o7: the $k change does not prove"; continue; fi
     fine "o7_D_$k" --prepare "python3 -I $ROOT/bench/edit.py rattle-$k $ROOT" 'bazel build //:hexview'
   done
   git -C "$ROOT" diff --stat
@@ -86,8 +95,11 @@ speed)
       "./bin/A_overflow_checks --panels 2 --color always data/$f.bin > /dev/null" \
       "./bin/D --panels 2 --color always data/$f.bin > /dev/null"
   done
-  # Ö9. File sizes, as built and stripped, and the peak resident memory (KiB, from getrusage) of
-  # 10 runs on each file.
+  # Ö9. File sizes, as built and stripped, and the peak resident memory (KiB, GNU time's %M) of
+  # 10 runs on each file. A first try measured through Python, whose own memory hid the programs'
+  # (run 51190412098). `true` shows what GNU time itself adds.
+  [ -x /usr/bin/time ] || sudo apt-get install -y -q time
+  echo "GNU time on true: $( { /usr/bin/time -f '%M' true; } 2>&1 | tail -n1 ) KiB"
   {
     echo '{"sizes": {'
     first=1
@@ -102,7 +114,7 @@ speed)
       for f in zero random text; do
         values=""
         for i in $(seq $RUNS); do
-          kib=$(python3 -I -c 'import resource, subprocess, sys; subprocess.run(sys.argv[1:], stdout=subprocess.DEVNULL); print(resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss)' ./bin/$b --panels 2 --color always data/$f.bin)
+          kib=$( { /usr/bin/time -f '%M' ./bin/$b --panels 2 --color always data/$f.bin > /dev/null; } 2>&1 | tail -n1 )
           values="$values${values:+, }$kib"
         done
         [ $first = 1 ] || echo ','; first=0

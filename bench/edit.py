@@ -37,8 +37,10 @@ elif kind == "rust-signature":
     sub("src/lib.rs", r"fn panel_sz\(&self(?:, _run: u32)?\) -> usize", "fn panel_sz(&self, _run: u32) -> usize")
     sub("src/lib.rs", r"self\.panel_sz\((?:\d+)?\)", f"self.panel_sz({n})", count=3)
 elif kind == "rattle-const":
-    # The read and write buffer. Every size up to 8192 keeps the proofs and the output.
-    sub("rattle/src/main.rt", r"const CHUNK: usize = \d+;", f"const CHUNK: usize = {8192 - 8 * (n % 100)};")
+    # The largest count that --skip and --length take. Only counts near 2^63 see the change. (The
+    # buffer size CHUNK was tried first: the Source invariant names 8192 itself, so changing CHUNK
+    # breaks K0. See the first measurements run, 51190412098.)
+    sub("rattle/src/main.rt", r"const LARGEST_COUNT: u64 = \d+;", f"const LARGEST_COUNT: u64 = {9223372036854775807 - n};")
 elif kind == "rattle-body":
     sub("rattle/src/render.rt", r"(\{\n    let mut done = )0(?: \* \d+)?;(\n    while done < count \{\n        out\.text\(piece\);)", rf"\g<1>0 * {n};\g<2>")
 elif kind == "rattle-signature":
