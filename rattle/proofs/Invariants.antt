@@ -6,6 +6,7 @@ mod invariants ⦃this_target : ThisTarget⦄ where
 
 from Rattle.hexview.crate.given use impl-Source-fill-given, impl-Source-skip-given, parse-given, run-given
 from RattleGenerated.Prelude use length, ⊤, ◌≤◌
+from Rattle.std.specs.Lemmas.Fs use ghost_for
 
 -- `equals` never passes the end of `body`, so `split_at(equals)` is in bounds.
 abbrev pub parse {𝓁} : parse-given {𝓁, _}
@@ -15,19 +16,21 @@ parse = record {
   loop-index = λ _. ⊤;
 }
 
+-- `run` opens a file but promises nothing about its IO, so any log is allowed.
 -- A loop keeps only what its invariant says, so each loop that changes a `Source` restates its
 -- invariant: the bytes waiting in its buffer lie within the buffer.
 abbrev pub impl-Source-skip {𝓁} : (generics : _) → impl-Source-skip-given {𝓁, _} generics
 impl-Source-skip generics = record {
-  loop-left = λ now. (now.self.start ≤ now.self.end) × (now.self.end ≤ 8192);
+  loop-left = λ now. (now.self.old.start ≤ now.self.old.end) × (now.self.old.end ≤ 8192);
 }
 
 abbrev pub impl-Source-fill {𝓁} : (generics : _) → impl-Source-fill-given {𝓁, _} generics
 impl-Source-fill generics = record {
-  loop-filled = λ now. (now.self.start ≤ now.self.end) × (now.self.end ≤ 8192);
+  loop-filled = λ now. (now.self.old.start ≤ now.self.old.end) × (now.self.old.end ≤ 8192);
 }
 
 abbrev pub run {𝓁} : run-given {𝓁, _}
 run = record {
+  File-ghosts = record { allows = ghost_for (λ _. ⊤) };
   loop-count = λ now. (now.source.start ≤ now.source.end) × (now.source.end ≤ 8192);
 }
