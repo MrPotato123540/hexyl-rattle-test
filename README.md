@@ -1,21 +1,21 @@
 # hexyl-rattle-test
 
-Bu bağımsız bir deneydir; hexyl veya Anthropic ile bağlantısı yoktur ve onlar tarafından onaylanmamıştır.
+This is an independent experiment; it is not affiliated with or endorsed by hexyl or Anthropic.
 
-Bu depo, popüler hex görüntüleyici [hexyl](https://github.com/sharkdp/hexyl)'in seçilmiş bir bölümünü Anthropic'in araştırma ön izlemesi olan [Rattle](https://github.com/anthropics/rattle) diliyle yeniden yazıp kanıtlı hâle getirmenin bedelini ölçmek için açıldı. Cevaplamaya çalıştığımız soru şu: popüler ve gerçek bir aracı kanıtlı hâle getirmek kaç dolar tutuyor ve karşılığında ne alınıyor?
+This repository measures what it costs to rewrite a selected part of [hexyl](https://github.com/sharkdp/hexyl), the popular hex viewer, in [Rattle](https://github.com/anthropics/rattle), Anthropic's research-preview language for verified programs, and to prove it correct. The question we want to answer is this: how many dollars does it take to turn a popular, real-world tool into a verified one, and what do you get in return?
 
-## hexyl'e teşekkür
+## Thanks to hexyl
 
-Bu projenin her şeyi hexyl'e dayanıyor. Doğruluk ölçütümüz, Rattle sürümünün çıktısının hexyl `v0.17.0`'ın çıktısıyla bayt bayt aynı olması; karşılaştırmalarda referans olarak da hiçbir değişiklik yapılmamış orijinal hexyl kullanılıyor. hexyl'i yazan David Peter'a ve hexyl'e katkıda bulunan herkese, bu kadar özenli ve iyi belgelenmiş bir aracı açık kaynak olarak paylaştıkları için teşekkür ederiz. Rattle sürümü hexyl'in koduna bakılarak yazılacağı için hexyl'in lisans metinleri `THIRD_PARTY_LICENSES.md` dosyasında tutulacak.
+Everything in this project rests on hexyl. Our measure of correctness is that the Rattle version's output is byte-for-byte identical to the output of hexyl `v0.17.0`, and every comparison uses the original, unmodified hexyl as its reference. We thank David Peter, who wrote hexyl, and everyone who has contributed to it, for sharing such a carefully built and well-documented tool as open source. Because the Rattle version will be written by reading hexyl's code, hexyl's license texts are kept in `THIRD_PARTY_LICENSES.md`.
 
-## Yapay zekâ kullanımı
+## Use of AI
 
-Bu depodaki kod, sözleşmeler ve kanıtlar Claude Duet ile yazılıyor. Bunun maliyetini ölçmek projenin konusunun bir parçası.
+The code, contracts and proofs in this repository are written with Claude Duet. Claude is a contributor to this project: from December 22, 2026 its commits are authored as Claude, and the project owner reviews and merges them. Measuring what that costs is part of the subject of this project.
 
-## Durum
+## Status
 
-Aşama 0 (ortam ve fizibilite) tamamlandı. Şu anda Rattle derleyicisinin GitHub Actions üzerinde kaynaktan derlenmesi hazırlanıyor.
+Phase 0 (environment and feasibility) is complete. The Rattle compiler is being built from source with GitHub Actions.
 
-## Lisans
+## License
 
-Bu depodaki yeni kod, hexyl gibi `MIT OR Apache-2.0` ile lisanslıdır: [LICENSE-MIT](LICENSE-MIT) ve [LICENSE-APACHE](LICENSE-APACHE). Telif satırı "hexyl-rattle-test contributors" diye genel bırakıldı ve yalnızca bu depoda yeni yazılan kodu kapsar. hexyl'in ve bu depoda kullanılan diğer projelerin lisans metinleri `THIRD_PARTY_LICENSES.md` dosyasında ayrıca tutulur.
+The new code in this repository is licensed, like hexyl, under `MIT OR Apache-2.0`: see [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE). The copyright line is the generic "hexyl-rattle-test contributors" and covers only the code newly written in this repository. The license texts of hexyl and of the other projects used here are kept separately in `THIRD_PARTY_LICENSES.md`.

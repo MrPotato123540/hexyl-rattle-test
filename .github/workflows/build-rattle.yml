@@ -1,0 +1,67 @@
+# Adapted from CS21B043/rattle-bench (https://github.com/CS21B043/rattle-bench), commit
+# 54d74d4a19c02ba7ba883cd7fc4675bee33080e6, which is under the Apache License 2.0.
+# Modified for hexyl-rattle-test: it also runs when this file changes on the derleyici-actions branch.
+#
+# Builds the Rattle compiler (anthropics/rattle at commit 3237c1496) from source on free
+# GitHub-hosted runners. A runner has 4 cores and about 16 GiB, and a job may last 6 hours, while
+# upstream's bootstrap takes 4 to 6 hours on 12 cores with 32 GiB. So the build is split over up to
+# six chained runs, each going on from the last. Nothing prebuilt is downloaded.
+name: Build Rattle
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [derleyici-actions]
+    paths:
+      - .github/workflows/build-rattle.yml
+      - .github/workflows/bootstrap-run.yml
+      - ci/build-rattle.sh
+      - ci/bootstrap-resumable.sh
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-rattle
+  cancel-in-progress: false
+
+jobs:
+  run1:
+    uses: ./.github/workflows/bootstrap-run.yml
+    with:
+      run: "1"
+  run2:
+    needs: run1
+    if: needs.run1.outputs.done == 'false'
+    uses: ./.github/workflows/bootstrap-run.yml
+    with:
+      run: "2"
+      previous: "1"
+  run3:
+    needs: run2
+    if: needs.run2.outputs.done == 'false'
+    uses: ./.github/workflows/bootstrap-run.yml
+    with:
+      run: "3"
+      previous: "2"
+  run4:
+    needs: run3
+    if: needs.run3.outputs.done == 'false'
+    uses: ./.github/workflows/bootstrap-run.yml
+    with:
+      run: "4"
+      previous: "3"
+  run5:
+    needs: run4
+    if: needs.run4.outputs.done == 'false'
+    uses: ./.github/workflows/bootstrap-run.yml
+    with:
+      run: "5"
+      previous: "4"
+  run6:
+    needs: run5
+    if: needs.run5.outputs.done == 'false'
+    uses: ./.github/workflows/bootstrap-run.yml
+    with:
+      run: "6"
+      previous: "5"
