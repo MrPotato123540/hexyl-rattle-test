@@ -42,9 +42,24 @@ ENV = clean_env()
 
 
 def run(binary, args, stdin_bytes):
-    p = subprocess.run([binary] + args, input=stdin_bytes, capture_output=True, env=ENV,
-                       timeout=60)
+    """Runs one case. A run that takes over a minute counts as exit status -999 with no output."""
+    try:
+        p = subprocess.run([binary] + args, input=stdin_bytes, capture_output=True, env=ENV,
+                           timeout=60)
+    except subprocess.TimeoutExpired:
+        return -999, b""
     return p.returncode, p.stdout
+
+
+def first_difference(ref_out, cand_out):
+    """The first line where two outputs differ, as Python literals, for a log."""
+    r_lines, c_lines = ref_out.split(b"\n"), cand_out.split(b"\n")
+    for i in range(max(len(r_lines), len(c_lines))):
+        r = r_lines[i] if i < len(r_lines) else None
+        c = c_lines[i] if i < len(c_lines) else None
+        if r != c:
+            return f"line {i + 1}: ref {r!r} / cand {c!r}"
+    return "outputs are the same"
 
 
 # ---------------------------------------------------------------------------------------------
@@ -182,6 +197,8 @@ def main():
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--jobs", type=int, default=os.cpu_count() or 1)
     ap.add_argument("--out", required=True, help="JSON file for the results")
+    ap.add_argument("--show", type=int, default=0,
+                    help="print the first differing line of this many mismatches")
     a = ap.parse_args()
 
     started = time.time()
@@ -220,6 +237,16 @@ def main():
           f"{result['seconds']} s -> {a.out}")
     for m in mismatches[:5]:
         print("  MISMATCH:", m["command"], file=sys.stderr)
+    for m in mismatches[:a.show]:
+        case = m["case"]
+        stdin_bytes = bytes.fromhex(case["input_hex"]) if case["stdin"] and "input_hex" in case else None
+        if case["stdin"] and stdin_bytes is None:
+            with open(case["stdin"], "rb") as f:
+                stdin_bytes = f.read()
+        _, r_out = run(a.ref, case["args"], stdin_bytes)
+        _, c_out = run(a.cand, case["args"], stdin_bytes)
+        print(f"  SHOW {m['command']} (exit ref {m['ref_exit']}, cand {m['cand_exit']}): "
+              f"{first_difference(r_out, c_out)}", file=sys.stderr)
     for root, _, files in os.walk(tmpdir):
         for fn in files:
             os.remove(os.path.join(root, fn))

@@ -128,7 +128,7 @@ Renk açıkken renk kodları şu kurallarla yazılır; renk kapalıyken hiç ka�
 
 1. Konum sütunu açıksa, dış ayırıcıdan sonra `\x1b[90m`, konum haneleri ve `\x1b[39m` yazılır.
 2. `-P` verilmişse bile dış ayırıcıdan sonra `\x1b[90m` yazılır; ardından hane ve sıfırlama kodu gelmez.
-3. Her hex paneli ve her karakter paneli, rengi "henüz yazılmamış" durumdan başlatır. Panel içinde bir baytın rengi, bir önceki baytın renginden farklıysa (ya da panelin ilk baytıysa) renk kodu baytın önüne yazılır; aynıysa yazılmaz.
+3. Her hex paneli ve her karakter paneli, rengi "henüz yazılmamış" durumdan başlatır. Panel içinde bir baytın rengi, bir önceki baytın renginden farklıysa (ya da panelin ilk baytıysa) renk kodu baytın önüne yazılır; aynıysa yazılmaz. Burada "renk" kodun kendisidir: ASCII boşluk karakterleri ile öteki ASCII baytları aynı `\x1b[32m` kodunu taşıdığı için, bunlar arasında geçerken yeni kod yazılmaz.
 4. Her panelin sonunda, o panelde hiç renk yazılmamış olsa bile `\x1b[39m` yazılır. Hex panelinde bu kod, boş hücrelerin dolgusundan sonra ve paneli kapatan boşluktan önce gelir; karakter panelinde dolgudan sonra gelir.
 
 A'nın gerçek baytları (`--panels 1 --color always`, başlık ve taban çıkarıldı):
