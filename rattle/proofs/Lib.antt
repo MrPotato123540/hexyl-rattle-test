@@ -13,7 +13,7 @@ from Rattle.hexview.crate.needs use
     output-impl-Output-text-invariant_of-self-goal
 from Rattle.hexview.specs use
     Clean, byte_at, cell_state, char_cell, char_from, code, empty, end_after, filled_from, hex, hex_cell, hex_from,
-    hex_of_from, kind_at, finish, full_line, lines_from, next_byte, next_position, next_state, repeat, safe_text, text
+    hex_of_from, kind_at, finish, finish_body, full_line, lines_body, next_byte, next_position, next_state, repeat, safe_text, text
 from native.List use drop, get_elem?-eq-get_or, get_or, length-drop, length-take, take
 from native.Bool use leb-eq-false_iff, leb-eq-true_iff
 from Prim.Native.Nat use suc, zero
@@ -90,46 +90,46 @@ pub filled_from-end : (bytes : List ℕ) (value index : ℕ) → length bytes �
 filled_from-end bytes value index done =
   let fuel : length bytes - index ≡ 0 = omega done in ap (λ f. filled_from bytes value f index) fuel
 
--- One step of `lines_from`: with fuel and a full line left, the line, then the lines after it.
-pub lines_from-step : (color : Bool) (border : ℕ) (shown characters : Bool) (panels fuel state byte position : ℕ)
+-- One step of `lines_body`: with fuel and a full line left, the line, then the lines after it.
+pub lines_body-step : (color : Bool) (border : ℕ) (shown characters : Bool) (panels fuel state byte position : ℕ)
     (input : List ℕ) (any : Bool) → 0 < fuel → panels * 8 ≤ length input
-    → lines_from color border shown characters panels fuel state byte position input any
+    → lines_body color border shown characters panels fuel state byte position input any
       ≡ full_line color border shown characters panels state byte position (take (panels * 8) input)
-        ++ lines_from color border shown characters panels (fuel - 1)
+        ++ lines_body color border shown characters panels (fuel - 1)
              (next_state state byte (take (panels * 8) input))
              (next_byte state byte (take (panels * 8) input))
              (next_position panels position) (drop (panels * 8) input) any
-lines_from-step color border shown characters panels fuel state byte position input any some fits =
+lines_body-step color border shown characters panels fuel state byte position input any some fits =
   let more : fuel ≡ suc (fuel - 1) = omega some in
   let full : leb (panels * 8) (length input) ≡ true = (leb-eq-true_iff (panels * 8) (length input)).1 fits in
-  ap (λ f. lines_from color border shown characters panels f state byte position input any) more
+  ap (λ f. lines_body color border shown characters panels f state byte position input any) more
   ∙ ap (λ test. cond test
          (full_line color border shown characters panels state byte position (take (panels * 8) input)
-          ++ lines_from color border shown characters panels (fuel - 1)
+          ++ lines_body color border shown characters panels (fuel - 1)
                (next_state state byte (take (panels * 8) input))
                (next_byte state byte (take (panels * 8) input))
                (next_position panels position) (drop (panels * 8) input) any)
-         (finish color border shown characters panels state position input (length input) any)) full
+         (finish_body color border shown characters panels state position input (length input) any)) full
 
--- With less than a full line left, `lines_from` is the end, whatever the fuel.
-pub lines_from-end : (color : Bool) (border : ℕ) (shown characters : Bool) (panels fuel state byte position : ℕ)
+-- With less than a full line left, `lines_body` is the end, whatever the fuel.
+pub lines_body-end : (color : Bool) (border : ℕ) (shown characters : Bool) (panels fuel state byte position : ℕ)
     (input : List ℕ) (any : Bool) → length input < panels * 8
-    → lines_from color border shown characters panels fuel state byte position input any
-      ≡ finish color border shown characters panels state position input (length input) any
-lines_from-end color border shown characters panels zero state byte position input any short = refl
-lines_from-end color border shown characters panels (suc fuel) state byte position input any short =
+    → lines_body color border shown characters panels fuel state byte position input any
+      ≡ finish_body color border shown characters panels state position input (length input) any
+lines_body-end color border shown characters panels zero state byte position input any short = refl
+lines_body-end color border shown characters panels (suc fuel) state byte position input any short =
   ap (λ test. cond test
        (full_line color border shown characters panels state byte position (take (panels * 8) input)
-        ++ lines_from color border shown characters panels fuel
+        ++ lines_body color border shown characters panels fuel
              (next_state state byte (take (panels * 8) input))
              (next_byte state byte (take (panels * 8) input))
              (next_position panels position) (drop (panels * 8) input) any)
-       (finish color border shown characters panels state position input (length input) any))
+       (finish_body color border shown characters panels state position input (length input) any))
     ((leb-eq-false_iff (panels * 8) (length input)).1 short)
 
 pub ruleset default_tactic = (auto, append-nil, append_assoc, repeat-step, repeat-none, get_elem?-eq-get_or,
     hex_from-step, hex_from-end, char_from-step, char_from-end, hex_of_from-step, hex_of_from-end,
-    filled_from-step, filled_from-end, lines_from-step, lines_from-end, length-drop, length-take)
+    filled_from-step, filled_from-end, lines_body-step, lines_body-end, length-drop, length-take)
 
 -- K3. `Output`'s invariant, `Clean bytes`, holds for each way of changing its bytes: each adds a
 -- piece that `Clean` has a case for.

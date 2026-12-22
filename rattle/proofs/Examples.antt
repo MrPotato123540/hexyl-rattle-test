@@ -8,7 +8,7 @@
 -- are hexyl v0.17.0's real output for the same options and bytes (bench/ made them), so `render`
 -- has to agree with hexyl byte for byte on them.
 
-from Rattle.hexview.specs use char_of, first_from, hex, position_digits, render, repeat
+from Rattle.hexview.specs use char_of, decode, first_from, hex, position_digits, render, repeat
 from Rattle.core.specs.Numbers.Bits use big_endian
 from RattleGenerated.Prelude use [], false, refl, true, ◌∷◌, ◌≡◌
 
@@ -70,3 +70,26 @@ example-ascii_one_panel = refl
 pub example-plain_no_squeezing_skip : render false 2 false false 3 false 5 [ 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65 ]
   ≡ [ 32, 32, 52, 49, 32, 52, 49, 32, 52, 49, 32, 52, 49, 32, 52, 49, 32, 52, 49, 32, 52, 49, 32, 52, 49, 32, 32, 32, 52, 49, 32, 52, 49, 32, 52, 49, 32, 52, 49, 32, 52, 49, 32, 52, 49, 32, 52, 49, 32, 52, 49, 32, 32, 32, 52, 49, 32, 52, 49, 32, 52, 49, 32, 52, 49, 32, 52, 49, 32, 52, 49, 32, 52, 49, 32, 52, 49, 32, 32, 10, 32, 32, 52, 49, 32, 52, 49, 32, 52, 49, 32, 52, 49, 32, 52, 49, 32, 52, 49, 32, 52, 49, 32, 52, 49, 32, 32, 32, 52, 49, 32, 52, 49, 32, 52, 49, 32, 52, 49, 32, 52, 49, 32, 52, 49, 32, 52, 49, 32, 52, 49, 32, 32, 32, 52, 49, 32, 52, 49, 32, 52, 49, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 10 ]
 example-plain_no_squeezing_skip = refl
+
+-- K2: decode gives back the bytes. These run decode on render's output, without squeezing.
+pub example-decode-colour_two_panels : decode true 0 true true 2 0 (render true 0 true true 2 false 0 [ 100, 0, 1, 72, 119, 48, 10, 128, 108 ]) ≡ [ 100, 0, 1, 72, 119, 48, 10, 128, 108 ]
+example-decode-colour_two_panels = refl
+
+pub example-decode-plain_one_panel_skip : decode false 2 false false 1 5 (render false 2 false false 1 false 5 [ 100, 0, 1, 72, 119, 48, 10, 128, 108, 108, 51, 12, 254, 32, 32, 9, 127 ]) ≡ [ 100, 0, 1, 72, 119, 48, 10, 128, 108, 108, 51, 12, 254, 32, 32, 9, 127 ]
+example-decode-plain_one_panel_skip = refl
+
+pub example-decode-empty_with_position : decode false 0 true true 2 0 (render false 0 true true 2 false 0 []) ≡ []
+example-decode-empty_with_position = refl
+
+pub example-decode-empty_colour_no_position : decode true 0 false true 2 0 (render true 0 false true 2 false 0 []) ≡ []
+example-decode-empty_colour_no_position = refl
+
+pub example-decode-one_full_line : decode false 0 true true 2 0 (render false 0 true true 2 false 0 [ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 ]) ≡ [ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 ]
+example-decode-one_full_line = refl
+
+pub example-decode-ascii_wide_position : decode false 1 true false 1 4294967290 (render false 1 true false 1 false 4294967290 [ 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39 ]) ≡ [ 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39 ]
+example-decode-ascii_wide_position = refl
+
+pub example-decode-control_bytes_colour : decode true 2 true true 3 7 (render true 2 true true 3 false 7 [ 27, 10, 13, 0, 255, 127, 9, 32, 65, 200, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29 ]) ≡ [ 27, 10, 13, 0, 255, 127, 9, 32, 65, 200, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29 ]
+example-decode-control_bytes_colour = refl
+
