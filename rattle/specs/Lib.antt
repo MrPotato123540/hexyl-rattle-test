@@ -2,3 +2,32 @@
 -- SPDX-License-Identifier: MIT OR Apache-2.0
 
 -- The definitions that the contracts of `src/` use.
+
+from RattleGenerated.Prelude use Bool, List, [], cond, eqb, false, leb, not, true, ℕ, ◌&&◌, ◌++◌, ◌||◌, ◌∷◌, ◌≡◌
+
+-- K3: a file can't send the terminal a command.
+--
+-- Terminals take ESC (27) and the other ASCII control bytes (0 to 31, and 127) as commands. hexyl
+-- writes ESC only in its five fixed colour codes. `Clean out` says that `out` is a run of those
+-- codes and of pieces in which no byte but the newline (10) is a control byte. So with the codes
+-- taken out, what is left has no control byte but the newline.
+
+abbrev pub safe_byte : ℕ → Bool
+safe_byte b = eqb b 10 || (leb 32 b && not (eqb b 127))
+
+abbrev pub safe_text : List ℕ → Bool
+safe_text [] = true
+safe_text (b ∷ rest) = safe_byte b && safe_text rest
+
+-- ESC [ 9 0 m, ESC [ 3 6 m, ESC [ 3 2 m, ESC [ 3 3 m, and ESC [ 3 9 m for any other number.
+abbrev pub color_code : ℕ → List ℕ
+color_code which =
+  cond (eqb which 0) [ 27, 91, 57, 48, 109 ]
+    (cond (eqb which 1) [ 27, 91, 51, 54, 109 ]
+      (cond (eqb which 2) [ 27, 91, 51, 50, 109 ]
+        (cond (eqb which 3) [ 27, 91, 51, 51, 109 ] [ 27, 91, 51, 57, 109 ])))
+
+pub data Clean : List ℕ → Type 0 where
+  empty : Clean []
+  text : {before : List ℕ} → Clean before → (piece : List ℕ) → safe_text piece ≡ true → Clean (before ++ piece)
+  code : {before : List ℕ} → Clean before → (which : ℕ) → Clean (before ++ color_code which)

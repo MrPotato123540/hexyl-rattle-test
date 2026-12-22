@@ -8,12 +8,14 @@
 
 #![targets("x86_64-linux")]
 
+mod output;
 mod render;
 
 use std::env::{self, Args};
 use std::fs::File;
 use std::io::{self, Read};
 
+use output::Output;
 use render::{Options, State, BORDER_ASCII, BORDER_NONE, BORDER_UNICODE};
 
 const INPUT: u32 = 0;
@@ -455,7 +457,7 @@ fn write_all(bytes: &[u8]) -> bool {
 
 /// Writes `out` once it holds a buffer's worth.
 #[unconfined]
-fn flush_some(out: &mut Vec<u8>) -> bool {
+fn flush_some(out: &mut Output) -> bool {
     if out.len() < CHUNK {
         return true;
     }
@@ -510,7 +512,7 @@ fn run(request: Request) -> u8 {
         source.left = length;
     }
 
-    let mut out = Vec::new();
+    let mut out = Output::new();
     render::push_header(&mut out, options);
     let width = render::line_width(options);
     let mut line = Vec::new();

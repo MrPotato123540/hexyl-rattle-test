@@ -1,0 +1,69 @@
+// Copyright (c) 2026 hexyl-rattle-test contributors
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
+//! The bytes waiting to be written. Its invariant is K3: what it holds is a run of hexyl's colour
+//! codes and of bytes that a terminal doesn't take as commands, so a file can't send one through it.
+
+/// The colour codes that `code` writes, by number: ESC [ 9 0 m, ESC [ 3 6 m, ESC [ 3 2 m,
+/// ESC [ 3 3 m, and ESC [ 3 9 m for any other number.
+pub const CODE_GRAY: u8 = 0;
+pub const CODE_CYAN: u8 = 1;
+pub const CODE_GREEN: u8 = 2;
+pub const CODE_YELLOW: u8 = 3;
+pub const CODE_RESET: u8 = 4;
+
+#[derive(Drop)]
+pub struct Output {
+    bytes: Vec<u8>,
+    ghost clean: { specs.Clean bytes },
+}
+
+impl Output {
+    pub fn new() -> Output {
+        Output { bytes: Vec::new() }
+    }
+
+    /// Appends bytes that hold no control byte but the newline.
+    pub fn text(&mut self, piece: &[u8])
+        requires { specs.safe_text piece.now ≡ true }
+    {
+        self.bytes.extend_from_slice(piece);
+    }
+
+    /// Appends a byte that isn't a control byte, or a newline.
+    pub fn byte(&mut self, byte: u8)
+        requires { specs.safe_byte byte ≡ true }
+    {
+        self.bytes.push(byte);
+    }
+
+    /// Appends one of hexyl's colour codes.
+    pub fn code(&mut self, which: u8) {
+        let tens = if which == CODE_GRAY { b'9' } else { b'3' };
+        let ones = if which == CODE_GRAY {
+            b'0'
+        } else if which == CODE_CYAN {
+            b'6'
+        } else if which == CODE_GREEN {
+            b'2'
+        } else if which == CODE_YELLOW {
+            b'3'
+        } else {
+            b'9'
+        };
+        let piece = [0x1b, b'[', tens, ones, b'm'];
+        self.bytes.extend_from_slice(&piece);
+    }
+
+    pub fn len(&self) -> usize {
+        self.bytes.len()
+    }
+
+    pub fn as_slice(&self) -> &[u8] {
+        self.bytes.as_slice()
+    }
+
+    pub fn clear(&mut self) {
+        self.bytes.clear();
+    }
+}
