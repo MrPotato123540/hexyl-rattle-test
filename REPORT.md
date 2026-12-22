@@ -19,7 +19,7 @@ hexyl'in varsayılan karakter tablosu, onaltılık taban, renk, üç kenarlık b
 | K2b | Kısaltma açık ve konum sütunu görünürken de her bayt geri okunabiliyor | 8 $ | 5 |
 | **Toplam** | | **yaklaşık 29 $**, kanıt altyapısıyla birlikte yaklaşık 33 $ | 28 |
 
-Projenin tamamı (ortam kurulumu, derleyicinin kaynaktan derlenmesi, kanıtsız sürüm, kanıtlar, deneyler, ölçümler ve bu rapor) ölçülebildiği kadarıyla yaklaşık 85 $ kredi tuttu; Aşama 0'ın ilk yarım saati ölçülmedi. Ayrıntılar `COST.csv` dosyasında.
+Projenin tamamı (ortam kurulumu, derleyicinin kaynaktan derlenmesi, kanıtsız sürüm, kanıtlar, deneyler, ölçümler ve bu rapor) ölçülebildiği kadarıyla yaklaşık 86 $ kredi tuttu (15:59'daki 35 $ okumasından Aşama 5 sonundaki 121 $ okumasına; Aşama 5'in kendisi yaklaşık 11 $); Aşama 0'ın ilk yarım saati ölçülmedi. Ayrıntılar `COST.csv` dosyasında.
 
 Karşılığında alınan şu: çekirdeğe eklenen on iki hatanın on ikisini de kanıt durdurdu ve her birinde kanıtın durduğu yer hatanın bulunduğu fonksiyonu doğrudan gösterdi. Ancak bu garanti yalnızca sözleşmesi yazılmış katman için geçerli. Okuma ve yazma yapan G/Ç katmanı kanıtlanmadı, test edildi; oraya eklenen `--length` hatası taşma yükümlülüğüne takılmayacak biçimde yazıldığında kanıttan geçti. Ayrıca sözleşme zayıflatıldığında derleme yeşil kalıyor ve garanti sessizce daralıyor. Yani yeşil derleme, sözleşmeler bir insan tarafından okunmadıkça ve kanıtsız katman testle desteklenmedikçe tek başına yeterli değil.
 
