@@ -1,0 +1,12 @@
+diff -ruN a/rattle/src/render.rt b/rattle/src/render.rt
+--- a/rattle/src/render.rt
++++ b/rattle/src/render.rt
+@@ -520,6 +520,8 @@
+ 
+ /// One full line of `line_width(options)` bytes, as hexyl's main loop handles it.
+ pub fn push_full_line(out: &mut Output, options: Options, state: State, line: &[u8]) -> State
++    // S2: a precondition that no input can meet.
++    requires never { length line.now < 0 }
+     ensures text {
+         out.new ≡ out.old ++ specs.full_line options.color options.border options.position options.characters
+           options.panels state.squeezer state.squeeze_byte state.position line.now

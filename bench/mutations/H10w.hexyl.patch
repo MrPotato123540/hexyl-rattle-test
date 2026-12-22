@@ -1,0 +1,13 @@
+diff -ruN a/src/main.rs b/src/main.rs
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -361,7 +361,8 @@
+             "failed to parse `--length` arg {:?} as byte count",
+             length
+         ))?;
+-        Box::new(reader.take(length))
++        // H10w: --length reads one byte more, written so that it can't overflow.
++        Box::new(reader.take(length.wrapping_add(1)))
+     } else {
+         reader.into_inner()
+     };

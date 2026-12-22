@@ -1,0 +1,12 @@
+diff -ruN a/rattle/src/render.rt b/rattle/src/render.rt
+--- a/rattle/src/render.rt
++++ b/rattle/src/render.rt
+@@ -571,7 +571,7 @@
+     } else if count > 0 {
+         push_line(out, options, state.position, rest, count, false, true);
+     } else if state.squeezer == SQUEEZE_DELETE {
+-        push_line(out, options, state.position, rest, 0, false, true);
++        // H7: when the input ends inside a folded run, its last position line is left out.
+     }
+     push_footer(out, options);
+ }

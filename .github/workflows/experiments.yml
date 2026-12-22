@@ -1,0 +1,38 @@
+# Phase 5 experiments (task section 9). The tests, contracts and specs were frozen at the tag
+# experiment-frozen before any change was made. Each job applies one patch from bench/mutations to
+# a fresh checkout, so no branch ever holds the changed code:
+#   NAME.rattle.patch to the Rattle rewrite, which is then built without proofs (C) and with them (D);
+#   NAME.hexyl.patch to hexyl v0.17.0's own source, which is then built and tested (it stands for B).
+# Every changed build is compared with the unchanged hexyl (A) on the fixed suite, on 100,000 random
+# cases and on one example input chosen to show the change. A job never fails for an experiment's
+# result; the last line of each job's log, EXPERIMENT_RESULT, holds what it found.
+name: Experiments
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [phase5-experiments]
+    paths:
+      - .github/workflows/experiments.yml
+      - .github/workflows/experiment-batch.yml
+      - bench/**
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: experiments-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # The unchanged build first: it fills Bazel's cache that the other jobs start from.
+  base:
+    uses: ./.github/workflows/experiment-batch.yml
+    with:
+      names: '["base"]'
+  changed:
+    needs: base
+    uses: ./.github/workflows/experiment-batch.yml
+    with:
+      names: '["H1","H2","H3","H4","H5","H6","H7","H8","H9","H10","H10w","H11","H12","Z1","Z2","Z3","S1","S1-H2","S1-H3","S1-H12","S2","S3","S3-H8","S3-H9","S4","S5"]'

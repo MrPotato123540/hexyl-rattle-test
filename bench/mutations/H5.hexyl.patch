@@ -1,0 +1,18 @@
+diff -ruN a/src/lib.rs b/src/lib.rs
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -793,12 +793,8 @@
+             // compare that usize with each usize chunk in the line
+             // if they are all the same, change squeezer to print
+             let repeat_byte = (self.line_buf[0] as usize) * (usize::MAX / 255);
+-            if !matches!(self.squeezer, Squeezer::Disabled | Squeezer::Delete)
+-                && self
+-                    .line_buf
+-                    .chunks_exact(std::mem::size_of::<usize>())
+-                    .all(|w| usize::from_ne_bytes(w.try_into().unwrap()) == repeat_byte)
+-            {
++            // H5: any line, not only one of a single byte value, can start a folded run.
++            if !matches!(self.squeezer, Squeezer::Disabled | Squeezer::Delete) {
+                 self.squeezer = Squeezer::Print;
+                 self.squeeze_byte = repeat_byte;
+             };

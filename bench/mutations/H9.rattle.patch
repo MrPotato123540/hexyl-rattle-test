@@ -1,0 +1,23 @@
+diff -ruN a/rattle/src/render.rt b/rattle/src/render.rt
+--- a/rattle/src/render.rt
++++ b/rattle/src/render.rt
+@@ -116,7 +116,8 @@
+ {
+     if byte == 0 {
+         COLOR_IS_NULL
+-    } else if byte >= 0x21 && byte <= 0x7e {
++    } else if byte >= 0x21 && byte <= 0x7f {
++        // H9: 0x7F counts as printable.
+         COLOR_IS_PRINTABLE
+     } else if byte < 0x80 {
+         COLOR_IS_GREEN
+@@ -130,7 +131,8 @@
+ {
+     if byte == 0 {
+         out.text(CHAR_NULL);
+-    } else if byte >= 0x20 && byte <= 0x7e {
++    } else if byte >= 0x20 && byte <= 0x7f {
++        // H9: 0x7F counts as printable.
+         out.byte(byte);
+     } else if is_ascii_whitespace(byte) {
+         out.byte(b'_');

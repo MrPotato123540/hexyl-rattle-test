@@ -1,0 +1,23 @@
+diff -ruN a/src/lib.rs b/src/lib.rs
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -760,7 +760,8 @@
+                     .all(|w| usize::from_ne_bytes(w.try_into().unwrap()) == self.squeeze_byte)
+                 {
+                     if self.squeezer == Squeezer::Delete {
+-                        self.idx += 8 * self.panels;
++                        // H4: the position moves one byte too little on each line.
++                        self.idx += 8 * self.panels - 1;
+                         continue;
+                     }
+                 } else {
+@@ -782,7 +783,8 @@
+             }
+ 
+             // increment index to next line
+-            self.idx += 8 * self.panels;
++            // H4: the position moves one byte too little on each line.
++            self.idx += 8 * self.panels - 1;
+ 
+             // change from print to delete if squeeze is still active
+             if self.squeezer == Squeezer::Print {

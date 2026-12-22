@@ -1,0 +1,13 @@
+diff -ruN a/src/lib.rs b/src/lib.rs
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -742,7 +742,8 @@
+                     if self.squeezer == Squeezer::Delete {
+                         // empty the last line when ending is squeezed
+                         self.line_buf.clear();
+-                        break Some(0);
++                        // H7: when the input ends inside a folded run, its last position line is left out.
++                        break None;
+                     }
+                     break None;
+                 }

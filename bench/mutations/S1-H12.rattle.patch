@@ -1,0 +1,33 @@
+diff -ruN a/rattle/src/render.rt b/rattle/src/render.rt
+--- a/rattle/src/render.rt
++++ b/rattle/src/render.rt
+@@ -115,13 +115,14 @@
+     ensures { result ≡ specs.color_of byte }
+ {
+     if byte == 0 {
+-        COLOR_IS_NULL
++        // H12: NULL and non-ASCII bytes trade colours.
++        COLOR_IS_NONASCII
+     } else if byte >= 0x21 && byte <= 0x7e {
+         COLOR_IS_PRINTABLE
+     } else if byte < 0x80 {
+         COLOR_IS_GREEN
+     } else {
+-        COLOR_IS_NONASCII
++        COLOR_IS_NULL
+     }
+ }
+ 
+@@ -635,9 +636,10 @@
+ /// K1's core: hexyl's whole output for `input`, the bytes left after --skip and --length, with the
+ /// first at `position`. `run` does the same, line by line, as it reads.
+ pub fn render_bytes(out: &mut Output, options: Options, position: u64, input: &[u8])
++    // S1: K1 only says that the output is as long as `render`'s.
+     ensures {
+-        out.new ≡ out.old ++ specs.render options.color options.border options.position options.characters
+-          options.panels options.squeeze position input.now
++        length out.new ≡ length (out.old ++ specs.render options.color options.border options.position options.characters
++          options.panels options.squeeze position input.now)
+     }
+ {
+     push_header(out, options);

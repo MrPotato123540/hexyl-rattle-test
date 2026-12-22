@@ -1,0 +1,13 @@
+diff -ruN a/rattle/src/render.rt b/rattle/src/render.rt
+--- a/rattle/src/render.rt
++++ b/rattle/src/render.rt
+@@ -130,6 +130,9 @@
+ {
+     if byte == 0 {
+         out.text(CHAR_NULL);
++    } else if byte == 0x1b {
++        // H8: ESC goes into the character column as it is.
++        out.byte(byte);
+     } else if byte >= 0x20 && byte <= 0x7e {
+         out.byte(byte);
+     } else if is_ascii_whitespace(byte) {

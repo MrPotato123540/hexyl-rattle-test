@@ -1,0 +1,18 @@
+diff -ruN a/src/lib.rs b/src/lib.rs
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -110,11 +110,12 @@
+         use crate::ByteCategory::*;
+         match color_scheme {
+             ColorScheme::Default => match self.category() {
+-                Null => COLOR_NULL.as_bytes(),
++                // H12: NULL and non-ASCII bytes trade colours.
++                Null => COLOR_NONASCII.as_bytes(),
+                 AsciiPrintable => COLOR_ASCII_PRINTABLE.as_bytes(),
+                 AsciiWhitespace => COLOR_ASCII_WHITESPACE.as_bytes(),
+                 AsciiOther => COLOR_ASCII_OTHER.as_bytes(),
+-                NonAscii => COLOR_NONASCII.as_bytes(),
++                NonAscii => COLOR_NULL.as_bytes(),
+             },
+             ColorScheme::Gradient => match self.category() {
+                 Null => COLOR_NULL_RGB,

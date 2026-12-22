@@ -1,0 +1,13 @@
+diff -ruN a/rattle/src/main.rt b/rattle/src/main.rt
+--- a/rattle/src/main.rt
++++ b/rattle/src/main.rt
+@@ -509,7 +509,8 @@
+     source.skip(skipped);
+     if let Some(length) = request.length {
+         source.limited = true;
+-        source.left = length;
++        // H10w: --length reads one byte more, written so that it can't overflow.
++        source.left = length.wrapping_add(1);
+     }
+ 
+     let mut out = Output::new();

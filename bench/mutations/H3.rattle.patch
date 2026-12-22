@@ -1,0 +1,13 @@
+diff -ruN a/rattle/src/render.rt b/rattle/src/render.rt
+--- a/rattle/src/render.rt
++++ b/rattle/src/render.rt
+@@ -147,7 +147,8 @@
+     ensures safe { specs.safe_byte result ≡ true }
+     ensures value { result ≡ specs.hex_digit value }
+ {
+-    if value < 10 { b'0' + value } else { b'a' + (value - 10) }
++    // H3: the boundary between 9 and a moves up by one, so ten is written ':'.
++    if value < 11 { b'0' + value } else { b'a' + (value - 10) }
+ }
+ 
+ fn push_hex(out: &mut Output, byte: u8)

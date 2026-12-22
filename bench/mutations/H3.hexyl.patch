@@ -1,0 +1,20 @@
+diff -ruN a/src/lib.rs b/src/lib.rs
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -373,13 +373,14 @@
+                     Base::Binary => format!("{i:08b}"),
+                     Base::Octal => format!("{i:03o}"),
+                     Base::Decimal => format!("{i:03}"),
+-                    Base::Hexadecimal => format!("{i:02x}"),
++                    // H3: the boundary between 9 and a moves up by one, so ten is written ':'.
++                    Base::Hexadecimal => format!("{i:02x}").replace('a', ":"),
+                 })
+                 .collect(),
+             byte_char_panel: (0u8..=u8::MAX)
+                 .map(|i| format!("{}", Byte(i).as_char(self.character_table)))
+                 .collect(),
+-            byte_hex_panel_g: (0u8..=u8::MAX).map(|i| format!("{i:02x}")).collect(),
++            byte_hex_panel_g: (0u8..=u8::MAX).map(|i| format!("{i:02x}").replace('a', ":")).collect(),
+             squeezer: if self.use_squeeze {
+                 Squeezer::Ignore
+             } else {

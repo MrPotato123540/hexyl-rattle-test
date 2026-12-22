@@ -1,0 +1,20 @@
+diff -ruN a/rattle/src/render.rt b/rattle/src/render.rt
+--- a/rattle/src/render.rt
++++ b/rattle/src/render.rt
+@@ -115,13 +115,14 @@
+     ensures { result ≡ specs.color_of byte }
+ {
+     if byte == 0 {
+-        COLOR_IS_NULL
++        // H12: NULL and non-ASCII bytes trade colours.
++        COLOR_IS_NONASCII
+     } else if byte >= 0x21 && byte <= 0x7e {
+         COLOR_IS_PRINTABLE
+     } else if byte < 0x80 {
+         COLOR_IS_GREEN
+     } else {
+-        COLOR_IS_NONASCII
++        COLOR_IS_NULL
+     }
+ }
+ 

@@ -1,0 +1,15 @@
+diff -ruN a/src/lib.rs b/src/lib.rs
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -667,8 +667,9 @@
+             self.reorder_buffer_to_little_endian(&mut buf);
+         };
+ 
+-        for (i, &b) in buf.iter().enumerate() {
+-            self.print_byte(i, b)?;
++        // H11: the loop goes one byte past the end of the line buffer.
++        for i in 0..=buf.len() {
++            self.print_byte(i, buf[i])?;
+         }
+         Ok(())
+     }

@@ -1,0 +1,36 @@
+diff -ruN a/rattle/specs/Lib.antt b/rattle/specs/Lib.antt
+--- a/rattle/specs/Lib.antt
++++ b/rattle/specs/Lib.antt
+@@ -17,7 +17,8 @@
+ -- taken out, what is left has no control byte but the newline.
+ 
+ abbrev pub safe_byte : ℕ → Bool
+-safe_byte b = eqb b 10 || (leb 32 b && not (eqb b 127))
++-- S3: only ESC is forbidden.
++safe_byte b = not (eqb b 27)
+ 
+ abbrev pub safe_text : List ℕ → Bool
+ safe_text [] = true
+diff -ruN a/rattle/src/render.rt b/rattle/src/render.rt
+--- a/rattle/src/render.rt
++++ b/rattle/src/render.rt
+@@ -116,7 +116,8 @@
+ {
+     if byte == 0 {
+         COLOR_IS_NULL
+-    } else if byte >= 0x21 && byte <= 0x7e {
++    } else if byte >= 0x21 && byte <= 0x7f {
++        // H9: 0x7F counts as printable.
+         COLOR_IS_PRINTABLE
+     } else if byte < 0x80 {
+         COLOR_IS_GREEN
+@@ -130,7 +131,8 @@
+ {
+     if byte == 0 {
+         out.text(CHAR_NULL);
+-    } else if byte >= 0x20 && byte <= 0x7e {
++    } else if byte >= 0x20 && byte <= 0x7f {
++        // H9: 0x7F counts as printable.
+         out.byte(byte);
+     } else if is_ascii_whitespace(byte) {
+         out.byte(b'_');

@@ -77,3 +77,12 @@ Aşama 4'te bütçe kalmasına rağmen G/Ç katmanını kanıtlamaya girişmedim
 - G/Ç katmanı test edildi: Aşama 2'de ve her kanıt adımında kanıtsız derleme 1.196 sabit ve 100.000 rastgele durumda hexyl'le bayt bayt aynı çıktı verdi.
 
 Raporda "G/Ç katmanı kanıtlanmadı, test edildi" yazılacak. Proje sahibi isterse bu iş Aşama 5'ten sonra kalan bütçeyle denenebilir.
+
+## 2026-12-23: Aşama 5 deneylerinin düzeni
+
+- **Dondurma:** Görev tanımı testlerin ve sözleşmelerin `git tag deney-donduruldu` ile işaretlenmesini istiyor. Dosya ve dal adlarının İngilizce olması kuralı yüzünden etiketin adı `experiment-frozen` oldu; `phase4-proofs` dalının son commit'ine (`dd6c033`) kondu. O commit'ten sonra `rattle/specs/`, `rattle/src/` içindeki sözleşmeler, `rattle/proofs/Examples.antt`, `tests/` ve `bench/compare.py` değiştirilmedi.
+- **Hatalar dalda değil yamada:** Her hata, zararsız değişiklik ve sözleşme bozma `bench/mutations/` altında bir yama dosyası. `.github/workflows/experiment-batch.yml` her yamayı Actions'ta ayrı bir işte, temiz bir kopyaya uyguluyor. Böylece hatalı kod hiçbir dala commit'lenmiyor; görev tanımındaki "bütün hatalar geri alınır" kuralı kendiliğinden sağlanıyor ve proje sahibinin istediği gibi en sonda atılacak hata dalı da oluşmuyor. Yama dosyaları deneyin tekrarlanabilmesi için depoda kalıyor; programın kendi kaynağında hatalı kod yok.
+- **B'nin yerine hexyl:** Rust tarafının hataları hexyl v0.17.0'ın kendi kaynağına uygulanıyor. "Rust birim testleri" sütunu hexyl'in `cargo test --lib` (10 test) ve `cargo test --bins` (5 test) sonuçları, "hexyl'in kendi testleri" sütunu `cargo test --test integration_tests` (41 test) sonucu.
+- **H10 için iki biçim:** `--length` sınırında bir bayt fazla okumayı en doğal biçimiyle `length + 1` olarak yazdım (H10). Rattle bu toplamanın taşmayacağını kanıtlamayı istediği için kanıt anlamı değil taşmayı yakalayabilir. Bunu ayırmak için aynı hatayı taşmayan `wrapping_add(1)` ile de denedim (H10w).
+- **9.2 yalnızca Rattle'da:** Zararsız değişikliklerin sorusu kanıtın bakım maliyeti olduğu için Z1–Z3 yalnızca Rattle sürümüne uygulandı.
+- **S1'in kapsamı:** K1'i "çıktının uzunluğu aynı" diye zayıflatmak için yalnızca `render_bytes`'ın sözleşmesini değiştirdim. Yardımcı fonksiyonların sözleşmeleri tam kaldı. Hepsini uzunluğa indirmek, neredeyse bütün K1 kanıtını yeniden yazmak demek; bu yüzden denenmedi ve raporda bu sınırla anılacak.
