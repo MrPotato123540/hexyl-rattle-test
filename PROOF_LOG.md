@@ -15,7 +15,7 @@ Bu dosya her teoremin kanıt denemelerini kaydeder: kaç kez denendiği, kanıt 
 
 **Kanıt satırları:** `rattle/proofs/Invariants.antt` içinde 4 döngü değişmezi ve bir `File-ghosts` kaydı (yorumlar ve içe aktarmalar dışında 13 satır); `src/` içinde 2 tür değişmezi, 3 sözleşme maddesi (`read_some`, `has_more`) ve 2 `requires` (`hex_digit`, `end_after`). Elle yazılmış hiçbir kanıt terimi gerekmedi; geri kalanını varsayılan taktik (`auto`) kapattı.
 
-**Süre:** K0 başlangıç okuması 22:34, kanıtın geçtiği çalıştırma 22:55 (İstanbul). Her kanıtlı derleme Actions'ta 3 ile 8 dakika sürdü; Rattle kütüphanesinin kanıtı ilk çalıştırmada yaklaşık 6 dakika tuttu, sonra önbellekten geldi.
+**Süre:** K0 başlangıç okuması 22:34, kanıtın geçtiği çalıştırmanın bitişi 22:43, bitiş okuması 22:46 (İstanbul); yani yaklaşık 12 dakika. Kullanım K0 boyunca 78 $'dan 80 $'a çıktı, yaklaşık 2 $. Her kanıtlı derleme Actions'ta 3 ile 8 dakika sürdü; Rattle kütüphanesinin kanıtı ilk çalıştırmada yaklaşık 6 dakika tuttu, sonra önbellekten geldi.
 
 **Yardım:** Proje sahibinden yardım alınmadı.
 
