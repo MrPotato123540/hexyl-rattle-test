@@ -4,8 +4,8 @@
 from RattleGenerated.Prelude use ThisTarget
 mod invariants ⦃this_target : ThisTarget⦄ where
 
-from Rattle.hexview.crate.given use parse-given
-from RattleGenerated.Prelude use length, ⊤, ◌≤◌
+from Rattle.hexview.crate.given use impl-Source-fill-given, impl-Source-skip-given, parse-given, run-given
+from RattleGenerated.Prelude use length, ⊤, ◌×◌, ◌≤◌
 
 -- `equals` never passes the end of `body`, so `split_at(equals)` is in bounds.
 abbrev pub parse {𝓁} : parse-given {𝓁, _}
@@ -13,4 +13,21 @@ parse = record {
   loop-arguments = λ _. ⊤;
   loop-equals = λ now. now.equals ≤ length now.body.now;
   loop-index = λ _. ⊤;
+}
+
+-- A loop keeps only what its invariant says, so each loop that changes a `Source` restates its
+-- invariant: the bytes waiting in its buffer lie within the buffer.
+abbrev pub impl-Source-skip {𝓁} : (generics : _) → impl-Source-skip-given {𝓁, _} generics
+impl-Source-skip generics = record {
+  loop-left = λ now. (now.self.start ≤ now.self.end) × (now.self.end ≤ 8192);
+}
+
+abbrev pub impl-Source-fill {𝓁} : (generics : _) → impl-Source-fill-given {𝓁, _} generics
+impl-Source-fill generics = record {
+  loop-filled = λ now. (now.self.start ≤ now.self.end) × (now.self.end ≤ 8192);
+}
+
+abbrev pub run {𝓁} : run-given {𝓁, _}
+run = record {
+  loop-count = λ now. (now.source.start ≤ now.source.end) × (now.source.end ≤ 8192);
 }
