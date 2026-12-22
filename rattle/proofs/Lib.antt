@@ -10,9 +10,12 @@ from Rattle.hexview.crate.needs use
     output-impl-Output-byte-invariant_of-self-goal, output-impl-Output-clear-invariant_of-self-goal,
     output-impl-Output-code-invariant_of-self-goal, output-impl-Output-new-invariant_of-result-goal,
     output-impl-Output-text-invariant_of-self-goal
-from Rattle.hexview.specs use Clean, code, empty, repeat, safe_text, text
+from Rattle.hexview.specs use
+    Clean, byte_at, cell_state, char_cell, char_from, code, empty, end_after, filled_from, hex, hex_cell, hex_from,
+    hex_of_from, kind_at, repeat, safe_text, text
+from native.List use get_elem?-eq-get_or, get_or
 from Prim.Native.Nat use suc, zero
-from RattleGenerated.Prelude use List, [], refl, true, ℕ, ◌++◌, ◌-◌, ◌<◌, ◌∷◌, ◌≡◌
+from RattleGenerated.Prelude use Bool, List, [], eqb, length, refl, true, ℕ, ◌&&◌, ◌++◌, ◌-◌, ◌<◌, ◌∷◌, ◌≡◌, ◌≤◌
 from std.List use append-nil, append_assoc
 from std.Path use ap, subst, sym, ◌∙◌
 
@@ -27,7 +30,67 @@ repeat-step piece count done less =
 pub repeat-none : (piece : List ℕ) (count : ℕ) → repeat piece (count - count) ≡ []
 repeat-none piece count = let fuel : count - count ≡ 0 = omega in ap (repeat piece) fuel
 
-pub ruleset default_tactic = (auto, append-nil, append_assoc, repeat-step, repeat-none)
+
+pub hex_from-step : (color : Bool) (border : ℕ) (shown : Bool) (bytes : List ℕ) (count : ℕ) (star : Bool)
+    (width index state : ℕ) → index < width
+    → hex_from color border shown bytes count star width (width - index) index state
+      ≡ hex_cell color border (kind_at shown bytes count star index) (byte_at shown bytes count star index)
+          (end_after index width) state
+        ++ hex_from color border shown bytes count star width (width - suc index) (suc index)
+             (cell_state color (kind_at shown bytes count star index) (byte_at shown bytes count star index)
+                (end_after index width) state)
+hex_from-step color border shown bytes count star width index state less =
+  let fuel : width - index ≡ suc (width - suc index) = omega less in
+  ap (λ f. hex_from color border shown bytes count star width f index state) fuel
+
+pub hex_from-end : (color : Bool) (border : ℕ) (shown : Bool) (bytes : List ℕ) (count : ℕ) (star : Bool)
+    (width index state : ℕ) → width ≤ index
+    → hex_from color border shown bytes count star width (width - index) index state ≡ []
+hex_from-end color border shown bytes count star width index state done =
+  let fuel : width - index ≡ 0 = omega done in
+  ap (λ f. hex_from color border shown bytes count star width f index state) fuel
+
+pub char_from-step : (color : Bool) (border : ℕ) (bytes : List ℕ) (count width index state : ℕ) → index < width
+    → char_from color border bytes count width (width - index) index state
+      ≡ char_cell color border (kind_at true bytes count false index) (byte_at true bytes count false index)
+          (end_after index width) state
+        ++ char_from color border bytes count width (width - suc index) (suc index)
+             (cell_state color (kind_at true bytes count false index) (byte_at true bytes count false index)
+                (end_after index width) state)
+char_from-step color border bytes count width index state less =
+  let fuel : width - index ≡ suc (width - suc index) = omega less in
+  ap (λ f. char_from color border bytes count width f index state) fuel
+
+pub char_from-end : (color : Bool) (border : ℕ) (bytes : List ℕ) (count width index state : ℕ) → width ≤ index
+    → char_from color border bytes count width (width - index) index state ≡ []
+char_from-end color border bytes count width index state done =
+  let fuel : width - index ≡ 0 = omega done in
+  ap (λ f. char_from color border bytes count width f index state) fuel
+
+pub hex_of_from-step : (digits : List ℕ) (index : ℕ) → index < 8
+    → hex_of_from digits (8 - index) index ≡ hex (get_or digits index 0) ++ hex_of_from digits (8 - suc index) (suc index)
+hex_of_from-step digits index less =
+  let fuel : 8 - index ≡ suc (8 - suc index) = omega less in ap (λ f. hex_of_from digits f index) fuel
+
+pub hex_of_from-end : (digits : List ℕ) (index : ℕ) → 8 ≤ index → hex_of_from digits (8 - index) index ≡ []
+hex_of_from-end digits index done =
+  let fuel : 8 - index ≡ 0 = omega done in ap (λ f. hex_of_from digits f index) fuel
+
+pub filled_from-step : (bytes : List ℕ) (value index : ℕ) → index < length bytes
+    → filled_from bytes value (length bytes - index) index
+      ≡ (eqb (get_or bytes index value) value && filled_from bytes value (length bytes - suc index) (suc index))
+filled_from-step bytes value index less =
+  let fuel : length bytes - index ≡ suc (length bytes - suc index) = omega less in
+  ap (λ f. filled_from bytes value f index) fuel
+
+pub filled_from-end : (bytes : List ℕ) (value index : ℕ) → length bytes ≤ index
+    → filled_from bytes value (length bytes - index) index ≡ true
+filled_from-end bytes value index done =
+  let fuel : length bytes - index ≡ 0 = omega done in ap (λ f. filled_from bytes value f index) fuel
+
+pub ruleset default_tactic = (auto, append-nil, append_assoc, repeat-step, repeat-none, get_elem?-eq-get_or,
+    hex_from-step, hex_from-end, char_from-step, char_from-end, hex_of_from-step, hex_of_from-end,
+    filled_from-step, filled_from-end)
 
 -- K3. `Output`'s invariant, `Clean bytes`, holds for each way of changing its bytes: each adds a
 -- piece that `Clean` has a case for.

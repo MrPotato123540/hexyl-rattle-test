@@ -410,6 +410,22 @@ fn end_after(index: usize, width: usize) -> u8
     }
 }
 
+/// What the cell at `index` shows, on a line that shows the first `count` of `bytes`, and the byte
+/// that it shows, or 0. `star` asks for the `*` of a folded line in the first hex cell when the
+/// position column is hidden.
+fn cell_at(position: bool, bytes: &[u8], count: usize, star: bool, index: usize) -> (u8, u8)
+    ensures kind { result.0 ≡ specs.kind_at position bytes.now count star index }
+    ensures byte { result.1 ≡ specs.byte_at position bytes.now count star index }
+{
+    if index < count && index < bytes.len() {
+        (CELL_BYTE, bytes[index])
+    } else if star && index == 0 && !position {
+        (CELL_STAR, 0)
+    } else {
+        (CELL_BLANK, 0)
+    }
+}
+
 /// The hex panels of a line that shows the first `count` of `bytes`. `star` puts `*` in the first
 /// cell when the position column is hidden and the cell is empty, as hexyl does for a folded line.
 fn push_hex_panels(out: &mut Output, options: Options, bytes: &[u8], count: usize, star: bool)
@@ -423,13 +439,8 @@ fn push_hex_panels(out: &mut Output, options: Options, bytes: &[u8], count: usiz
     let mut index = 0;
     while index < width {
         let end = end_after(index, width);
-        if index < count && index < bytes.len() {
-            push_hex_cell(out, options, CELL_BYTE, bytes[index], end, &mut color);
-        } else if star && index == 0 && !options.position {
-            push_hex_cell(out, options, CELL_STAR, 0, end, &mut color);
-        } else {
-            push_hex_cell(out, options, CELL_BLANK, 0, end, &mut color);
-        }
+        let (cell, byte) = cell_at(options.position, bytes, count, star, index);
+        push_hex_cell(out, options, cell, byte, end, &mut color);
         index += 1;
     }
 }
@@ -446,11 +457,8 @@ fn push_char_panels(out: &mut Output, options: Options, bytes: &[u8], count: usi
     let mut index = 0;
     while index < width {
         let end = end_after(index, width);
-        if index < count && index < bytes.len() {
-            push_char_cell(out, options, CELL_BYTE, bytes[index], end, &mut color);
-        } else {
-            push_char_cell(out, options, CELL_BLANK, 0, end, &mut color);
-        }
+        let (cell, byte) = cell_at(true, bytes, count, false, index);
+        push_char_cell(out, options, cell, byte, end, &mut color);
         index += 1;
     }
 }
