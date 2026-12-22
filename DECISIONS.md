@@ -61,3 +61,19 @@ Rattle sürümü iki dosyaya bölündü. `rattle/src/render.rt` hiç G/Ç yapmad
 `--skip`, dosyada da standart girdide de baytları okuyup atarak uygulanıyor. hexyl dosyada ileri sarıyor, ama `SPEC.md` 10. bölümde gösterildiği gibi çıktı iki yolda da aynı.
 
 Bazel bu bulut makinesinde çalışmadığı için C sürümü `.github/workflows/rattle-unproved.yml` ile derleniyor. İş akışı derleyiciyi kendi 51065885581 numaralı çalıştırmamızın çıktısından alıyor ve SHA-256 değerini denetliyor; Rattle'ın kütüphanesini Rattle'ın kendi Bazel kurallarıyla kanıtsız derliyor, ardından C'yi ve hexyl v0.17.0'ı derleyip ikisini karşılaştırıyor.
+
+## 2026-12-23: K3'ün tanımı ve `Output` türü
+
+K3 ("dosya terminale komut gönderemez") için bütün çıktı `rattle/src/output.rt` içindeki `Output` türünden geçiyor. Bu türün baytlarına yalnızca kendi yöntemleri dokunabiliyor ve tür değişmezi `Clean bytes`: çıktı, hexyl'in beş sabit renk kodundan ve satır sonu dışında kontrol baytı (0–31 ve 127) taşımayan parçalardan oluşuyor. Böylece K3 tek tek her yazma çağrısında değil, tür değişmezi olarak bir kez kanıtlanıyor. `Clean` bir veri türü olarak tanımlandı; "renk kodları çıkarılınca kalan" ifadesi bu yapıdan doğrudan okunuyor.
+
+## 2026-12-23: K1'in çekirdeği ve G/Ç katmanının kanıtlanmaması
+
+K1, bellekteki bir dilim için hexyl'in bütün çıktısını üreten `render_bytes` fonksiyonu üzerinde kanıtlandı. `run`, girdiyi dosyadan parça parça okuyup aynı adım fonksiyonlarını (`push_header`, `push_full_line`, `push_end`) çağırıyor. `run`'ın standart çıktıya yazdığının `render`'a eşit olduğu, görev tanımındaki G/Ç katmanının teoremi.
+
+Aşama 4'te bütçe kalmasına rağmen G/Ç katmanını kanıtlamaya girişmedim ve Aşama 5'e geçtim. Gerekçeler:
+
+- Rattle'ın standart kütüphanesinde `File`'dan okuma `#[unconfined]` olan `Read` yolundan geçiyor ve okunan baytlar hakkında hiçbir sözleşme taşımıyor. Kanıt için bütün girdiyi ve çıktıyı günlüklü sistem çağrılarına (`io::read`, `io::write`, dosya açma) taşımak, her G/Ç fonksiyonuna `always io` sözleşmesi yazmak, 8 KiB'lık okuma tamponu için bir model kurmak ve `--skip`/`--length` ile argümanların ayrıştırılmasının işlevsel tanımını yazmak gerekiyor. Bu, şimdiye kadarki bütün kanıtlardan büyük bir iş ve sonucu belirsiz.
+- Görev tanımı Aşama 5'te deneylerden kısılmamasını istiyor; 9.1–9.3 deneyleri onlarca kanıtlı derleme gerektiriyor.
+- G/Ç katmanı test edildi: Aşama 2'de ve her kanıt adımında kanıtsız derleme 1.196 sabit ve 100.000 rastgele durumda hexyl'le bayt bayt aynı çıktı verdi.
+
+Raporda "G/Ç katmanı kanıtlanmadı, test edildi" yazılacak. Proje sahibi isterse bu iş Aşama 5'ten sonra kalan bütçeyle denenebilir.
