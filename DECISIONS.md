@@ -38,3 +38,7 @@ Proje sahibinin isteğiyle depodaki dosya, klasör ve dal adları İngilizce yap
 ## 2026-12-22: Claude katkıda bulunan olarak anılabilir
 
 Görev tanımının 9. kuralı commit'lerde Claude imzası olmamasını istiyordu. Proje sahibi bu depo için bu kuralı değiştirdi: Claude bu projede katkıda bulunan olarak anılabilir. Bundan sonraki commit'ler `Co-Authored-By: Claude <noreply@anthropic.com>` satırını taşıyabilir; satırda model adı ya da sürümü yazmaz. Commit'lerin yazarı proje sahibi olarak kalır. README'deki yapay zekâ notu Claude'un katkıda bulunan olduğunu da söylüyor. Daha önce gönderilmiş commit'ler yeniden yazılmadı. Aynı gün alınan bir başka kararla commit mesajları, PR başlıkları ve açıklamaları da artık İngilizce yazılıyor.
+
+## 2026-12-22: Claude, depoda katkıda bulunan olarak görünür (düzeltme)
+
+Proje sahibi bir önceki kararı düzeltti: Claude'un yalnızca commit mesajındaki bir satırla değil, GitHub deposunun katkıda bulunanlar listesinde görünmesini istiyor. GitHub bu listeyi commit yazarlarından oluşturduğu için bundan sonraki commit'lerin yazarı Claude (`Claude <noreply@anthropic.com>`) oluyor. Commit'ler PR olarak açılıyor ve proje sahibi kendi hesabıyla birleştiriyor. Bu yüzden `Co-Authored-By` satırına artık gerek yok. Daha önce gönderilmiş commit'ler yeniden yazılmadı; onların yazarı proje sahibi olarak kalıyor.
