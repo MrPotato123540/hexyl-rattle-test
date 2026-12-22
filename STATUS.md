@@ -1,6 +1,6 @@
 # Durum
 
-**Son güncelleme:** 2026-12-23 (Aşama 4 sonu)
+**Son güncelleme:** 2026-12-23 (Aşama 5 sonu)
 
 Aşama 0 tamamlandı; belgeleri `docs/phase0/` altında.
 
@@ -14,4 +14,6 @@ Aşama 3 tamamlandı. Kanıtlı derleme `.github/workflows/rattle-proved.yml` i�
 
 Aşama 4 tamamlandı. K2b, kısaltma açık ve konum sütunu görünürken `decode_squeezed(render) = girdi`, aksiyomsuz kanıtlandı (çalıştırma 51185538897, yaklaşık 8 $). G/Ç katmanı kanıtlanmadı, test edildi; gerekçesi `DECISIONS.md` dosyasında.
 
-**Sıradaki adım:** Aşama 5: 9.1 hata ekleme, 9.2 zararsız değişiklik, 9.3 sözleşme bozma deneyleri, ardından Bölüm 8'deki yan ölçümler ve rapor.
+Aşama 5 tamamlandı. Testler, sözleşmeler ve tanımlar `dd6c033` commit'inde donduruldu. 9.1'de 13 hatalı sürümün 12'sinde kanıt durdu; durmayan H10w kanıtlanmamış G/Ç katmanında ve onu testler yakaladı. 9.2'de üç zararsız değişiklikten ikisi kanıtı kırdı ve ikisi de birer denemede onarıldı. 9.3'te zayıflatılan iki sözleşme (S1, S3) yeşil kaldı. Yan ölçümler (Ö5–Ö9) bitti. Sonuçlar `REPORT.md` dosyasında, ham çıktılar `results/raw/phase5/` altında; deney iş akışları `.github/workflows/experiments.yml` ve `measurements.yml`.
+
+**Sıradaki adım:** Proje sahibinin talimatıyla son adım: açık PR'lar main'e birleştirilip main dışındaki dallar silinecek.
