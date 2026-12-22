@@ -699,3 +699,7 @@ pub k2b : (color : Bool) (border : ℕ) (characters : Bool) (panels position : �
     → decode_squeezed color border characters panels position (render color border true characters panels true position input) ≡ input
 k2b color border characters panels position input one ok pf lf =
   k2b-at color border characters panels position input (ltb 0 (length input)) one ok pf lf refl
+
+-- (temporary) a false statement, to see that this file is checked.
+pub wrong-check : (b : ℕ) → b ≡ 0
+wrong-check b = omega
