@@ -34,3 +34,7 @@ Proje sahibinin isteğiyle depodaki dosya, klasör ve dal adları İngilizce yap
 | `derleyici-actions` dalı | `compiler-actions` (Rattle derlemesi bittikten sonra) |
 
 `SPEC.md`, `README.md`, `rust-min/`, `rattle/`, `bench/` ve `results/raw/` zaten İngilizce olduğu için değişmiyor. Dal, sürmekte olan derlemeyi bozmamak için derleme bittikten sonra yeniden adlandırılacak.
+
+## 2026-12-22: Claude katkıda bulunan olarak anılabilir
+
+Görev tanımının 9. kuralı commit'lerde Claude imzası olmamasını istiyordu. Proje sahibi bu depo için bu kuralı değiştirdi: Claude bu projede katkıda bulunan olarak anılabilir. Bundan sonraki commit'ler `Co-Authored-By: Claude <noreply@anthropic.com>` satırını taşıyabilir; satırda model adı ya da sürümü yazmaz. Commit'lerin yazarı proje sahibi olarak kalır. README'deki yapay zekâ notu Claude'un katkıda bulunan olduğunu da söylüyor. Daha önce gönderilmiş commit'ler yeniden yazılmadı. Aynı gün alınan bir başka kararla commit mesajları, PR başlıkları ve açıklamaları da artık İngilizce yazılıyor.

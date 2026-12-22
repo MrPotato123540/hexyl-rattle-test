@@ -10,7 +10,7 @@ Everything in this project rests on hexyl. Our measure of correctness is that th
 
 ## Use of AI
 
-The code, contracts and proofs in this repository are written with Claude Duet. Measuring what that costs is part of the subject of this project.
+The code, contracts and proofs in this repository are written with Claude Duet, and Claude is a contributor to this project. Measuring what that costs is part of the subject of this project.
 
 ## Status
 
