@@ -11,11 +11,9 @@ const COLOR_NULL: &[u8] = b"\x1b[90m";
 const COLOR_OFFSET: &[u8] = b"\x1b[90m";
 const COLOR_ASCII_PRINTABLE: &[u8] = b"\x1b[36m";
 /// ASCII whitespace and other ASCII bytes have the same code.
-const COLOR_ASCII_WHITESPACE: &[u8] = b"\x1b[32m";
+const COLOR_ASCII_GREEN: &[u8] = b"\x1b[32m";
 const COLOR_NONASCII: &[u8] = b"\x1b[33m";
 const COLOR_RESET: &[u8] = b"\x1b[39m";
-
-const HEX_DIGITS: &[u8] = b"0123456789abcdef";
 
 /// The characters of the default character table that aren't the byte itself.
 const CHAR_NULL: &[u8] = b"\xe2\x8b\x84"; // ⋄
@@ -45,83 +43,67 @@ const NO_CONTENT: &[u8] = b" No content";
 /// The width of a hex panel: a space, then eight cells of two digits and a space.
 const PANEL_WIDTH: usize = 25;
 
-#[derive(Clone, Copy)]
-pub enum Border {
-    Unicode,
-    Ascii,
-    Blank,
-}
+/// `--border`.
+pub const BORDER_UNICODE: u8 = 0;
+pub const BORDER_ASCII: u8 = 1;
+pub const BORDER_NONE: u8 = 2;
+
+/// hexyl's `Squeezer`: whether repeated lines are being folded, and how far.
+/// `--no-squeezing`.
+pub const SQUEEZE_DISABLED: u8 = 0;
+/// No line is being repeated.
+pub const SQUEEZE_IGNORE: u8 = 1;
+/// The last line was one byte value throughout. If the next is the same, it prints as `*`.
+pub const SQUEEZE_PRINT: u8 = 2;
+/// A `*` line was printed, and lines that repeat it are left out.
+pub const SQUEEZE_DELETE: u8 = 3;
+
+/// The colour code that hexyl last wrote in the current panel. hexyl compares the codes, and ASCII
+/// whitespace and other ASCII share one, so they share `COLOR_IS_GREEN` here.
+const COLOR_UNSET: u8 = 0;
+const COLOR_IS_NULL: u8 = 1;
+const COLOR_IS_PRINTABLE: u8 = 2;
+const COLOR_IS_GREEN: u8 = 3;
+const COLOR_IS_NONASCII: u8 = 4;
+
+/// What one cell of a line shows.
+const CELL_BYTE: u8 = 0;
+const CELL_BLANK: u8 = 1;
+const CELL_STAR: u8 = 2;
+
+/// What follows a cell: nothing, the end of a panel, or the end of the last panel.
+const END_NONE: u8 = 0;
+const END_INNER: u8 = 1;
+const END_OUTER: u8 = 2;
 
 #[derive(Clone, Copy)]
 pub struct Options {
-    /// The number of 8-byte panels on each line, at least 1.
+    /// The number of 8-byte panels on each line.
     pub panels: u64,
     pub color: bool,
-    pub border: Border,
+    pub border: u8,
     pub position: bool,
     pub characters: bool,
     pub squeeze: bool,
-}
-
-/// hexyl's `Squeezer`: whether repeated lines are being folded, and how far.
-#[derive(Clone, Copy)]
-pub enum Squeezer {
-    /// `--no-squeezing`.
-    Disabled,
-    /// No line is being repeated.
-    Ignore,
-    /// The last line was one byte value throughout. If the next is the same, it prints as `*`.
-    Print,
-    /// A `*` line was printed, and lines that repeat it are left out.
-    Delete,
+    ghost sized: { (1 ≤ panels) × (panels < 4294967296) },
 }
 
 #[derive(Clone, Copy)]
 pub struct State {
-    pub squeezer: Squeezer,
-    /// The byte that fills the line being repeated, while `squeezer` is `Print` or `Delete`.
+    pub squeezer: u8,
+    /// The byte that fills the line being repeated, while `squeezer` is `SQUEEZE_PRINT` or `SQUEEZE_DELETE`.
     pub squeeze_byte: u8,
     /// The position of the next line's first byte: hexyl's `idx` plus its display offset.
     pub position: u64,
 }
 
-/// The colour code that hexyl last wrote in the current panel. hexyl compares the codes, and ASCII
-/// whitespace and other ASCII share one, so they share `Green` here.
-#[derive(Clone, Copy)]
-enum Color {
-    Unset,
-    Null,
-    Printable,
-    Green,
-    NonAscii,
-}
-
-/// What one cell of a line shows.
-#[derive(Clone, Copy)]
-enum Cell {
-    Byte(u8),
-    Blank,
-    Star,
-}
-
 pub fn start(options: Options, position: u64) -> State {
-    let squeezer = if options.squeeze { Squeezer::Ignore } else { Squeezer::Disabled };
+    let squeezer = if options.squeeze { SQUEEZE_IGNORE } else { SQUEEZE_DISABLED };
     State { squeezer: squeezer, squeeze_byte: 0, position: position }
 }
 
 pub fn line_width(options: Options) -> usize {
     (options.panels * 8) as usize
-}
-
-fn same_color(a: Color, b: Color) -> bool {
-    match (a, b) {
-        (Color::Unset, Color::Unset) => true,
-        (Color::Null, Color::Null) => true,
-        (Color::Printable, Color::Printable) => true,
-        (Color::Green, Color::Green) => true,
-        (Color::NonAscii, Color::NonAscii) => true,
-        _ => false,
-    }
 }
 
 fn is_ascii_whitespace(byte: u8) -> bool {
@@ -132,25 +114,29 @@ fn is_ascii_graphic(byte: u8) -> bool {
     byte >= 0x21 && byte <= 0x7e
 }
 
-fn color_of(byte: u8) -> Color {
+fn color_of(byte: u8) -> u8 {
     if byte == 0 {
-        Color::Null
+        COLOR_IS_NULL
     } else if is_ascii_graphic(byte) {
-        Color::Printable
+        COLOR_IS_PRINTABLE
     } else if byte < 0x80 {
-        Color::Green
+        COLOR_IS_GREEN
     } else {
-        Color::NonAscii
+        COLOR_IS_NONASCII
     }
 }
 
-fn color_code(color: Color) -> &'static [u8] {
-    match color {
-        Color::Unset => COLOR_RESET,
-        Color::Null => COLOR_NULL,
-        Color::Printable => COLOR_ASCII_PRINTABLE,
-        Color::Green => COLOR_ASCII_WHITESPACE,
-        Color::NonAscii => COLOR_NONASCII,
+fn color_code(color: u8) -> &'static [u8] {
+    if color == COLOR_IS_NULL {
+        COLOR_NULL
+    } else if color == COLOR_IS_PRINTABLE {
+        COLOR_ASCII_PRINTABLE
+    } else if color == COLOR_IS_GREEN {
+        COLOR_ASCII_GREEN
+    } else if color == COLOR_IS_NONASCII {
+        COLOR_NONASCII
+    } else {
+        COLOR_RESET
     }
 }
 
@@ -168,24 +154,35 @@ fn push_char(out: &mut Vec<u8>, byte: u8) {
     }
 }
 
-fn push_hex(out: &mut Vec<u8>, byte: u8) {
-    out.push(HEX_DIGITS[(byte / 16) as usize]);
-    out.push(HEX_DIGITS[(byte % 16) as usize]);
+/// A lowercase hexadecimal digit.
+fn hex_digit(value: u8) -> u8
+    requires { value < 16 }
+{
+    if value < 10 { b'0' + value } else { b'a' + (value - 10) }
 }
 
-fn outer_separator(border: Border) -> &'static [u8] {
-    match border {
-        Border::Unicode => VERTICAL,
-        Border::Ascii => PIPE,
-        Border::Blank => SPACE,
+fn push_hex(out: &mut Vec<u8>, byte: u8) {
+    out.push(hex_digit(byte / 16));
+    out.push(hex_digit(byte % 16));
+}
+
+fn outer_separator(border: u8) -> &'static [u8] {
+    if border == BORDER_UNICODE {
+        VERTICAL
+    } else if border == BORDER_ASCII {
+        PIPE
+    } else {
+        SPACE
     }
 }
 
-fn inner_separator(border: Border) -> &'static [u8] {
-    match border {
-        Border::Unicode => DOTTED,
-        Border::Ascii => PIPE,
-        Border::Blank => SPACE,
+fn inner_separator(border: u8) -> &'static [u8] {
+    if border == BORDER_UNICODE {
+        DOTTED
+    } else if border == BORDER_ASCII {
+        PIPE
+    } else {
+        SPACE
     }
 }
 
@@ -200,21 +197,14 @@ fn push_repeated(out: &mut Vec<u8>, piece: &[u8], count: usize) {
 
 /// The line above or below the panels. `top` picks the corners.
 fn push_border(out: &mut Vec<u8>, options: Options, top: bool) {
-    let (left, column, right) = match options.border {
-        Border::Unicode => {
-            if top {
-                (TOP_LEFT, TOP_COLUMN, TOP_RIGHT)
-            } else {
-                (BOTTOM_LEFT, BOTTOM_COLUMN, BOTTOM_RIGHT)
-            }
-        }
-        Border::Ascii => (PLUS, PLUS, PLUS),
-        Border::Blank => return,
-    };
-    let line = match options.border {
-        Border::Unicode => HORIZONTAL,
-        _ => DASH,
-    };
+    if options.border != BORDER_UNICODE && options.border != BORDER_ASCII {
+        return;
+    }
+    let unicode = options.border == BORDER_UNICODE;
+    let left = if !unicode { PLUS } else if top { TOP_LEFT } else { BOTTOM_LEFT };
+    let column = if !unicode { PLUS } else if top { TOP_COLUMN } else { BOTTOM_COLUMN };
+    let right = if !unicode { PLUS } else if top { TOP_RIGHT } else { BOTTOM_RIGHT };
+    let line = if unicode { HORIZONTAL } else { DASH };
     out.extend_from_slice(left);
     if options.position {
         push_repeated(out, line, 8);
@@ -267,13 +257,14 @@ fn push_position(out: &mut Vec<u8>, options: Options, position: u64, star: bool)
         out.extend_from_slice(SEVEN_SPACES);
     } else {
         // Big-endian bytes, leaving out at most four leading zero bytes.
-        let mut skipped = 0;
-        while skipped < 4 && (position >> (56 - 8 * skipped)) % 256 == 0 {
-            skipped += 1;
+        let digits = position.to_be_bytes();
+        let mut first = 0;
+        while first < 4 && digits[first] == 0 {
+            first += 1;
         }
-        let mut index = skipped;
+        let mut index = first;
         while index < 8 {
-            push_hex(out, ((position >> (56 - 8 * index)) % 256) as u8);
+            push_hex(out, digits[index]);
             index += 1;
         }
         if options.color {
@@ -284,94 +275,105 @@ fn push_position(out: &mut Vec<u8>, options: Options, position: u64, star: bool)
 }
 
 /// Closes a panel after its eighth cell. `hex` adds the space that ends a hex panel.
-fn push_panel_end(out: &mut Vec<u8>, options: Options, index: usize, hex: bool, color: &mut Color) {
+fn push_panel_end(out: &mut Vec<u8>, options: Options, end: u8, hex: bool, color: &mut u8) {
+    if end == END_NONE {
+        return;
+    }
     if options.color {
         out.extend_from_slice(COLOR_RESET);
-        *color = Color::Unset;
+        *color = COLOR_UNSET;
     }
     if hex {
         out.push(b' ');
     }
-    if index + 1 == line_width(options) {
+    if end == END_OUTER {
         out.extend_from_slice(outer_separator(options.border));
     } else {
         out.extend_from_slice(inner_separator(options.border));
     }
 }
 
-fn push_hex_cell(out: &mut Vec<u8>, options: Options, index: usize, cell: Cell, color: &mut Color) {
-    match cell {
-        Cell::Byte(byte) => {
-            out.push(b' ');
-            let wanted = color_of(byte);
-            if options.color && !same_color(*color, wanted) {
-                out.extend_from_slice(color_code(wanted));
-                *color = wanted;
-            }
-            push_hex(out, byte);
-        }
-        Cell::Blank => out.extend_from_slice(THREE_SPACES),
-        Cell::Star => {
-            if options.color {
-                out.extend_from_slice(COLOR_OFFSET);
-            }
-            out.push(b'*');
-            if options.color {
-                out.extend_from_slice(COLOR_RESET);
-            }
-            out.extend_from_slice(TWO_SPACES);
-        }
-    }
-    if index % 8 == 7 {
-        push_panel_end(out, options, index, true, color);
+/// Writes the colour of `byte` if it isn't the one in use.
+fn push_color(out: &mut Vec<u8>, options: Options, byte: u8, color: &mut u8) {
+    let wanted = color_of(byte);
+    if options.color && *color != wanted {
+        out.extend_from_slice(color_code(wanted));
+        *color = wanted;
     }
 }
 
-fn push_char_cell(out: &mut Vec<u8>, options: Options, index: usize, cell: Cell, color: &mut Color) {
-    match cell {
-        Cell::Byte(byte) => {
-            let wanted = color_of(byte);
-            if options.color && !same_color(*color, wanted) {
-                out.extend_from_slice(color_code(wanted));
-                *color = wanted;
-            }
-            push_char(out, byte);
+fn push_hex_cell(out: &mut Vec<u8>, options: Options, cell: u8, byte: u8, end: u8, color: &mut u8) {
+    if cell == CELL_BYTE {
+        out.push(b' ');
+        push_color(out, options, byte, color);
+        push_hex(out, byte);
+    } else if cell == CELL_STAR {
+        if options.color {
+            out.extend_from_slice(COLOR_OFFSET);
         }
-        Cell::Blank => out.push(b' '),
-        Cell::Star => out.push(b' '),
-    }
-    if index % 8 == 7 {
-        push_panel_end(out, options, index, false, color);
-    }
-}
-
-/// A cell of a line whose first `count` bytes are `bytes`. `star` marks the first hex cell with `*`
-/// when the position column is hidden, as hexyl does for a folded line.
-fn cell_at(options: Options, bytes: &[u8], count: usize, index: usize, star: bool) -> Cell {
-    if index < count && index < bytes.len() {
-        Cell::Byte(bytes[index])
-    } else if star && index == 0 && !options.position {
-        Cell::Star
+        out.push(b'*');
+        if options.color {
+            out.extend_from_slice(COLOR_RESET);
+        }
+        out.extend_from_slice(TWO_SPACES);
     } else {
-        Cell::Blank
+        out.extend_from_slice(THREE_SPACES);
+    }
+    push_panel_end(out, options, end, true, color);
+}
+
+fn push_char_cell(out: &mut Vec<u8>, options: Options, cell: u8, byte: u8, end: u8, color: &mut u8) {
+    if cell == CELL_BYTE {
+        push_color(out, options, byte, color);
+        push_char(out, byte);
+    } else {
+        out.push(b' ');
+    }
+    push_panel_end(out, options, end, false, color);
+}
+
+/// What follows the cell at `index` of a line of `width` cells.
+fn end_after(index: usize, width: usize) -> u8
+    requires { index < width }
+{
+    if index % 8 != 7 {
+        END_NONE
+    } else if index == width - 1 {
+        END_OUTER
+    } else {
+        END_INNER
     }
 }
 
 /// Writes one line of the panels: the position column, the hex panels, the character panels and
-/// the newline.
+/// the newline. The line shows the first `count` of `bytes`. `star_position` puts `*` in the
+/// position column, and `star_cell` puts it in the first hex cell when that column is hidden and the
+/// cell is empty, as hexyl does for a folded line.
 fn push_line(out: &mut Vec<u8>, options: Options, position: u64, bytes: &[u8], count: usize, star_position: bool, star_cell: bool) {
     push_position(out, options, position, star_position);
     let width = line_width(options);
-    let mut color = Color::Unset;
+    let mut color = COLOR_UNSET;
     let mut index = 0;
     while index < width {
-        push_hex_cell(out, options, index, cell_at(options, bytes, count, index, star_cell), &mut color);
+        let end = end_after(index, width);
+        if index < count && index < bytes.len() {
+            push_hex_cell(out, options, CELL_BYTE, bytes[index], end, &mut color);
+        } else if star_cell && index == 0 && !options.position {
+            push_hex_cell(out, options, CELL_STAR, 0, end, &mut color);
+        } else {
+            push_hex_cell(out, options, CELL_BLANK, 0, end, &mut color);
+        }
         index += 1;
     }
     if options.characters {
         let mut index = 0;
         while index < width {
-            push_char_cell(out, options, index, cell_at(options, bytes, count, index, false), &mut color);
+            let end = end_after(index, width);
+            if index < count && index < bytes.len() {
+                push_char_cell(out, options, CELL_BYTE, bytes[index], end, &mut color);
+            } else {
+                push_char_cell(out, options, CELL_BLANK, 0, end, &mut color);
+            }
             index += 1;
         }
     }
@@ -389,32 +391,21 @@ fn is_filled_with(bytes: &[u8], value: u8) -> bool {
     true
 }
 
-fn is_folding(squeezer: Squeezer) -> bool {
-    match squeezer {
-        Squeezer::Print => true,
-        Squeezer::Delete => true,
-        _ => false,
-    }
-}
-
 /// One full line of `line_width(options)` bytes, as hexyl's main loop handles it.
 pub fn push_full_line(out: &mut Vec<u8>, options: Options, state: State, line: &[u8]) -> State {
     let mut state = state;
     let width = line_width(options);
-    if is_folding(state.squeezer) {
+    if state.squeezer == SQUEEZE_PRINT || state.squeezer == SQUEEZE_DELETE {
         if is_filled_with(line, state.squeeze_byte) {
-            if let Squeezer::Delete = state.squeezer {
+            if state.squeezer == SQUEEZE_DELETE {
                 state.position = state.position.wrapping_add(width as u64);
                 return state;
             }
         } else {
-            state.squeezer = Squeezer::Ignore;
+            state.squeezer = SQUEEZE_IGNORE;
         }
     }
-    let folded = match state.squeezer {
-        Squeezer::Print => true,
-        _ => false,
-    };
+    let folded = state.squeezer == SQUEEZE_PRINT;
     if folded {
         push_line(out, options, state.position, line, 0, true, true);
     } else {
@@ -422,28 +413,24 @@ pub fn push_full_line(out: &mut Vec<u8>, options: Options, state: State, line: &
     }
     state.position = state.position.wrapping_add(width as u64);
     if folded {
-        state.squeezer = Squeezer::Delete;
+        state.squeezer = SQUEEZE_DELETE;
     }
-    let can_start = match state.squeezer {
-        Squeezer::Ignore => true,
-        Squeezer::Print => true,
-        _ => false,
-    };
+    let can_start = state.squeezer == SQUEEZE_IGNORE || state.squeezer == SQUEEZE_PRINT;
     if can_start && line.len() > 0 && is_filled_with(line, line[0]) {
-        state.squeezer = Squeezer::Print;
+        state.squeezer = SQUEEZE_PRINT;
         state.squeeze_byte = line[0];
     }
     state
 }
 
-/// The end of the input. `rest` is what is left after the last full line, and `any` says whether
-/// the input had any byte at all.
-pub fn push_end(out: &mut Vec<u8>, options: Options, state: State, rest: &[u8], any: bool) {
+/// The end of the input. The first `count` of `rest` is what is left after the last full line,
+/// and `any` says whether the input had any byte at all.
+pub fn push_end(out: &mut Vec<u8>, options: Options, state: State, rest: &[u8], count: usize, any: bool) {
     if !any {
         push_no_content(out, options);
-    } else if rest.len() > 0 {
-        push_line(out, options, state.position, rest, rest.len(), false, true);
-    } else if let Squeezer::Delete = state.squeezer {
+    } else if count > 0 {
+        push_line(out, options, state.position, rest, count, false, true);
+    } else if state.squeezer == SQUEEZE_DELETE {
         push_line(out, options, state.position, rest, 0, false, true);
     }
     push_footer(out, options);
@@ -457,7 +444,7 @@ fn push_no_content(out: &mut Vec<u8>, options: Options) {
     }
     out.extend_from_slice(BAR);
     out.extend_from_slice(NO_CONTENT);
-    push_repeated(out, SPACE, PANEL_WIDTH - 1 - 10);
+    push_repeated(out, SPACE, 14);
     out.extend_from_slice(BAR);
     push_repeated(out, SPACE, PANEL_WIDTH);
     out.extend_from_slice(BAR);

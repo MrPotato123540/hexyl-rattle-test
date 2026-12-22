@@ -14,13 +14,16 @@ use std::env::{self, Args};
 use std::fs::File;
 use std::io::{self, Read};
 
-use render::{Border, Options, State};
+use render::{Options, State, BORDER_ASCII, BORDER_NONE, BORDER_UNICODE};
 
 const INPUT: u32 = 0;
 const OUTPUT: u32 = 1;
 
 /// hexyl reads through an 8 KiB `BufReader` and writes through an 8 KiB `BufWriter`.
 const CHUNK: usize = 8192;
+
+/// The most panels a line may have, plus one.
+const MAX_PANELS: u64 = 4294967296;
 
 /// hexyl accepts byte counts up to `i64::MAX`.
 const LARGEST_COUNT: u64 = 9223372036854775807;
@@ -31,7 +34,7 @@ struct Request {
     file: Option<Vec<u8>>,
     panels: Option<u64>,
     color: Option<bool>,
-    border: Option<Border>,
+    border: Option<u8>,
     no_position: bool,
     no_characters: bool,
     plain: bool,
@@ -68,10 +71,14 @@ fn parse_count(text: &[u8], largest: u64) -> Option<u64> {
             return None;
         }
         let d = (digit - b'0') as u64;
-        if value > (largest - d) / 10 {
+        if value > largest / 10 {
             return None;
         }
-        value = value * 10 + d;
+        let tens = value * 10;
+        if d > largest || tens > largest - d {
+            return None;
+        }
+        value = tens + d;
         index += 1;
     }
     Some(value)
@@ -192,11 +199,11 @@ fn set_value(request: &mut Request, option: Valued, value: &[u8]) -> Result<(), 
         }
         Valued::Border => {
             if same(value, b"unicode") {
-                request.border = Some(Border::Unicode);
+                request.border = Some(BORDER_UNICODE);
             } else if same(value, b"ascii") {
-                request.border = Some(Border::Ascii);
+                request.border = Some(BORDER_ASCII);
             } else if same(value, b"none") {
-                request.border = Some(Border::Blank);
+                request.border = Some(BORDER_NONE);
             } else {
                 return Err(Refusal::Usage);
             }
@@ -242,7 +249,7 @@ fn parse(mut arguments: Args) -> Result<Request, Refusal> {
             set_file(&mut request, argument)?;
         } else if same(argument, b"--") {
             only_files = true;
-        } else if starts_with(argument, b"--") {
+        } else if argument.len() >= 2 && argument[0] == b'-' && argument[1] == b'-' {
             let body = argument.split_at(2).1;
             let mut equals = 0;
             while equals < body.len() && body[equals] != b'=' {
@@ -301,8 +308,9 @@ fn parse(mut arguments: Args) -> Result<Request, Refusal> {
 }
 
 /// hexyl's defaults: `--plain` turns the colour and the border off unless they are given, and two
-/// panels are what it picks for an output that isn't a terminal.
-fn options_of(request: &Request) -> Options {
+/// panels are what it picks for an output that isn't a terminal. A line of more than 2^32 panels
+/// is refused, since its buffer couldn't be allocated anyway.
+fn options_of(request: &Request) -> Option<Options> {
     let color = match request.color {
         Some(color) => color,
         None => !request.plain,
@@ -311,9 +319,9 @@ fn options_of(request: &Request) -> Options {
         Some(border) => border,
         None => {
             if request.plain {
-                Border::Blank
+                BORDER_NONE
             } else {
-                Border::Unicode
+                BORDER_UNICODE
             }
         }
     };
@@ -321,14 +329,17 @@ fn options_of(request: &Request) -> Options {
         Some(panels) => panels,
         None => 2,
     };
-    Options {
+    if panels == 0 || panels >= MAX_PANELS {
+        return None;
+    }
+    Some(Options {
         panels: panels,
         color: color,
         border: border,
         position: !request.no_position && !request.plain,
         characters: !request.no_characters && !request.plain,
         squeeze: !request.no_squeezing,
-    }
+    })
 }
 
 #[derive(Drop)]
@@ -347,11 +358,14 @@ struct Source {
     limited: bool,
     left: u64,
     ended: bool,
+    ghost ordered: { (start ≤ end) × (end ≤ 8192) },
 }
 
 /// A failed read ends the input, since SPEC.md leaves read errors out.
 #[unconfined]
-fn read_some(input: &mut Input, buffer: &mut [u8]) -> usize {
+fn read_some(input: &mut Input, buffer: &mut [u8]) -> usize
+    ensures at_most { result ≤ length buffer.old }
+{
     match input {
         Input::Standard => match io::read(INPUT, buffer) {
             Ok(count) => count,
@@ -367,7 +381,10 @@ fn read_some(input: &mut Input, buffer: &mut [u8]) -> usize {
 impl Source {
     /// Whether a byte is waiting in the buffer, after reading more if it was empty.
     #[unconfined]
-    fn has_more(&mut self) -> bool {
+    fn has_more(&mut self) -> bool
+        ensures available { result ≡ true → self.new.start < self.new.end }
+        ensures keeps { (self.new.limited ≡ self.old.limited) × (self.new.left ≡ self.old.left) }
+    {
         if self.start < self.end {
             return true;
         }
@@ -407,22 +424,11 @@ impl Source {
             if !self.has_more() {
                 return filled;
             }
-            let mut taken = self.end - self.start;
-            if taken > line.len() - filled {
-                taken = line.len() - filled;
-            }
-            if self.limited && (taken as u64) > self.left {
-                taken = self.left as usize;
-            }
-            let mut index = 0;
-            while index < taken {
-                line[filled + index] = self.chunk[self.start + index];
-                index += 1;
-            }
-            self.start += taken;
-            filled += taken;
+            line[filled] = self.chunk[self.start];
+            self.start += 1;
+            filled += 1;
             if self.limited {
-                self.left -= taken as u64;
+                self.left -= 1;
             }
         }
         filled
@@ -479,7 +485,9 @@ fn open(request: &Request) -> Option<Input> {
 
 #[unconfined]
 fn run(request: Request) -> u8 {
-    let options = options_of(&request);
+    let Some(options) = options_of(&request) else {
+        return 1;
+    };
     let Some(input) = open(&request) else {
         return 1;
     };
@@ -515,7 +523,7 @@ fn run(request: Request) -> u8 {
             any = true;
         }
         if count < width {
-            render::push_end(&mut out, options, state, line.as_slice().split_at(count).0, any);
+            render::push_end(&mut out, options, state, line.as_slice(), count, any);
             break;
         }
         state = render::push_full_line(&mut out, options, state, line.as_slice());
