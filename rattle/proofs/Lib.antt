@@ -21,8 +21,8 @@ from std.Path use ap, subst, sym, ◌∙◌
 
 pub repeat-step : (piece : List ℕ) (count done : ℕ) → done < count
     → repeat piece (count - done) ≡ piece ++ repeat piece (count - suc done)
-repeat-step piece count done _ =
-  let fuel : count - done ≡ suc (count - suc done) = omega in ap (repeat piece) fuel
+repeat-step piece count done less =
+  let fuel : count - done ≡ suc (count - suc done) = omega less in ap (repeat piece) fuel
 
 pub repeat-none : (piece : List ℕ) (count : ℕ) → repeat piece (count - count) ≡ []
 repeat-none piece count = let fuel : count - count ≡ 0 = omega in ap (repeat piece) fuel
