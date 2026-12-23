@@ -43,7 +43,7 @@ show = record {
     × (now.ended ≡ true → ReadToEnd now.fd now.io.now)
     × Extends now.io.old now.io.now;
   loop-ended = λ now. (now.width ≡ now.options.panels * 8)
-    × Showing now.fd now.options.color now.options.border now.options.ascii_table now.options.position now.options.characters
+    × Showing now.fd now.options.color now.options.border now.options.group now.options.ascii_table now.options.position now.options.characters
         now.options.panels now.options.squeeze now.skip now.position now.limited now.count now.size now.buffer now.ended
         now.left
         now.end now.any now.out now.state.squeezer now.state.squeeze_byte now.state.position now.io.now
@@ -55,7 +55,7 @@ show = record {
 abbrev pub render-push_lines {𝓁} : render-push_lines-given {𝓁, _}
 render-push_lines = record {
   loop-rest = λ now. (now.width ≡ now.options.panels * 8) × (length now.rest.now % (now.options.panels * 8) ≡ 0)
-    × Reaches now.options.color now.options.border now.options.ascii_table now.options.position now.options.characters now.options.panels
+    × Reaches now.options.color now.options.border now.options.group now.options.ascii_table now.options.position now.options.characters now.options.panels
         now.args.state.squeezer now.args.state.squeeze_byte now.args.state.position now.bytes.now now.args.out.old
         now.state.squeezer now.state.squeeze_byte now.state.position now.rest.now now.out.old;
 }
@@ -91,18 +91,18 @@ render-push_digits = record {
 abbrev pub render-push_hex_panels {𝓁} : render-push_hex_panels-given {𝓁, _}
 render-push_hex_panels = record {
   loop-index = λ now. (now.index ≤ now.width) × (now.width ≡ now.options.panels * 8)
-    × (now.out.old ++ hex_from now.options.color now.options.border now.options.position now.bytes.now now.count now.star
+    × (now.out.old ++ hex_from now.options.color now.options.border now.options.group now.options.position now.bytes.now now.count now.star
          now.width (now.width - now.index) now.index now.color
-       ≡ now.args.out.old ++ hex_from now.options.color now.options.border now.options.position now.bytes.now now.count now.star
+       ≡ now.args.out.old ++ hex_from now.options.color now.options.border now.options.group now.options.position now.bytes.now now.count now.star
          now.width now.width 0 unset);
 }
 
 abbrev pub render-push_char_panels {𝓁} : render-push_char_panels-given {𝓁, _}
 render-push_char_panels = record {
   loop-index = λ now. (now.index ≤ now.width) × (now.width ≡ now.options.panels * 8)
-    × (now.out.old ++ char_from now.options.color now.options.border now.options.ascii_table now.bytes.now now.count
+    × (now.out.old ++ char_from now.options.color now.options.border now.options.group now.options.ascii_table now.bytes.now now.count
          now.width (now.width - now.index) now.index now.color
-       ≡ now.args.out.old ++ char_from now.options.color now.options.border now.options.ascii_table now.bytes.now now.count
+       ≡ now.args.out.old ++ char_from now.options.color now.options.border now.options.group now.options.ascii_table now.bytes.now now.count
          now.width now.width 0 unset);
 }
 
@@ -118,9 +118,9 @@ abbrev pub render-render_bytes {𝓁} : render-render_bytes-given {𝓁, _}
 render-render_bytes = record {
   loop-fuel = λ now. (length now.rest.now ≤ now.fuel) × (now.width ≡ now.options.panels * 8)
     × (now.any ≡ ltb 0 (length now.input.now))
-    × (now.out.old ++ lines_body now.options.color now.options.border now.options.ascii_table now.options.position now.options.characters
+    × (now.out.old ++ lines_body now.options.color now.options.border now.options.group now.options.ascii_table now.options.position now.options.characters
          now.options.panels now.fuel now.state.squeezer now.state.squeeze_byte now.state.position now.rest.now now.any
-       ++ border_line now.options.border now.options.position now.options.characters now.options.panels false
-       ≡ now.args.out.old ++ render now.options.color now.options.border now.options.ascii_table now.options.position now.options.characters
+       ++ border_line now.options.border now.options.group now.options.position now.options.characters now.options.panels false
+       ≡ now.args.out.old ++ render now.options.color now.options.border now.options.group now.options.ascii_table now.options.position now.options.characters
          now.options.panels now.options.squeeze now.position now.input.now);
 }

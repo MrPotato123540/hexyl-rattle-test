@@ -158,6 +158,8 @@ def random_case(rng, tmpdir, i):
         groups.append(opt_value(rng, "--display-offset", "-o", str(offset)))
     if rng.random() < 0.25:
         groups.append(opt_value(rng, "--character-table", None, rng.choice(["ascii", "ascii", "default"])))
+    if rng.random() < 0.3:
+        groups.append(opt_value(rng, rng.choice(["--group-size", "--groupsize"]), "-g", rng.choice(["1", "2", "4", "8"])))
     use_stdin = rng.random() < 0.5
     path = os.path.join(tmpdir, f"in{i}.bin")
     with open(path, "wb") as f:
