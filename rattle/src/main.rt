@@ -444,6 +444,7 @@ fn show(options: Options, fd: u32, skip: u64, limited: bool, count: u64) -> u8
     ensures io {
         result ≡ 0 → specs.ShownOn fd options.color options.border options.position options.characters
           options.panels options.squeeze skip limited count io.new
+          × specs.Extends io.old io.new
     }
 {
     let width = render::line_width(options);

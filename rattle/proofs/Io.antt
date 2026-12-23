@@ -5,7 +5,8 @@
 -- system calls that `show` makes.
 
 from Rattle.hexview.specs use
-    Reaches, ReadToEnd, ViewingOn, WroteOut, finish_body, full_line, is_open, lines_body, next_byte, next_position, next_state,
+    ReadInto, Reaches, ReadToEnd, Rendered, Showing, ShownOn, ViewingOn, WroteOut, Continues, border_line, finish, render,
+    selected, start_state, finish_body, full_line, is_open, lines_body, next_byte, next_position, next_state,
     no_zero
 from Rattle.hexview.crate.proofs.Decode use and-left, and-right
 from RattleDenotation.Platform use Exchange
@@ -18,18 +19,21 @@ from Rattle.std.specs.System.Linux use ends_at_first_zero, is_string
 from Rattle.std.specs.Lemmas.Io use
     all_and_one_more, is_a_read, is_a_write, or_true, read_adds_input, read_adds_no_output, write_adds_no_input,
     write_adds_output
-from native.Bool use eqb-eq-false_iff, eqb-eq-true_iff, leb-eq-true_iff
+from native.Bool use eqb-eq-false_iff, eqb-eq-true_iff, leb-eq-false_iff, leb-eq-true_iff, ltb-eq-true_iff
 from native.List use
-    drop, drop-append_of_le, drop_left, get_or, length-append, length-drop, length-take_of_le, take, take-append-drop,
-    take-append_of_le, take_left
-from native.Nat use mod-eq-sub-mod, mod-eq_of_lt
+    drop, drop-append_of_le, drop_left, drop_of_length-le, get_or, length-append, length-drop, length-take_of_le, take,
+    take-add, take-append-drop, take-append_of_le, take_left, take_of_length-le
+from native.Nat use div-add-mod', mod-eq-sub-mod, mod-eq_of_lt, mod-lt, mul-mod_left
 from Prim.Native.Nat use suc, zero
+from Prim.Native.String use String
+from RattleGenerated.Prelude use None, Option, Some
 from RattleGenerated.Prelude use Err, Ok, Result
 from RattleGenerated.Prelude use
-    Bool, List, [], cond, eqb, false, leb, length, not, refl, true, ℕ, ◌%◌, ◌&&◌, ◌*◌, ◌+◌, ◌++◌, ◌-◌, ◌<◌,
+    Bool, List, [], cond, eqb, false, leb, length, ltb, not, refl, true, ℕ, ◌/◌, ◌%◌, ◌&&◌, ◌*◌, ◌+◌, ◌++◌, ◌-◌, ◌<◌,
     ◌||◌, ◌∷◌, ◌≡◌, ◌≤◌
 from RattleLanguage.Options use all
 from std.Bool use false≢true
+from std.Logic use inl, inr, ◌⊎◌
 from std.List use append-nil, append_assoc
 from std.Path use ap, subst, sym, ◌∙◌
 
@@ -165,6 +169,13 @@ read_to_end-write {fd} {after = after} ended it =
    reads, empty,
    write_adds_no_input it fd ∙ append-nil _ ∙ nothing)
 
+pub extends-trans : {first middle last : List Exchange}
+    → Extends first middle → Extends middle last → Extends first last
+extends-trans {first} {middle} {last} one two =
+  let (more, is) = one in
+  let (more', is') = two in
+  (more ++ more', is' ∙ ap (◌++ more') is ∙ append_assoc first more more')
+
 -- What `write_all` did, call by call.
 pub writes-out : {fd : ℕ} {bytes : List ℕ} {before : List Exchange} {calls : List Exchange} {left : List ℕ}
     → ViewingOn fd before
@@ -172,9 +183,11 @@ pub writes-out : {fd : ℕ} {bytes : List ℕ} {before : List Exchange} {calls :
     → ViewingOn fd calls × (bytes_in fd calls ≡ bytes_in fd before)
       × (bytes_out 1 calls ++ left ≡ bytes_out 1 before ++ bytes)
       × (ReadToEnd fd before → ReadToEnd fd calls)
-writes-out {fd} {bytes} {before} viewing no_write_yet = (viewing, refl, refl, λ ended. ended)
+      × Extends before calls
+writes-out {fd} {bytes} {before} viewing no_write_yet =
+  (viewing, refl, refl, λ ended. ended, ([], sym (append-nil before)))
 writes-out {fd} {bytes} {before} viewing (one_more_write middle after left earlier it) =
-  let (still, same_in, same_out, ends) = writes-out viewing earlier in
+  let (still, same_in, same_out, ends, longer) = writes-out viewing earlier in
   let count = count_of it.call in
   (viewing-write still it,
    write_adds_no_input it fd ∙ append-nil _ ∙ same_in,
@@ -182,7 +195,8 @@ writes-out {fd} {bytes} {before} viewing (one_more_write middle after left earli
      ∙ append_assoc (bytes_out 1 middle) (take count left) (drop count left)
      ∙ ap (bytes_out 1 middle ++◌) (take-append-drop count left)
      ∙ same_out,
-   λ ended. read_to_end-write (ends ended) it)
+   λ ended. read_to_end-write (ends ended) it,
+   extends-trans longer ([ it.call ], sym it.is_next))
 
 -- ---- Remainders
 
@@ -240,12 +254,308 @@ read-ends {fd} {before = before} it none =
 pub wrote-ok : {fd : ℕ} {bytes : List ℕ} {before after : List Exchange}
     → ViewingOn fd before → WritesOn 1 bytes before after [] → WroteOut fd bytes true before after
 wrote-ok viewing all =
-  let (view, same_in, same_out, ends) = writes-out viewing all in
-  (view, same_in, λ _. sym (append-nil _) ∙ same_out, ends)
+  let (view, same_in, same_out, ends, longer) = writes-out viewing all in
+  (view, same_in, λ _. sym (append-nil _) ∙ same_out, ends, longer)
 
 pub wrote-failed : {fd : ℕ} {bytes : List ℕ} {before after : List Exchange} {error : ℕ}
     → ViewingOn fd before → GivesUp 1 bytes before after error → WroteOut fd bytes false before after
 wrote-failed {after = after} viewing gave_up =
   let (middle, left, earlier, it, _, _) = gave_up in
-  let (view, same_in, _, ends) = writes-out viewing (one_more_write middle after left earlier it) in
-  (view, same_in, λ wrong. absurd (false≢true wrong), ends)
+  let (view, same_in, _, ends, longer) = writes-out viewing (one_more_write middle after left earlier it) in
+  (view, same_in, λ wrong. absurd (false≢true wrong), ends, longer)
+
+-- ---- Lines, as in Lib.antt
+
+pub lines-end : (color : Bool) (border : ℕ) (shown characters : Bool) (panels fuel state byte position : ℕ)
+    (input : List ℕ) (any : Bool) → length input < panels * 8
+    → lines_body color border shown characters panels fuel state byte position input any
+      ≡ finish_body color border shown characters panels state position input (length input) any
+lines-end color border shown characters panels zero state byte position input any short = refl
+lines-end color border shown characters panels (suc fuel) state byte position input any short =
+  ap (λ test. cond test
+       (full_line color border shown characters panels state byte position (take (panels * 8) input)
+        ++ lines_body color border shown characters panels fuel
+             (next_state state byte (take (panels * 8) input))
+             (next_byte state byte (take (panels * 8) input))
+             (next_position panels position) (drop (panels * 8) input) any)
+       (finish_body color border shown characters panels state position input (length input) any))
+    ((leb-eq-false_iff (panels * 8) (length input)).1 short)
+
+pub whole-lines : (n w : ℕ) → (n - n % w) % w ≡ 0
+whole-lines n w =
+  let lines : n - n % w ≡ n / w * w = omega only (div-add-mod' n w) in
+  ap (◌% w) lines ∙ mul-mod_left (n / w) w
+
+-- ---- What `show` has shown
+
+pub rendered-start : (c : Bool) (b : ℕ) (s ch : Bool) (p : ℕ) (sq : Bool) (skip : ℕ) (written out : List ℕ)
+    (x y z : ℕ) → written ≡ [] → out ≡ [] ++ border_line b s ch p true
+    → x ≡ start_state sq → y ≡ 0 → z ≡ skip
+    → Rendered c b s ch p sq skip [] written out x y z
+rendered-start c b s ch p sq skip written out x y z nothing header first zero at =
+  rw (nothing, header, first, zero, at) (λ more. (length more, refl, omega))
+
+pub rendered-lines : (c : Bool) (b : ℕ) (s ch : Bool) (p : ℕ) (sq : Bool) (skip : ℕ)
+    (done piece written out : List ℕ) (x y z : ℕ) (out' : List ℕ) (x' y' z' : ℕ)
+    → Rendered c b s ch p sq skip done written out x y z
+    → Continues c b s ch p x y z piece out x' y' z' out'
+    → Rendered c b s ch p sq skip (done ++ piece) written out' x' y' z'
+rendered-lines c b s ch p sq skip done piece written out x y z out' x' y' z' shown goes_on = λ more.
+  let all = ltb 0 (length (done ++ (piece ++ more))) in
+  let (fuel, same, bound) = shown (piece ++ more) in
+  let (left, step, bound') = goes_on more all fuel bound in
+  (left,
+   rw (append_assoc done piece more)
+     (same
+      ∙ ap (◌++ border_line b s ch p false)
+          (append_assoc written out (lines_body c b s ch p fuel x y z (piece ++ more) all)
+           ∙ ap (written ++◌) step
+           ∙ sym (append_assoc written out' (lines_body c b s ch p left x' y' z' more all)))),
+   bound')
+
+pub rendered-flush : (c : Bool) (b : ℕ) (s ch : Bool) (p : ℕ) (sq : Bool) (skip : ℕ)
+    (done written out written' out' : List ℕ) (x y z : ℕ)
+    → Rendered c b s ch p sq skip done written out x y z
+    → written' ≡ written ++ out → out' ≡ []
+    → Rendered c b s ch p sq skip done written' out' x y z
+rendered-flush c b s ch p sq skip done written out written' out' x y z shown sent cleared =
+  rw (sent, cleared) (λ more.
+    let (fuel, same, bound) = shown more in
+    (fuel,
+     same ∙ ap (λ t. (t ++ lines_body c b s ch p fuel x y z more (ltb 0 (length (done ++ more))))
+                      ++ border_line b s ch p false)
+              (sym (append-nil (written ++ out))),
+     bound))
+
+pub rendered-end : (c : Bool) (b : ℕ) (s ch : Bool) (p : ℕ) (sq : Bool) (skip : ℕ)
+    (done lines rest written out out1 out2 : List ℕ) (x y z x' y' z' : ℕ) (any : Bool)
+    → Rendered c b s ch p sq skip done written out x y z
+    → Continues c b s ch p x y z lines out x' y' z' out1
+    → length rest < p * 8
+    → out2 ≡ out1 ++ finish c b s ch p x' z' rest (length rest) any
+    → any ≡ ltb 0 (length (done ++ (lines ++ rest)))
+    → render c b s ch p sq skip (done ++ (lines ++ rest)) ≡ written ++ out2
+rendered-end c b s ch p sq skip done lines rest written out out1 out2 x y z x' y' z' any shown goes_on short ends is_any =
+  let all = ltb 0 (length ((done ++ lines) ++ rest)) in
+  let (fuel, same, _) = rendered-lines c b s ch p sq skip done lines written out x y z out1 x' y' z' shown goes_on rest in
+  let body = finish_body c b s ch p x' z' rest (length rest) all in
+  let flag : all ≡ any = ap (λ l. ltb 0 (length l)) (append_assoc done lines rest) ∙ sym is_any in
+  ap (render c b s ch p sq skip) (sym (append_assoc done lines rest))
+  ∙ same
+  ∙ ap (λ t. ((written ++ out1) ++ t) ++ border_line b s ch p false) (lines-end c b s ch p fuel x' y' z' rest all short)
+  ∙ append_assoc (written ++ out1) body (border_line b s ch p false)
+  ∙ append_assoc written out1 (body ++ border_line b s ch p false)
+  ∙ ap (λ a. written ++ (out1 ++ (finish_body c b s ch p x' z' rest (length rest) a ++ border_line b s ch p false))) flag
+  ∙ ap (written ++◌) (sym ends)
+
+pub selected-all : (skip : ℕ) (limited : Bool) (count : ℕ) (file : List ℕ)
+    → (limited ≡ true → length (drop skip file) ≤ count)
+    → selected skip limited count file ≡ drop skip file
+selected-all skip true count file few = take_of_length-le (drop skip file) (few refl)
+selected-all skip false count file few = refl
+
+-- ---- `show`'s main loop
+
+-- After the skipping loop: nothing shown yet.
+pub showing-start : {fd : ℕ} {c : Bool} {b : ℕ} {s ch : Bool} {p : ℕ} {sq : Bool} {skip : ℕ} {limited : Bool}
+    {count size : ℕ} {buffer : List ℕ} {ended : Bool} {out : List ℕ} {x y z : ℕ} {calls : List Exchange}
+    → ViewingOn fd calls → length buffer ≡ size → 0 < size → size % (p * 8) ≡ 0
+    → (ended ≡ true → ReadToEnd fd calls)
+    → (ended ≡ true) ⊎ (length (bytes_in fd calls) ≡ skip)
+    → length (bytes_in fd calls) ≤ skip
+    → bytes_out 1 calls ≡ []
+    → out ≡ [] ++ border_line b s ch p true → x ≡ start_state sq → y ≡ 0 → z ≡ skip
+    → Showing fd c b s ch p sq skip limited count size buffer ended count 0 false out x y z calls
+showing-start {fd} {c} {b} {s} {ch} {p} {sq} {skip} {limited} {count} {size} {buffer} {ended} {out} {x} {y} {z} {calls}
+    view len some whole ends either short nothing header first zero at =
+  let none : drop skip (bytes_in fd calls) ≡ [] = drop_of_length-le (bytes_in fd calls) short in
+  (view, len, some, whole, some, ends,
+   elim either [ | inl e ↦ inl e | inr all ↦ inr (omega only (all)) ],
+   λ _. omega only (ap length none),
+   sym (ap (λ l. ltb 0 (length l)) none),
+   ([], none,
+    rendered-start c b s ch p sq skip (bytes_out 1 calls) out x y z nothing header first zero at))
+
+-- A read that gave nothing: the end of `fd`.
+pub showing-ended : {fd : ℕ} {c : Bool} {b : ℕ} {s ch : Bool} {p : ℕ} {sq : Bool} {skip : ℕ} {limited : Bool}
+    {count size : ℕ} {old new : List ℕ} {ended : Bool} {left end : ℕ} {any : Bool} {out : List ℕ} {x y z got : ℕ}
+    {before after : List Exchange}
+    → Showing fd c b s ch p sq skip limited count size old ended left end any out x y z before
+    → ReadInto fd end old new got before after → length new ≡ length old → got ≡ 0
+    → Showing fd c b s ch p sq skip limited count size new true left end any out x y z after
+showing-ended {fd} {c} {b} {s} {ch} {p} {sq} {skip} {limited} {count} {size} {old} {new} {ended} {left} {end} {any}
+    {out} {x} {y} {z} {got} {before} {after} state read same_length zero =
+  let (_, len, some, whole, inside, _, _, limit, flag, (done, is_done, shown)) = state in
+  let (view, ins, outs, kept, ends, _) = read in
+  let same_in : bytes_in fd after ≡ bytes_in fd before =
+    ins ∙ ap (λ g. bytes_in fd before ++ take g (drop end new)) zero ∙ append-nil (bytes_in fd before) in
+  (view, same_length ∙ len, some, whole, inside, λ _. ends zero, inl refl,
+   λ l. ap (λ f. length (drop skip f) + left) same_in ∙ limit l,
+   flag ∙ ap (λ f. ltb 0 (length (drop skip f))) (sym same_in),
+   (done, ap (drop skip) same_in ∙ is_done ∙ ap (done ++◌) (sym kept),
+    subst (λ w. Rendered c b s ch p sq skip done w out x y z) (sym outs) shown))
+
+-- A read that gave `got` bytes, and the bytes that wait now.
+pub showing-read : {fd : ℕ} {c : Bool} {b : ℕ} {s ch : Bool} {p : ℕ} {sq : Bool} {skip : ℕ} {limited : Bool}
+    {count size : ℕ} {old new : List ℕ} {left left' end : ℕ} {any : Bool} {out : List ℕ} {x y z got : ℕ}
+    {before after : List Exchange}
+    → Showing fd c b s ch p sq skip limited count size old false left end any out x y z before
+    → ReadInto fd end old new got before after → length new ≡ length old → (got ≡ 0 → ⊥)
+    → end + got ≤ size → (limited ≡ true → left' + got ≡ left)
+    → ViewingOn fd after × (length new ≡ size) × (skip ≤ length (bytes_in fd after))
+      × (limited ≡ true → length (drop skip (bytes_in fd after)) + left' ≡ count)
+      × (true ≡ ltb 0 (length (drop skip (bytes_in fd after))))
+      × ((done : List ℕ) × (drop skip (bytes_in fd after) ≡ done ++ take (end + got) new)
+         × Rendered c b s ch p sq skip done (bytes_out 1 after) out x y z)
+showing-read {fd} {c} {b} {s} {ch} {p} {sq} {skip} {limited} {count} {size} {old} {new} {left} {left'} {end} {any}
+    {out} {x} {y} {z} {got} {before} {after} state read same_length nonzero fits cut =
+  let (_, len, _, _, _, _, either, limit, _, (done, is_done, shown)) = state in
+  let (view, ins, outs, kept, _, _) = read in
+  let read_bytes = take got (drop end new) in
+  let at_least : skip ≤ length (bytes_in fd before) = elim either [
+    | inl e ↦ absurd (false≢true e)
+    | inr le ↦ le
+  ] in
+  let got_all : length read_bytes ≡ got =
+    length-take_of_le got (drop end new) (omega only (fits, same_length, len, length-drop end new)) in
+  let dropped : drop skip (bytes_in fd after) ≡ drop skip (bytes_in fd before) ++ read_bytes =
+    ap (drop skip) ins ∙ drop-append_of_le skip (bytes_in fd before) read_bytes at_least in
+  let longer : length (drop skip (bytes_in fd after)) ≡ length (drop skip (bytes_in fd before)) + got =
+    ap length dropped ∙ length-append (drop skip (bytes_in fd before)) read_bytes ∙ ap (length (drop skip (bytes_in fd before)) +◌) got_all in
+  (view, same_length ∙ len,
+   omega only (at_least, ap length ins, length-append (bytes_in fd before) read_bytes),
+   λ l. omega only (longer, limit l, cut l),
+   sym ((ltb-eq-true_iff 0 (length (drop skip (bytes_in fd after)))).1 (omega only (longer, nonzero))),
+   (done,
+    dropped ∙ ap (◌++ read_bytes) is_done ∙ append_assoc done (take end old) read_bytes
+    ∙ ap (λ t. done ++ (t ++ read_bytes)) (sym kept) ∙ ap (done ++◌) (sym (take-add end got new)),
+    subst (λ w. Rendered c b s ch p sq skip done w out x y z) (sym outs) shown))
+
+-- The buffer is not full yet.
+pub showing-more : {fd : ℕ} {c : Bool} {b : ℕ} {s ch : Bool} {p : ℕ} {sq : Bool} {skip : ℕ} {limited : Bool}
+    {count size : ℕ} {old new : List ℕ} {left left' end end' : ℕ} {any : Bool} {out : List ℕ} {x y z got : ℕ}
+    {before after : List Exchange}
+    → Showing fd c b s ch p sq skip limited count size old false left end any out x y z before
+    → ReadInto fd end old new got before after → length new ≡ length old → (got ≡ 0 → ⊥)
+    → end' ≡ end + got → end' < size → (limited ≡ true → left' + got ≡ left)
+    → Showing fd c b s ch p sq skip limited count size new false left' end' true out x y z after
+showing-more {fd} {c} {b} {s} {ch} {p} {sq} {skip} {limited} {count} {size} {old} {new} {left} {left'} {end} {end'}
+    {any} {out} {x} {y} {z} {got} {before} {after} state read same_length nonzero is_end inside cut =
+  let (_, _, some, whole, _, _, _, _, _, _) = state in
+  let (view, len, at_least, limit, flag, (done, is_done, shown)) =
+    showing-read state read same_length nonzero (omega only (is_end, inside)) cut in
+  (view, len, some, whole, inside, λ wrong. absurd (false≢true wrong), inr at_least, limit, flag,
+   (done, is_done ∙ ap (λ e. done ++ take e new) (sym is_end), shown))
+
+-- The buffer is full: its lines are written to `out`.
+pub showing-full : {fd : ℕ} {c : Bool} {b : ℕ} {s ch : Bool} {p : ℕ} {sq : Bool} {skip : ℕ} {limited : Bool}
+    {count size : ℕ} {old new : List ℕ} {left left' end : ℕ} {any : Bool} {out out' : List ℕ} {x y z x' y' z' got : ℕ}
+    {before after : List Exchange}
+    → Showing fd c b s ch p sq skip limited count size old false left end any out x y z before
+    → ReadInto fd end old new got before after → length new ≡ length old → (got ≡ 0 → ⊥)
+    → end + got ≡ size → (limited ≡ true → left' + got ≡ left)
+    → Continues c b s ch p x y z new out x' y' z' out'
+    → Showing fd c b s ch p sq skip limited count size new false left' 0 true out' x' y' z' after
+showing-full {fd} {c} {b} {s} {ch} {p} {sq} {skip} {limited} {count} {size} {old} {new} {left} {left'} {end} {any}
+    {out} {out'} {x} {y} {z} {x'} {y'} {z'} {got} {before} {after} state read same_length nonzero full cut goes_on =
+  let (_, _, some, whole, _, _, _, _, _, _) = state in
+  let (view, len, at_least, limit, flag, (done, is_done, shown)) =
+    showing-read state read same_length nonzero (omega only (full)) cut in
+  let all : take (end + got) new ≡ new = ap (λ e. take e new) full ∙ take_of_length-le new (omega only (len)) in
+  (view, len, some, whole, some, λ wrong. absurd (false≢true wrong), inr at_least, limit, flag,
+   (done ++ new, is_done ∙ ap (done ++◌) all ∙ sym (append-nil (done ++ new)),
+    rendered-lines c b s ch p sq skip done new (bytes_out 1 after) out x y z out' x' y' z' shown goes_on))
+
+-- What waits in `out` went to standard output.
+pub showing-flush : {fd : ℕ} {c : Bool} {b : ℕ} {s ch : Bool} {p : ℕ} {sq : Bool} {skip : ℕ} {limited : Bool}
+    {count size : ℕ} {buffer : List ℕ} {ended : Bool} {left end : ℕ} {any : Bool} {out out' : List ℕ} {x y z : ℕ}
+    {before after : List Exchange}
+    → Showing fd c b s ch p sq skip limited count size buffer ended left end any out x y z before
+    → WroteOut fd out true before after → out' ≡ []
+    → Showing fd c b s ch p sq skip limited count size buffer ended left end any out' x y z after
+showing-flush {fd} {c} {b} {s} {ch} {p} {sq} {skip} {limited} {count} {size} {buffer} {ended} {left} {end} {any}
+    {out} {out'} {x} {y} {z} {before} {after} state wrote cleared =
+  let (_, len, some, whole, inside, ends, either, limit, flag, (done, is_done, shown)) = state in
+  let (view, same_in, sent, still, _) = wrote in
+  (view, len, some, whole, inside, λ e. still (ends e),
+   elim either [ | inl e ↦ inl e | inr le ↦ inr (subst (λ f. skip ≤ length f) (sym same_in) le) ],
+   λ l. ap (λ f. length (drop skip f) + left) same_in ∙ limit l,
+   flag ∙ ap (λ f. ltb 0 (length (drop skip f))) (sym same_in),
+   (done, ap (drop skip) same_in ∙ is_done,
+    rendered-flush c b s ch p sq skip done (bytes_out 1 before) out (bytes_out 1 after) out' x y z shown (sent refl)
+      cleared))
+
+-- The loop is over: the last lines, the end, and the last write.
+pub showing-shown : {fd : ℕ} {c : Bool} {b : ℕ} {s ch : Bool} {p : ℕ} {sq : Bool} {skip : ℕ} {limited : Bool}
+    {count size : ℕ} {buffer : List ℕ} {ended : Bool} {left end : ℕ} {any : Bool}
+    {out out1 out2 lines rest : List ℕ} {x y z x' y' z' : ℕ} {before after : List Exchange}
+    → Showing fd c b s ch p sq skip limited count size buffer ended left end any out x y z before
+    → 0 < p
+    → (ended ≡ true) ⊎ ((ended ≡ false) × (limited ≡ true) × (left ≡ 0))
+    → lines ≡ take (end - end % (p * 8)) (take end buffer)
+    → rest ≡ drop (end - end % (p * 8)) (take end buffer)
+    → Continues c b s ch p x y z lines out x' y' z' out1
+    → out2 ≡ out1 ++ finish c b s ch p x' z' rest (length rest) any
+    → WroteOut fd out2 true before after
+    → ShownOn fd c b s ch p sq skip limited count after
+showing-shown {fd} {c} {b} {s} {ch} {p} {sq} {skip} {limited} {count} {size} {buffer} {ended} {left} {end} {any}
+    {out} {out1} {out2} {lines} {rest} {x} {y} {z} {x'} {y'} {z'} {before} {after}
+    state wide stop is_lines is_rest goes_on is_out2 wrote =
+  let (_, len, _, _, inside, ends, either, limit, flag, (done, is_done, shown)) = state in
+  let (view, same_in, sent, still, _) = wrote in
+  let w = p * 8 in
+  let cut = end - end % w in
+  let waiting = take end buffer in
+  let parts : waiting ≡ lines ++ rest =
+    sym (take-append-drop cut waiting) ∙ ap (◌++ drop cut waiting) (sym is_lines) ∙ ap (lines ++◌) (sym is_rest) in
+  let waiting_length : length waiting ≡ end = length-take_of_le end buffer (omega only (inside, len)) in
+  let short : length rest < w =
+    omega only (ap length is_rest, length-drop cut waiting, waiting_length, mod-lt end {m = w} (omega only (wide))) in
+  let few : limited ≡ true → length (drop skip (bytes_in fd before)) ≤ count = λ l. omega only (limit l) in
+  let chosen : selected skip limited count (bytes_in fd after) ≡ done ++ (lines ++ rest) =
+    ap (selected skip limited count) same_in ∙ selected-all skip limited count (bytes_in fd before) few
+    ∙ is_done ∙ ap (done ++◌) parts in
+  let is_any : any ≡ ltb 0 (length (done ++ (lines ++ rest))) =
+    flag ∙ ap (λ l. ltb 0 (length l)) (is_done ∙ ap (done ++◌) parts) in
+  (view,
+   sent refl
+   ∙ sym (rendered-end c b s ch p sq skip done lines rest (bytes_out 1 before) out out1 out2 x y z x' y' z' any shown
+            goes_on short is_out2 is_any)
+   ∙ ap (render c b s ch p sq skip) (sym chosen),
+   elim stop [
+     | inl e ↦ inl (still (ends e))
+     | inr way ↦ let (not_ended, l, none) = way in elim either [
+         | inl e ↦ absurd (false≢true (sym not_ended ∙ e))
+         | inr le ↦ inr (l, omega only (le, limit l, none, ap length same_in, length-drop skip (bytes_in fd before)))
+       ]
+   ])
+
+-- ---- Where `run`'s bytes come from
+
+pub fresh-start : (calls : List Exchange) → [] ≡ calls
+    → ViewingOn 0 calls × (bytes_in 0 calls ≡ []) × (bytes_out 1 calls ≡ [])
+fresh-start calls none =
+  subst (λ cs. ViewingOn 0 cs × (bytes_in 0 cs ≡ []) × (bytes_out 1 cs ≡ [])) none
+    (([], [], refl, refl, refl, refl), refl, refl)
+
+pub opened-start : {path : List ℕ} {fd : ℕ} {calls : List Exchange} → OpenedAs path fd calls
+    → ViewingOn fd calls × (bytes_in fd calls ≡ []) × (bytes_out 1 calls ≡ [])
+opened-start {path} {fd} {calls} opened =
+  let (call, is, opens, named, _, _) = opened in
+  subst (λ cs. ViewingOn fd cs × (bytes_in fd cs ≡ []) × (bytes_out 1 cs ≡ [])) (sym is)
+    (([ call ], [], refl, refl, ap (◌&& true) opens, refl),
+     ap (λ (name : String). bytes_in fd [ record call { request = record call.request { name = name } } ]) named,
+     ap (λ (name : String). bytes_out 1 [ record call { request = record call.request { name = name } } ]) named)
+
+pub from-input : (path : Option (List ℕ)) (calls : List Exchange) → reads_input path ≡ true → FromStart path 0 calls
+from-input None calls _ = refl
+from-input (Some path) calls dash =
+  subst (λ t. cond t (0 ≡ 0) (OpensFirst (Some path) 0 calls)) (sym dash) refl
+
+pub from-opened : (path : List ℕ) {fd : ℕ} {start calls : List Exchange} → is_dash path ≡ false
+    → OpenedAs path fd start → Extends start calls → FromStart (Some path) fd calls
+from-opened path {fd} {start} {calls} other opened longer =
+  let (call, is, opens, _, sent, result) = opened in
+  let (more, is_more) = longer in
+  subst (λ t. cond t (fd ≡ 0) (OpensFirst (Some path) fd calls)) (sym other)
+    (call, more, is_more ∙ ap (◌++ more) is, opens, sent, result)

@@ -521,8 +521,12 @@ IsPathOf path name = (name ≡ path ++ [ 0 ]) × (is_string name ≡ true)
 -- The only call so far opened `path` and gave `fd`.
 abbrev pub OpenedAs : List ℕ → ℕ → List Exchange → Type 0
 OpenedAs path fd calls =
-  (call : Exchange) × (calls ≡ [ call ]) × (is_open call ≡ true) × (call.request.sent ≡ [ path ++ [ 0 ] ])
-  × (call.result ≡ pos fd)
+  (call : Exchange) × (calls ≡ [ call ]) × (is_open call ≡ true) × (call.request.name ≡ "open")
+  × (call.request.sent ≡ [ path ++ [ 0 ] ]) × (call.result ≡ pos fd)
+
+-- `after` is `before` and more calls.
+abbrev pub Extends : List Exchange → List Exchange → Type 0
+Extends before after = (more : List Exchange) × (after ≡ before ++ more)
 
 -- Reading `fd` has ended: its last read gave no byte, or failed, and no byte came after it.
 abbrev pub ReadToEnd : ℕ → List Exchange → Type 0
@@ -539,6 +543,7 @@ ReadInto fd start old new count before after =
   × (bytes_out 1 after ≡ bytes_out 1 before)
   × (take start new ≡ take start old)
   × (count ≡ 0 → ReadToEnd fd after)
+  × Extends before after
 
 -- Writes to standard output: all of `bytes` if `ok`, and no read.
 abbrev pub WroteOut : ℕ → List ℕ → Bool → List Exchange → List Exchange → Type 0
@@ -547,6 +552,22 @@ WroteOut fd bytes ok before after =
   × (bytes_in fd after ≡ bytes_in fd before)
   × (ok ≡ true → bytes_out 1 after ≡ bytes_out 1 before ++ bytes)
   × (ReadToEnd fd before → ReadToEnd fd after)
+  × Extends before after
+
+-- `show`'s main loop: what it has read from `fd` and written so far. Of the bytes that --skip
+-- leaves, `done` are shown in full; the buffer's first `end` bytes wait for a whole buffer.
+abbrev pub Showing : ℕ → Bool → ℕ → Bool → Bool → ℕ → Bool → ℕ → Bool → ℕ → ℕ → List ℕ → Bool → ℕ → ℕ → Bool
+    → List ℕ → ℕ → ℕ → ℕ → List Exchange → Type 0
+Showing fd color border shown characters panels squeeze skip limited count size buffer ended left end any
+    out squeezer byte position calls =
+  ViewingOn fd calls
+  × (length buffer ≡ size) × (0 < size) × (size % (panels * 8) ≡ 0) × (end < size)
+  × (ended ≡ true → ReadToEnd fd calls)
+  × ((ended ≡ true) ⊎ (skip ≤ length (bytes_in fd calls)))
+  × (limited ≡ true → length (drop skip (bytes_in fd calls)) + left ≡ count)
+  × (any ≡ ltb 0 (length (drop skip (bytes_in fd calls))))
+  × ((done : List ℕ) × (drop skip (bytes_in fd calls) ≡ done ++ take end buffer)
+     × Rendered color border shown characters panels squeeze skip done (bytes_out 1 calls) out squeezer byte position)
 
 -- What the program shows of `fd`: hexyl's output for the bytes that --skip and --length select,
 -- read to the end or as far as --length needs.

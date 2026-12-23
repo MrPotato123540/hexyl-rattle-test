@@ -10,7 +10,7 @@ from Rattle.hexview.crate.given use
     render-push_groups-given, render-push_hex_panels-given, render-push_lines-given, render-push_repeated-given,
     render-render_bytes-given, show-given
 from Rattle.hexview.specs use
-    Reaches, ReadToEnd, Rendered, ViewingOn, border_line, bytes_in, bytes_out, lines_body, no_zero, render, char_from,
+    Extends, Reaches, ReadToEnd, Rendered, Showing, ViewingOn, border_line, bytes_in, bytes_out, lines_body, no_zero, render, char_from,
     filled_from, filled_with, first_from, hex_from, hex_of_from, repeat, unset
 from RattleGenerated.Prelude use List, [], false, length, ltb, true, ℕ, ⊤, ◌%◌, ◌*◌, ◌++◌, ◌+◌, ◌-◌, ◌<◌, ◌≡◌, ◌≤◌
 from native.List use drop, take
@@ -40,19 +40,13 @@ show = record {
     × (now.width ≡ now.options.panels * 8)
     × (bytes_out 1 now.io.now ≡ [])
     × (length (bytes_in now.fd now.io.now) + now.skipping ≡ now.skip)
-    × (now.ended ≡ true → ReadToEnd now.fd now.io.now);
-  loop-ended = λ now. ViewingOn now.fd now.io.now
-    × (length now.buffer ≡ now.size) × (0 < now.size) × (now.size % now.width ≡ 0)
-    × (now.width ≡ now.options.panels * 8) × (now.end < now.size)
     × (now.ended ≡ true → ReadToEnd now.fd now.io.now)
-    × ((now.ended ≡ true) ⊎ (now.skip ≤ length (bytes_in now.fd now.io.now)))
-    × (now.limited ≡ true → length (drop now.skip (bytes_in now.fd now.io.now)) + now.left ≡ now.count)
-    × (now.any ≡ ltb 0 (length (drop now.skip (bytes_in now.fd now.io.now))))
-    × ((done : List ℕ)
-       × (drop now.skip (bytes_in now.fd now.io.now) ≡ done ++ take now.end now.buffer)
-       × Rendered now.options.color now.options.border now.options.position now.options.characters
-           now.options.panels now.options.squeeze now.skip done (bytes_out 1 now.io.now) now.out
-           now.state.squeezer now.state.squeeze_byte now.state.position);
+    × Extends now.io.old now.io.now;
+  loop-ended = λ now. (now.width ≡ now.options.panels * 8)
+    × Showing now.fd now.options.color now.options.border now.options.position now.options.characters
+        now.options.panels now.options.squeeze now.skip now.limited now.count now.size now.buffer now.ended now.left
+        now.end now.any now.out now.state.squeezer now.state.squeeze_byte now.state.position now.io.now
+    × Extends now.io.old now.io.now;
 }
 
 -- `push_lines` keeps "what was there, then the lines of `bytes`" equal to "what is there now, then
