@@ -1,0 +1,702 @@
+﻿2026-12-23T10:49:37.4460606Z Current runner version: '2.338.2'
+2026-12-23T10:49:37.4487325Z ##[group]Runner Image Provisioner
+2026-12-23T10:49:37.4488335Z Hosted Compute Agent
+2026-12-23T10:49:37.4488983Z Version: 20261111.635
+2026-12-23T10:49:37.4489644Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-23T10:49:37.4490484Z Build Date: 2026-11-11T01:49:01Z
+2026-12-23T10:49:37.4491436Z Worker ID: {34bde191-1901-4f5a-8ae9-f3ff9f094534}
+2026-12-23T10:49:37.4492272Z Region: westus2
+2026-12-23T10:49:37.4492947Z Cloud: Azure
+2026-12-23T10:49:37.4493514Z ##[endgroup]
+2026-12-23T10:49:37.4495176Z ##[group]Operating System
+2026-12-23T10:49:37.4495929Z Ubuntu
+2026-12-23T10:49:37.4496451Z 24.04.5
+2026-12-23T10:49:37.4497047Z LTS
+2026-12-23T10:49:37.4497593Z ##[endgroup]
+2026-12-23T10:49:37.4498229Z ##[group]Runner Image
+2026-12-23T10:49:37.4498874Z Image: ubuntu-24.04
+2026-12-23T10:49:37.4499458Z Version: 20261129.29.1
+2026-12-23T10:49:37.4500859Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-23T10:49:37.4502841Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-23T10:49:37.4503881Z ##[endgroup]
+2026-12-23T10:49:37.4505154Z ##[group]GITHUB_TOKEN Permissions
+2026-12-23T10:49:37.4507214Z Actions: read
+2026-12-23T10:49:37.4507896Z Contents: read
+2026-12-23T10:49:37.4508571Z Metadata: read
+2026-12-23T10:49:37.4509190Z ##[endgroup]
+2026-12-23T10:49:37.4511862Z Secret source: Actions
+2026-12-23T10:49:37.4512897Z Cache mode: write
+2026-12-23T10:49:37.4513612Z Prepare workflow directory
+2026-12-23T10:49:37.5149916Z Prepare all required actions
+2026-12-23T10:49:37.5223917Z Getting action download info
+2026-12-23T10:49:37.9616939Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-23T10:49:38.1350957Z Download action repository 'actions/download-artifact@v4' (SHA:d3f86a106a0bac45b974a628896c90dbdf5c8093)
+2026-12-23T10:49:38.3823752Z Download action repository 'actions/cache@v4' (SHA:0057852bfaa89a56745cba8c7296529d2fc39830)
+2026-12-23T10:49:38.5891957Z Uses: MrPotato123540/hexyl-rattle-test/.github/workflows/experiment-batch.yml@refs/pull/7/merge (0bfd5a9b585d70b445477782146a5bf77a6e6988)
+2026-12-23T10:49:38.5897729Z ##[group] Inputs
+2026-12-23T10:49:38.5898271Z   names: ["base"]
+2026-12-23T10:49:38.5898742Z ##[endgroup]
+2026-12-23T10:49:38.5899249Z Complete job name: base / experiment (base)
+2026-12-23T10:49:38.6798639Z ##[group]Run actions/checkout@v4
+2026-12-23T10:49:38.6799559Z with:
+2026-12-23T10:49:38.6800073Z   repository: MrPotato123540/hexyl-rattle-test
+2026-12-23T10:49:38.6804344Z   token: ***
+2026-12-23T10:49:38.6804794Z   ssh-strict: true
+2026-12-23T10:49:38.6805248Z   ssh-user: git
+2026-12-23T10:49:38.6805707Z   persist-credentials: true
+2026-12-23T10:49:38.6806207Z   clean: true
+2026-12-23T10:49:38.6806656Z   sparse-checkout-cone-mode: true
+2026-12-23T10:49:38.6807183Z   fetch-depth: 1
+2026-12-23T10:49:38.6807629Z   fetch-tags: false
+2026-12-23T10:49:38.6808108Z   show-progress: true
+2026-12-23T10:49:38.6808564Z   lfs: false
+2026-12-23T10:49:38.6808982Z   submodules: false
+2026-12-23T10:49:38.6809437Z   set-safe-directory: true
+2026-12-23T10:49:38.6809955Z   allow-unsafe-pr-checkout: false
+2026-12-23T10:49:38.6810746Z env:
+2026-12-23T10:49:38.6811408Z   RATTLE_COMMIT: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+2026-12-23T10:49:38.6812324Z   RATTLE_SHA256: f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
+2026-12-23T10:49:38.6813137Z   COMPILER_RUN: 51065885581
+2026-12-23T10:49:38.6813702Z   HEXYL_COMMIT: 8eb6d4771ce1ec7af65d06bd335457783b77d557
+2026-12-23T10:49:38.6890196Z   SEED: 20261222
+2026-12-23T10:49:38.6890689Z   NAME: base
+2026-12-23T10:49:38.6891145Z ##[endgroup]
+2026-12-23T10:49:39.2399077Z Syncing repository: MrPotato123540/hexyl-rattle-test
+2026-12-23T10:49:39.2401858Z ##[group]Getting Git version info
+2026-12-23T10:49:39.2403412Z Working directory is '/home/runner/work/hexyl-rattle-test/hexyl-rattle-test'
+2026-12-23T10:49:39.2404881Z [command]/usr/bin/git version
+2026-12-23T10:49:39.2676172Z git version 2.56.1
+2026-12-23T10:49:39.2720418Z ##[endgroup]
+2026-12-23T10:49:39.2730425Z Temporarily overriding HOME='/home/runner/work/_temp/bf5d6645-50d4-4286-8cd7-bd5f9252f043' before making global git config changes
+2026-12-23T10:49:39.2733363Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-23T10:49:39.2741055Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/hexyl-rattle-test/hexyl-rattle-test
+2026-12-23T10:49:39.2822266Z Deleting the contents of '/home/runner/work/hexyl-rattle-test/hexyl-rattle-test'
+2026-12-23T10:49:39.2827533Z ##[group]Initializing the repository
+2026-12-23T10:49:39.2833753Z [command]/usr/bin/git init /home/runner/work/hexyl-rattle-test/hexyl-rattle-test
+2026-12-23T10:49:39.2992948Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-23T10:49:39.2994193Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-23T10:49:39.2995339Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-23T10:49:39.2996209Z hint: call:
+2026-12-23T10:49:39.2996659Z hint:
+2026-12-23T10:49:39.2997258Z hint: 	git config --global init.defaultBranch <name>
+2026-12-23T10:49:39.2997946Z hint:
+2026-12-23T10:49:39.2998601Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-23T10:49:39.2999645Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-23T10:49:39.3000465Z hint:
+2026-12-23T10:49:39.3000923Z hint: 	git branch -m <name>
+2026-12-23T10:49:39.3001884Z hint:
+2026-12-23T10:49:39.3002828Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-23T10:49:39.3008823Z Initialized empty Git repository in /home/runner/work/hexyl-rattle-test/hexyl-rattle-test/.git/
+2026-12-23T10:49:39.3035161Z [command]/usr/bin/git remote add origin https://github.com/MrPotato123540/hexyl-rattle-test
+2026-12-23T10:49:39.3336814Z ##[endgroup]
+2026-12-23T10:49:39.3339012Z ##[group]Disabling automatic garbage collection
+2026-12-23T10:49:39.3341063Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-23T10:49:39.3394796Z ##[endgroup]
+2026-12-23T10:49:39.3396145Z ##[group]Setting up auth
+2026-12-23T10:49:39.3403810Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-23T10:49:39.3464310Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-23T10:49:39.4263520Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-23T10:49:39.4313149Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-23T10:49:39.4567286Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-23T10:49:39.4618519Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-23T10:49:39.4882771Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-23T10:49:39.4938154Z ##[endgroup]
+2026-12-23T10:49:39.4940395Z ##[group]Fetching the repository
+2026-12-23T10:49:39.4954469Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +0bfd5a9b585d70b445477782146a5bf77a6e6988:refs/remotes/pull/7/merge
+2026-12-23T10:49:39.8017395Z From https://github.com/MrPotato123540/hexyl-rattle-test
+2026-12-23T10:49:39.8020825Z  * [new ref]         0bfd5a9b585d70b445477782146a5bf77a6e6988 -> pull/7/merge
+2026-12-23T10:49:39.8025848Z ##[endgroup]
+2026-12-23T10:49:39.8028298Z ##[group]Determining the checkout info
+2026-12-23T10:49:39.8030968Z ##[endgroup]
+2026-12-23T10:49:39.8034782Z [command]/usr/bin/git sparse-checkout disable
+2026-12-23T10:49:39.8113159Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-23T10:49:39.8159059Z ##[group]Checking out the ref
+2026-12-23T10:49:39.8161129Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/7/merge
+2026-12-23T10:49:39.8268095Z Note: switching to 'refs/remotes/pull/7/merge'.
+2026-12-23T10:49:39.8269150Z 
+2026-12-23T10:49:39.8269915Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-23T10:49:39.8272019Z changes and commit them, and you can discard any commits you make in this
+2026-12-23T10:49:39.8273777Z state without impacting any branches by switching back to a branch.
+2026-12-23T10:49:39.8274920Z 
+2026-12-23T10:49:39.8275971Z If you want to create a new branch to retain commits you create, you may
+2026-12-23T10:49:39.8278499Z do so (now or later) by using -c with the switch command. Example:
+2026-12-23T10:49:39.8279917Z 
+2026-12-23T10:49:39.8280515Z   git switch -c <new-branch-name>
+2026-12-23T10:49:39.8281845Z 
+2026-12-23T10:49:39.8282530Z Or undo this operation with:
+2026-12-23T10:49:39.8283594Z 
+2026-12-23T10:49:39.8284187Z   git switch -
+2026-12-23T10:49:39.8285080Z 
+2026-12-23T10:49:39.8286480Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-23T10:49:39.8288461Z 
+2026-12-23T10:49:39.8290642Z HEAD is now at 0bfd5a9 Merge d72af13d9ef344c9cc049922e4c93a809c691ac0 into c11e46091c42c06087e1a906dca87ee1c97d59e5
+2026-12-23T10:49:39.8297447Z ##[endgroup]
+2026-12-23T10:49:39.8342406Z [command]/usr/bin/git log -1 --format=%H
+2026-12-23T10:49:39.8379182Z 0bfd5a9b585d70b445477782146a5bf77a6e6988
+2026-12-23T10:49:39.8879597Z ##[group]Run actions/checkout@v4
+2026-12-23T10:49:39.8880682Z with:
+2026-12-23T10:49:39.8881645Z   repository: anthropics/rattle
+2026-12-23T10:49:39.8882764Z   ref: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+2026-12-23T10:49:39.8883957Z   path: rattle-src
+2026-12-23T10:49:39.8894339Z   token: ***
+2026-12-23T10:49:39.8895187Z   ssh-strict: true
+2026-12-23T10:49:39.8896015Z   ssh-user: git
+2026-12-23T10:49:39.8896949Z   persist-credentials: true
+2026-12-23T10:49:39.8897916Z   clean: true
+2026-12-23T10:49:39.8898769Z   sparse-checkout-cone-mode: true
+2026-12-23T10:49:39.8899812Z   fetch-depth: 1
+2026-12-23T10:49:39.8900640Z   fetch-tags: false
+2026-12-23T10:49:39.8901590Z   show-progress: true
+2026-12-23T10:49:39.8902454Z   lfs: false
+2026-12-23T10:49:39.8903232Z   submodules: false
+2026-12-23T10:49:39.8904105Z   set-safe-directory: true
+2026-12-23T10:49:39.8905125Z   allow-unsafe-pr-checkout: false
+2026-12-23T10:49:39.8906150Z env:
+2026-12-23T10:49:39.8907304Z   RATTLE_COMMIT: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+2026-12-23T10:49:39.8909210Z   RATTLE_SHA256: f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
+2026-12-23T10:49:39.8910941Z   COMPILER_RUN: 51065885581
+2026-12-23T10:49:39.8912199Z   HEXYL_COMMIT: 8eb6d4771ce1ec7af65d06bd335457783b77d557
+2026-12-23T10:49:39.8913505Z   SEED: 20261222
+2026-12-23T10:49:39.8914314Z   NAME: base
+2026-12-23T10:49:39.8915077Z ##[endgroup]
+2026-12-23T10:49:39.9846727Z Syncing repository: anthropics/rattle
+2026-12-23T10:49:39.9864303Z ##[group]Getting Git version info
+2026-12-23T10:49:39.9867720Z Working directory is '/home/runner/work/hexyl-rattle-test/hexyl-rattle-test/rattle-src'
+2026-12-23T10:49:39.9905821Z [command]/usr/bin/git version
+2026-12-23T10:49:39.9953780Z git version 2.56.1
+2026-12-23T10:49:39.9978481Z ##[endgroup]
+2026-12-23T10:49:39.9993222Z Temporarily overriding HOME='/home/runner/work/_temp/0aff7d6e-2b06-42e6-ad58-08739ad43b0a' before making global git config changes
+2026-12-23T10:49:39.9998326Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-23T10:49:40.0003364Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/hexyl-rattle-test/hexyl-rattle-test/rattle-src
+2026-12-23T10:49:40.0046578Z ##[group]Initializing the repository
+2026-12-23T10:49:40.0051778Z [command]/usr/bin/git init /home/runner/work/hexyl-rattle-test/hexyl-rattle-test/rattle-src
+2026-12-23T10:49:40.0098592Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-23T10:49:40.0102541Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-23T10:49:40.0127983Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-23T10:49:40.0139671Z hint: call:
+2026-12-23T10:49:40.0141504Z hint:
+2026-12-23T10:49:40.0143381Z hint: 	git config --global init.defaultBranch <name>
+2026-12-23T10:49:40.0145738Z hint:
+2026-12-23T10:49:40.0147949Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-23T10:49:40.0151843Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-23T10:49:40.0154803Z hint:
+2026-12-23T10:49:40.0156423Z hint: 	git branch -m <name>
+2026-12-23T10:49:40.0158171Z hint:
+2026-12-23T10:49:40.0160526Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-23T10:49:40.0165477Z Initialized empty Git repository in /home/runner/work/hexyl-rattle-test/hexyl-rattle-test/rattle-src/.git/
+2026-12-23T10:49:40.0172600Z [command]/usr/bin/git remote add origin https://github.com/anthropics/rattle
+2026-12-23T10:49:40.0178914Z ##[endgroup]
+2026-12-23T10:49:40.0182023Z ##[group]Disabling automatic garbage collection
+2026-12-23T10:49:40.0186944Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-23T10:49:40.0222869Z ##[endgroup]
+2026-12-23T10:49:40.0225868Z ##[group]Setting up auth
+2026-12-23T10:49:40.0230796Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-23T10:49:40.0287690Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-23T10:49:40.0603691Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-23T10:49:40.0641807Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-23T10:49:40.0935375Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-23T10:49:40.0989179Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-23T10:49:40.1247195Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-23T10:49:40.1300456Z ##[endgroup]
+2026-12-23T10:49:40.1303518Z ##[group]Fetching the repository
+2026-12-23T10:49:40.1314047Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 3237c1496bb7566637d2bacf51c67d8c984d4e56
+2026-12-23T10:49:45.3735764Z From https://github.com/anthropics/rattle
+2026-12-23T10:49:45.3737050Z  * branch                3237c1496bb7566637d2bacf51c67d8c984d4e56 -> FETCH_HEAD
+2026-12-23T10:49:45.3742456Z ##[endgroup]
+2026-12-23T10:49:45.3743614Z ##[group]Determining the checkout info
+2026-12-23T10:49:45.3746235Z ##[endgroup]
+2026-12-23T10:49:45.3753241Z [command]/usr/bin/git sparse-checkout disable
+2026-12-23T10:49:45.3818460Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-23T10:49:45.3859524Z ##[group]Checking out the ref
+2026-12-23T10:49:45.3864289Z [command]/usr/bin/git checkout --progress --force 3237c1496bb7566637d2bacf51c67d8c984d4e56
+2026-12-23T10:49:46.4848792Z Updating files:  21% (12798/59151)
+2026-12-23T10:49:46.5678136Z Updating files:  22% (13014/59151)
+2026-12-23T10:49:46.6407313Z Updating files:  23% (13605/59151)
+2026-12-23T10:49:46.7216635Z Updating files:  24% (14197/59151)
+2026-12-23T10:49:46.8043377Z Updating files:  25% (14788/59151)
+2026-12-23T10:49:46.8657457Z Updating files:  26% (15380/59151)
+2026-12-23T10:49:46.9359630Z Updating files:  27% (15971/59151)
+2026-12-23T10:49:47.0221953Z Updating files:  28% (16563/59151)
+2026-12-23T10:49:47.1068676Z Updating files:  29% (17154/59151)
+2026-12-23T10:49:47.1661909Z Updating files:  30% (17746/59151)
+2026-12-23T10:49:47.2117217Z Updating files:  31% (18337/59151)
+2026-12-23T10:49:47.2851717Z Updating files:  32% (18929/59151)
+2026-12-23T10:49:47.3718662Z Updating files:  33% (19520/59151)
+2026-12-23T10:49:47.4524437Z Updating files:  34% (20112/59151)
+2026-12-23T10:49:47.4542488Z Updating files:  34% (20692/59151)
+2026-12-23T10:49:47.5190149Z Updating files:  35% (20703/59151)
+2026-12-23T10:49:47.5939749Z Updating files:  36% (21295/59151)
+2026-12-23T10:49:47.6378649Z Updating files:  37% (21886/59151)
+2026-12-23T10:49:47.6738912Z Updating files:  38% (22478/59151)
+2026-12-23T10:49:47.7194755Z Updating files:  39% (23069/59151)
+2026-12-23T10:49:47.7635032Z Updating files:  40% (23661/59151)
+2026-12-23T10:49:47.8009219Z Updating files:  41% (24252/59151)
+2026-12-23T10:49:47.8422444Z Updating files:  42% (24844/59151)
+2026-12-23T10:49:47.8830772Z Updating files:  43% (25435/59151)
+2026-12-23T10:49:47.9219555Z Updating files:  44% (26027/59151)
+2026-12-23T10:49:47.9606212Z Updating files:  45% (26618/59151)
+2026-12-23T10:49:48.0037836Z Updating files:  46% (27210/59151)
+2026-12-23T10:49:48.0400728Z Updating files:  47% (27801/59151)
+2026-12-23T10:49:48.0873789Z Updating files:  48% (28393/59151)
+2026-12-23T10:49:48.1245234Z Updating files:  49% (28984/59151)
+2026-12-23T10:49:48.1630946Z Updating files:  50% (29576/59151)
+2026-12-23T10:49:48.2021698Z Updating files:  51% (30168/59151)
+2026-12-23T10:49:48.2381022Z Updating files:  52% (30759/59151)
+2026-12-23T10:49:48.2781713Z Updating files:  53% (31351/59151)
+2026-12-23T10:49:48.3192237Z Updating files:  54% (31942/59151)
+2026-12-23T10:49:48.3707326Z Updating files:  55% (32534/59151)
+2026-12-23T10:49:48.4091995Z Updating files:  56% (33125/59151)
+2026-12-23T10:49:48.4455210Z Updating files:  57% (33717/59151)
+2026-12-23T10:49:48.4522978Z Updating files:  58% (34308/59151)
+2026-12-23T10:49:48.4753120Z Updating files:  58% (34479/59151)
+2026-12-23T10:49:48.5188143Z Updating files:  59% (34900/59151)
+2026-12-23T10:49:48.5544894Z Updating files:  60% (35491/59151)
+2026-12-23T10:49:48.5985613Z Updating files:  61% (36083/59151)
+2026-12-23T10:49:48.6342638Z Updating files:  62% (36674/59151)
+2026-12-23T10:49:48.6769602Z Updating files:  63% (37266/59151)
+2026-12-23T10:49:48.7197626Z Updating files:  64% (37857/59151)
+2026-12-23T10:49:48.7544426Z Updating files:  65% (38449/59151)
+2026-12-23T10:49:48.7963780Z Updating files:  66% (39040/59151)
+2026-12-23T10:49:48.8310070Z Updating files:  67% (39632/59151)
+2026-12-23T10:49:48.8647230Z Updating files:  68% (40223/59151)
+2026-12-23T10:49:48.8999851Z Updating files:  69% (40815/59151)
+2026-12-23T10:49:48.9313307Z Updating files:  70% (41406/59151)
+2026-12-23T10:49:48.9718621Z Updating files:  71% (41998/59151)
+2026-12-23T10:49:49.0274785Z Updating files:  72% (42589/59151)
+2026-12-23T10:49:49.0612544Z Updating files:  73% (43181/59151)
+2026-12-23T10:49:49.0964203Z Updating files:  74% (43772/59151)
+2026-12-23T10:49:49.1321463Z Updating files:  75% (44364/59151)
+2026-12-23T10:49:49.1664952Z Updating files:  76% (44955/59151)
+2026-12-23T10:49:49.2022193Z Updating files:  77% (45547/59151)
+2026-12-23T10:49:49.2412329Z Updating files:  78% (46138/59151)
+2026-12-23T10:49:49.2853377Z Updating files:  79% (46730/59151)
+2026-12-23T10:49:49.3233775Z Updating files:  80% (47321/59151)
+2026-12-23T10:49:49.3555391Z Updating files:  81% (47913/59151)
+2026-12-23T10:49:49.3993142Z Updating files:  82% (48504/59151)
+2026-12-23T10:49:49.4389662Z Updating files:  83% (49096/59151)
+2026-12-23T10:49:49.4522739Z Updating files:  84% (49687/59151)
+2026-12-23T10:49:49.4801071Z Updating files:  84% (49906/59151)
+2026-12-23T10:49:49.5264565Z Updating files:  85% (50279/59151)
+2026-12-23T10:49:49.5680986Z Updating files:  86% (50870/59151)
+2026-12-23T10:49:49.6028557Z Updating files:  87% (51462/59151)
+2026-12-23T10:49:49.6454351Z Updating files:  88% (52053/59151)
+2026-12-23T10:49:49.6728139Z Updating files:  89% (52645/59151)
+2026-12-23T10:49:49.7024442Z Updating files:  90% (53236/59151)
+2026-12-23T10:49:49.7282762Z Updating files:  91% (53828/59151)
+2026-12-23T10:49:49.7602192Z Updating files:  92% (54419/59151)
+2026-12-23T10:49:49.7836654Z Updating files:  93% (55011/59151)
+2026-12-23T10:49:49.8552242Z Updating files:  94% (55602/59151)
+2026-12-23T10:49:49.8916705Z Updating files:  95% (56194/59151)
+2026-12-23T10:49:49.9382168Z Updating files:  96% (56785/59151)
+2026-12-23T10:49:49.9833246Z Updating files:  97% (57377/59151)
+2026-12-23T10:49:50.0239223Z Updating files:  98% (57968/59151)
+2026-12-23T10:49:50.0619768Z Updating files:  99% (58560/59151)
+2026-12-23T10:49:50.0620607Z Updating files: 100% (59151/59151)
+2026-12-23T10:49:50.0621496Z Updating files: 100% (59151/59151), done.
+2026-12-23T10:49:50.1341495Z Note: switching to '3237c1496bb7566637d2bacf51c67d8c984d4e56'.
+2026-12-23T10:49:50.1342384Z 
+2026-12-23T10:49:50.1343008Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-23T10:49:50.1344597Z changes and commit them, and you can discard any commits you make in this
+2026-12-23T10:49:50.1346028Z state without impacting any branches by switching back to a branch.
+2026-12-23T10:49:50.1346499Z 
+2026-12-23T10:49:50.1346789Z If you want to create a new branch to retain commits you create, you may
+2026-12-23T10:49:50.1347493Z do so (now or later) by using -c with the switch command. Example:
+2026-12-23T10:49:50.1347901Z 
+2026-12-23T10:49:50.1348142Z   git switch -c <new-branch-name>
+2026-12-23T10:49:50.1348412Z 
+2026-12-23T10:49:50.1348560Z Or undo this operation with:
+2026-12-23T10:49:50.1348808Z 
+2026-12-23T10:49:50.1349201Z   git switch -
+2026-12-23T10:49:50.1349388Z 
+2026-12-23T10:49:50.1349722Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-23T10:49:50.1350212Z 
+2026-12-23T10:49:50.1350370Z HEAD is now at 3237c1496 Initial release
+2026-12-23T10:49:50.1402819Z ##[endgroup]
+2026-12-23T10:49:50.1458640Z [command]/usr/bin/git log -1 --format=%H
+2026-12-23T10:49:50.1494530Z 3237c1496bb7566637d2bacf51c67d8c984d4e56
+2026-12-23T10:49:50.1685051Z ##[group]Run actions/download-artifact@v4
+2026-12-23T10:49:50.1685381Z with:
+2026-12-23T10:49:50.1685585Z   name: rattle-compiler
+2026-12-23T10:49:50.1685804Z   run-id: 51065885581
+2026-12-23T10:49:50.1688663Z   github-token: ***
+2026-12-23T10:49:50.1688894Z   path: compiler
+2026-12-23T10:49:50.1689106Z   merge-multiple: false
+2026-12-23T10:49:50.1689371Z   repository: MrPotato123540/hexyl-rattle-test
+2026-12-23T10:49:50.1689662Z env:
+2026-12-23T10:49:50.1689900Z   RATTLE_COMMIT: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+2026-12-23T10:49:50.1690366Z   RATTLE_SHA256: f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
+2026-12-23T10:49:50.1690797Z   COMPILER_RUN: 51065885581
+2026-12-23T10:49:50.1691075Z   HEXYL_COMMIT: 8eb6d4771ce1ec7af65d06bd335457783b77d557
+2026-12-23T10:49:50.1747432Z   SEED: 20261222
+2026-12-23T10:49:50.1747673Z   NAME: base
+2026-12-23T10:49:50.1747894Z ##[endgroup]
+2026-12-23T10:49:50.3357101Z Downloading single artifact
+2026-12-23T10:49:50.3465452Z (node:2876) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-23T10:49:50.3466172Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-23T10:49:50.3709194Z (node:2876) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-23T10:49:50.7455307Z Preparing to download the following artifacts:
+2026-12-23T10:49:50.7456855Z - rattle-compiler (ID: 17578747235, Size: 34172253, Expected Digest: sha256:b83406cc087e9b5631bf9105985c61e5daaabbf541c9a0a3d5f5dd8cbd2abce2)
+2026-12-23T10:49:50.7513962Z Downloading artifact '17578747235' from 'MrPotato123540/hexyl-rattle-test'
+2026-12-23T10:49:51.0560579Z Redirecting to blob download url: https://productionresultssa15.blob.core.windows.net/actions-results/aa1a2b0b-9ad0-8022-b564-d27907fe783c/workflow-job-run-5631334b-e49a-5e8a-996f-89f0059fc46c/artifacts/c2920ee6167275ec8e546624d6797a90031932c0fa1da257dffdd2642332361c.zip
+2026-12-23T10:49:51.0564838Z Starting download of artifact to: /home/runner/work/hexyl-rattle-test/hexyl-rattle-test/compiler
+2026-12-23T10:49:51.4010176Z (node:2876) [DEP0005] DeprecationWarning: Buffer() is deprecated due to security and usability issues. Please use the Buffer.alloc(), Buffer.allocUnsafe(), or Buffer.from() methods instead.
+2026-12-23T10:49:53.1078295Z SHA256 digest of downloaded artifact is b83406cc087e9b5631bf9105985c61e5daaabbf541c9a0a3d5f5dd8cbd2abce2
+2026-12-23T10:49:53.1078989Z Artifact download completed successfully.
+2026-12-23T10:49:53.1079342Z Total of 1 artifact(s) downloaded
+2026-12-23T10:49:53.1084904Z Download artifact has finished successfully
+2026-12-23T10:49:53.1275026Z ##[group]Run set -euo pipefail
+2026-12-23T10:49:53.1275406Z [36;1mset -euo pipefail[0m
+2026-12-23T10:49:53.1275715Z [36;1marchive=$(ls compiler/*.tar.zst | head -n1)[0m
+2026-12-23T10:49:53.1276048Z [36;1mmkdir -p compiler/unpacked[0m
+2026-12-23T10:49:53.1276398Z [36;1mzstd -dc "$archive" | tar -xf - -C compiler/unpacked[0m
+2026-12-23T10:49:53.1276762Z [36;1mbinary=$(ls compiler/unpacked/*/rattle)[0m
+2026-12-23T10:49:53.1277101Z [36;1mecho "$RATTLE_SHA256  $binary" | sha256sum -c -[0m
+2026-12-23T10:49:53.1277426Z [36;1mmkdir -p rattle-src/rattle/build[0m
+2026-12-23T10:49:53.1277776Z [36;1minstall -m 755 "$binary" rattle-src/rattle/build/rattle[0m
+2026-12-23T10:49:53.1324933Z shell: /usr/bin/bash -e {0}
+2026-12-23T10:49:53.1325181Z env:
+2026-12-23T10:49:53.1325425Z   RATTLE_COMMIT: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+2026-12-23T10:49:53.1325896Z   RATTLE_SHA256: f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
+2026-12-23T10:49:53.1326342Z   COMPILER_RUN: 51065885581
+2026-12-23T10:49:53.1326636Z   HEXYL_COMMIT: 8eb6d4771ce1ec7af65d06bd335457783b77d557
+2026-12-23T10:49:53.1326941Z   SEED: 20261222
+2026-12-23T10:49:53.1327124Z   NAME: base
+2026-12-23T10:49:53.1327301Z ##[endgroup]
+2026-12-23T10:49:53.4684165Z compiler/unpacked/rattle-3237c1496-x86_64-linux/rattle: OK
+2026-12-23T10:49:53.5145766Z ##[group]Run sudo fallocate -l 16G /swapfile2 && sudo chmod 600 /swapfile2
+2026-12-23T10:49:53.5146294Z [36;1msudo fallocate -l 16G /swapfile2 && sudo chmod 600 /swapfile2[0m
+2026-12-23T10:49:53.5146739Z [36;1msudo mkswap /swapfile2 >/dev/null && sudo swapon /swapfile2[0m
+2026-12-23T10:49:53.5189610Z shell: /usr/bin/bash -e {0}
+2026-12-23T10:49:53.5189851Z env:
+2026-12-23T10:49:53.5190107Z   RATTLE_COMMIT: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+2026-12-23T10:49:53.5190576Z   RATTLE_SHA256: f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
+2026-12-23T10:49:53.5190996Z   COMPILER_RUN: 51065885581
+2026-12-23T10:49:53.5191580Z   HEXYL_COMMIT: 8eb6d4771ce1ec7af65d06bd335457783b77d557
+2026-12-23T10:49:53.5191946Z   SEED: 20261222
+2026-12-23T10:49:53.5192133Z   NAME: base
+2026-12-23T10:49:53.5192331Z ##[endgroup]
+2026-12-23T10:49:53.6054312Z ##[group]Run actions/cache/restore@v4
+2026-12-23T10:49:53.6054596Z with:
+2026-12-23T10:49:53.6054785Z   path: ~/.cache/bazel
+2026-12-23T10:49:53.6055112Z   key: experiments-3237c1496bb7566637d2bacf51c67d8c984d4e56-51313579913
+2026-12-23T10:49:53.6055597Z   restore-keys: experiments-3237c1496bb7566637d2bacf51c67d8c984d4e56-
+2026-12-23T10:49:53.6055982Z   enableCrossOsArchive: false
+2026-12-23T10:49:53.6056228Z   fail-on-cache-miss: false
+2026-12-23T10:49:53.6056453Z   lookup-only: false
+2026-12-23T10:49:53.6056648Z env:
+2026-12-23T10:49:53.6056880Z   RATTLE_COMMIT: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+2026-12-23T10:49:53.6057335Z   RATTLE_SHA256: f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
+2026-12-23T10:49:53.6057751Z   COMPILER_RUN: 51065885581
+2026-12-23T10:49:53.6058020Z   HEXYL_COMMIT: 8eb6d4771ce1ec7af65d06bd335457783b77d557
+2026-12-23T10:49:53.6058320Z   SEED: 20261222
+2026-12-23T10:49:53.6058506Z   NAME: base
+2026-12-23T10:49:53.6058914Z ##[endgroup]
+2026-12-23T10:49:53.7130852Z (node:2914) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-23T10:49:53.7131992Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-23T10:49:53.9490598Z Cache not found for input keys: experiments-3237c1496bb7566637d2bacf51c67d8c984d4e56-51313579913, experiments-3237c1496bb7566637d2bacf51c67d8c984d4e56-
+2026-12-23T10:49:53.9580705Z ##[group]Run set -euo pipefail
+2026-12-23T10:49:53.9581019Z [36;1mset -euo pipefail[0m
+2026-12-23T10:49:53.9581560Z [36;1mmkdir -p bin out[0m
+2026-12-23T10:49:53.9581905Z [36;1mgit clone --quiet https://github.com/sharkdp/hexyl hexyl-src[0m
+2026-12-23T10:49:53.9582329Z [36;1mgit -C hexyl-src checkout --quiet "$HEXYL_COMMIT"[0m
+2026-12-23T10:49:53.9582721Z [36;1m(cd hexyl-src && cargo build --release --locked --quiet)[0m
+2026-12-23T10:49:53.9583119Z [36;1minstall -m 755 hexyl-src/target/release/hexyl bin/A[0m
+2026-12-23T10:49:53.9625424Z shell: /usr/bin/bash -e {0}
+2026-12-23T10:49:53.9625743Z env:
+2026-12-23T10:49:53.9625989Z   RATTLE_COMMIT: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+2026-12-23T10:49:53.9626462Z   RATTLE_SHA256: f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
+2026-12-23T10:49:53.9626873Z   COMPILER_RUN: 51065885581
+2026-12-23T10:49:53.9627156Z   HEXYL_COMMIT: 8eb6d4771ce1ec7af65d06bd335457783b77d557
+2026-12-23T10:49:53.9627500Z   SEED: 20261222
+2026-12-23T10:49:53.9627695Z   NAME: base
+2026-12-23T10:49:53.9627884Z ##[endgroup]
+2026-12-23T10:49:54.5462876Z warning: `package.homepage` is redundant with `package.repository`
+2026-12-23T10:49:54.5463338Z   --> Cargo.toml:6:12
+2026-12-23T10:49:54.5463578Z    |
+2026-12-23T10:49:54.5463846Z  6 | homepage = "https://github.com/sharkdp/hexyl"
+2026-12-23T10:49:54.5464195Z    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-23T10:49:54.5464475Z ...
+2026-12-23T10:49:54.5464731Z 10 | repository = "https://github.com/sharkdp/hexyl"
+2026-12-23T10:49:54.5465115Z    |              ----------------------------------
+2026-12-23T10:49:54.5465413Z    |
+2026-12-23T10:49:54.5469574Z    = note: `cargo::redundant_homepage` is set to `warn` by default
+2026-12-23T10:49:54.5470308Z help: consider removing `package.homepage`
+2026-12-23T10:50:12.0026585Z ##[group]Run set -euo pipefail
+2026-12-23T10:50:12.0026903Z [36;1mset -euo pipefail[0m
+2026-12-23T10:50:12.0027205Z [36;1mif [ -f "bench/mutations/$NAME.rattle.patch" ]; then[0m
+2026-12-23T10:50:12.0027591Z [36;1m  patch -p1 < "bench/mutations/$NAME.rattle.patch"[0m
+2026-12-23T10:50:12.0027907Z [36;1m  git diff --stat[0m
+2026-12-23T10:50:12.0028119Z [36;1melse[0m
+2026-12-23T10:50:12.0028323Z [36;1m  echo "no Rattle patch"[0m
+2026-12-23T10:50:12.0028553Z [36;1mfi[0m
+2026-12-23T10:50:12.0070927Z shell: /usr/bin/bash -e {0}
+2026-12-23T10:50:12.0071408Z env:
+2026-12-23T10:50:12.0071747Z   RATTLE_COMMIT: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+2026-12-23T10:50:12.0072207Z   RATTLE_SHA256: f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
+2026-12-23T10:50:12.0072643Z   COMPILER_RUN: 51065885581
+2026-12-23T10:50:12.0072921Z   HEXYL_COMMIT: 8eb6d4771ce1ec7af65d06bd335457783b77d557
+2026-12-23T10:50:12.0073212Z   SEED: 20261222
+2026-12-23T10:50:12.0073437Z   NAME: base
+2026-12-23T10:50:12.0073615Z ##[endgroup]
+2026-12-23T10:50:12.0136058Z no Rattle patch
+2026-12-23T10:50:12.0164778Z ##[group]Run bazel build --output_groups=code //library/{core,os,access,heap,global,alloc,std}
+2026-12-23T10:50:12.0165455Z [36;1mbazel build --output_groups=code //library/{core,os,access,heap,global,alloc,std}[0m
+2026-12-23T10:50:12.0208569Z shell: /usr/bin/bash -e {0}
+2026-12-23T10:50:12.0209093Z env:
+2026-12-23T10:50:12.0209495Z   RATTLE_COMMIT: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+2026-12-23T10:50:12.0210285Z   RATTLE_SHA256: f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
+2026-12-23T10:50:12.0211002Z   COMPILER_RUN: 51065885581
+2026-12-23T10:50:12.0211654Z   HEXYL_COMMIT: 8eb6d4771ce1ec7af65d06bd335457783b77d557
+2026-12-23T10:50:12.0212390Z   SEED: 20261222
+2026-12-23T10:50:12.0212695Z   NAME: base
+2026-12-23T10:50:12.0212987Z ##[endgroup]
+2026-12-23T10:50:12.6028317Z 2026/12/23 10:50:12 Downloading https://releases.bazel.build/9.3.1/release/bazel-9.3.1-linux-x86_64...
+2026-12-23T10:50:13.1625180Z Extracting Bazel installation...
+2026-12-23T10:50:13.7378524Z Starting local Bazel server (9.3.1) and connecting to it...
+2026-12-23T10:50:15.4442451Z Computing main repo mapping: 
+2026-12-23T10:50:16.4452376Z Computing main repo mapping: 
+2026-12-23T10:50:17.4432278Z Computing main repo mapping: 
+2026-12-23T10:50:18.4447108Z Computing main repo mapping: 
+2026-12-23T10:50:19.5952242Z Computing main repo mapping: 
+2026-12-23T10:50:19.8438208Z Loading: 
+2026-12-23T10:50:19.8448116Z Loading: 1 packages loaded
+2026-12-23T10:50:20.9286004Z Loading: 1 packages loaded
+2026-12-23T10:50:20.9288541Z     currently loading: library/os ... (7 packages)
+2026-12-23T10:50:21.8547024Z Analyzing: 7 targets (12 packages loaded, 6 targets configured)
+2026-12-23T10:50:21.8843990Z Analyzing: 7 targets (12 packages loaded, 6 targets configured)
+2026-12-23T10:50:21.8861570Z 
+2026-12-23T10:50:22.8873637Z Analyzing: 7 targets (53 packages loaded, 4496 targets configured)
+2026-12-23T10:50:22.8874707Z 
+2026-12-23T10:50:23.9533913Z Analyzing: 7 targets (106 packages loaded, 4498 targets configured)
+2026-12-23T10:50:23.9541824Z 
+2026-12-23T10:50:25.4482164Z Analyzing: 7 targets (110 packages loaded, 4498 targets configured)
+2026-12-23T10:50:25.4482657Z 
+2026-12-23T10:50:40.5042718Z Analyzing: 7 targets (110 packages loaded, 4498 targets configured)
+2026-12-23T10:50:40.5072205Z 
+2026-12-23T10:50:41.5920021Z Analyzing: 7 targets (159 packages loaded, 7710 targets configured)
+2026-12-23T10:50:41.5961597Z 
+2026-12-23T10:50:43.4504912Z Analyzing: 7 targets (169 packages loaded, 7873 targets configured)
+2026-12-23T10:50:43.4511769Z 
+2026-12-23T10:50:45.0664257Z Analyzing: 7 targets (169 packages loaded, 7873 targets configured)
+2026-12-23T10:50:45.0665087Z 
+2026-12-23T10:50:46.4525152Z Analyzing: 7 targets (173 packages loaded, 8145 targets configured)
+2026-12-23T10:50:46.4563471Z 
+2026-12-23T10:50:46.6490208Z INFO: Analyzed 7 targets (173 packages loaded, 8147 targets configured).
+2026-12-23T10:50:47.5853492Z [3 / 30] Running the interface step of //library/core:core; 0s processwrapper-sandbox ... (2 actions, 1 running)
+2026-12-23T10:50:49.2579350Z [4 / 30] Running the object step of //library/core:core; 1s processwrapper-sandbox ... (4 actions, 3 running)
+2026-12-23T10:50:50.4581013Z [26 / 30] Running the bodies step of //library/std:std; 0s processwrapper-sandbox ... (2 actions running)
+2026-12-23T10:50:51.4676597Z [28 / 30] Running the object step of //library/std:std; 0s processwrapper-sandbox
+2026-12-23T10:50:52.0932636Z INFO: Found 7 targets...
+2026-12-23T10:50:52.1462776Z INFO: Elapsed time: 38.929s, Critical Path: 5.17s
+2026-12-23T10:50:52.1492075Z INFO: 30 processes: 8 internal, 22 processwrapper-sandbox.
+2026-12-23T10:50:52.1492821Z INFO: Build completed successfully, 30 total actions
+2026-12-23T10:50:52.2569187Z ##[group]Run lib=rattle-src/rattle/bazel-bin/library
+2026-12-23T10:50:52.2569865Z [36;1mlib=rattle-src/rattle/bazel-bin/library[0m
+2026-12-23T10:50:52.2570380Z [36;1mset +e[0m
+2026-12-23T10:50:52.2571065Z [36;1mrattle-src/rattle/build/rattle build --unproved --crate-name hexview --output bin/C \[0m
+2026-12-23T10:50:52.2588341Z [36;1m  --library-crates core,os,access,heap,global,alloc,std \[0m
+2026-12-23T10:50:52.2589294Z [36;1m  $(for c in core os access heap global alloc std; do echo $c=$lib/$c/$c.rti; done) \[0m
+2026-12-23T10:50:52.2590233Z [36;1m  hexview=rattle/src/main.rt,core,std > out/unproved.log 2>&1[0m
+2026-12-23T10:50:52.2590907Z [36;1mecho $? > out/unproved.status[0m
+2026-12-23T10:50:52.2591561Z [36;1mtail -n 40 out/unproved.log[0m
+2026-12-23T10:50:52.2649391Z shell: /usr/bin/bash -e {0}
+2026-12-23T10:50:52.2649799Z env:
+2026-12-23T10:50:52.2650215Z   RATTLE_COMMIT: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+2026-12-23T10:50:52.2651556Z   RATTLE_SHA256: f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
+2026-12-23T10:50:52.2652309Z   COMPILER_RUN: 51065885581
+2026-12-23T10:50:52.2652798Z   HEXYL_COMMIT: 8eb6d4771ce1ec7af65d06bd335457783b77d557
+2026-12-23T10:50:52.2653324Z   SEED: 20261222
+2026-12-23T10:50:52.2653644Z   NAME: base
+2026-12-23T10:50:52.2653952Z ##[endgroup]
+2026-12-23T10:50:52.3198366Z note: this build checks no proof, so no theorem covers it
+2026-12-23T10:50:52.3244958Z ##[group]Run set +e
+2026-12-23T10:50:52.3245375Z [36;1mset +e[0m
+2026-12-23T10:50:52.3245720Z [36;1mstart=$(date +%s)[0m
+2026-12-23T10:50:52.3246207Z [36;1mbazel build //:hexview > ../out/prove.log 2>&1[0m
+2026-12-23T10:50:52.3246787Z [36;1mecho $? > ../out/prove.status[0m
+2026-12-23T10:50:52.3247368Z [36;1mecho $(( $(date +%s) - start )) > ../out/prove.seconds[0m
+2026-12-23T10:50:52.3248082Z [36;1m# Every error in full, each line cut at 600 characters.[0m
+2026-12-23T10:50:52.3249016Z [36;1msed -n '/^error: /,$p' ../out/prove.log | grep -v DeprecationWarning | cut -c1-600 | head -n 3000[0m
+2026-12-23T10:50:52.3250084Z [36;1mecho "prove status $(cat ../out/prove.status), $(cat ../out/prove.seconds) s"[0m
+2026-12-23T10:50:52.3306934Z shell: /usr/bin/bash -e {0}
+2026-12-23T10:50:52.3307336Z env:
+2026-12-23T10:50:52.3307741Z   RATTLE_COMMIT: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+2026-12-23T10:50:52.3308672Z   RATTLE_SHA256: f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
+2026-12-23T10:50:52.3309410Z   COMPILER_RUN: 51065885581
+2026-12-23T10:50:52.3309964Z   HEXYL_COMMIT: 8eb6d4771ce1ec7af65d06bd335457783b77d557
+2026-12-23T10:50:52.3310510Z   SEED: 20261222
+2026-12-23T10:50:52.3310834Z   NAME: base
+2026-12-23T10:50:52.3311141Z ##[endgroup]
+2026-12-23T11:03:40.3241873Z prove status 0, 768 s
+2026-12-23T11:03:40.3399902Z ##[group]Run actions/cache/save@v4
+2026-12-23T11:03:40.3400393Z with:
+2026-12-23T11:03:40.3400734Z   path: ~/.cache/bazel
+2026-12-23T11:03:40.3401554Z   key: experiments-3237c1496bb7566637d2bacf51c67d8c984d4e56-51313579913
+2026-12-23T11:03:40.3402295Z   enableCrossOsArchive: false
+2026-12-23T11:03:40.3402717Z env:
+2026-12-23T11:03:40.3403111Z   RATTLE_COMMIT: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+2026-12-23T11:03:40.3403932Z   RATTLE_SHA256: f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
+2026-12-23T11:03:40.3404800Z   COMPILER_RUN: 51065885581
+2026-12-23T11:03:40.3405308Z   HEXYL_COMMIT: 8eb6d4771ce1ec7af65d06bd335457783b77d557
+2026-12-23T11:03:40.3405869Z   SEED: 20261222
+2026-12-23T11:03:40.3406198Z   NAME: base
+2026-12-23T11:03:40.3406525Z ##[endgroup]
+2026-12-23T11:03:40.4649757Z (node:12271) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-23T11:03:40.4651108Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-23T11:03:40.4863021Z [command]/usr/bin/tar --posix -cf cache.tzst --exclude cache.tzst -P -C /home/runner/work/hexyl-rattle-test/hexyl-rattle-test --files-from manifest.txt --use-compress-program zstdmt
+2026-12-23T11:04:17.3104012Z (node:12271) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-23T11:04:18.2921674Z Sent 0 of 2913906059 (0.0%), 0.0 MBs/sec
+2026-12-23T11:04:19.2953048Z Sent 0 of 2913906059 (0.0%), 0.0 MBs/sec
+2026-12-23T11:04:20.2928191Z Sent 536870912 of 2913906059 (18.4%), 170.6 MBs/sec
+2026-12-23T11:04:21.2931590Z Sent 939524096 of 2913906059 (32.2%), 223.9 MBs/sec
+2026-12-23T11:04:22.2926579Z Sent 1140850688 of 2913906059 (39.2%), 217.6 MBs/sec
+2026-12-23T11:04:23.2972738Z Sent 1610612736 of 2913906059 (55.3%), 255.9 MBs/sec
+2026-12-23T11:04:24.2962322Z Sent 1879048192 of 2913906059 (64.5%), 255.9 MBs/sec
+2026-12-23T11:04:25.3010529Z Sent 2147483648 of 2913906059 (73.7%), 255.9 MBs/sec
+2026-12-23T11:04:26.3012725Z Sent 2617245696 of 2913906059 (89.8%), 277.2 MBs/sec
+2026-12-23T11:04:27.2902231Z Sent 2913906059 of 2913906059 (100.0%), 277.9 MBs/sec
+2026-12-23T11:04:27.7951695Z Cache saved with key: experiments-3237c1496bb7566637d2bacf51c67d8c984d4e56-51313579913
+2026-12-23T11:04:27.8129716Z ##[group]Run set +e
+2026-12-23T11:04:27.8130215Z [36;1mset +e[0m
+2026-12-23T11:04:27.8130914Z [36;1mif [ ! -f "bench/mutations/$NAME.hexyl.patch" ]; then echo "no hexyl patch"; exit 0; fi[0m
+2026-12-23T11:04:27.8131987Z [36;1mcd hexyl-src[0m
+2026-12-23T11:04:27.8132525Z [36;1mpatch -p1 < "../bench/mutations/$NAME.hexyl.patch"[0m
+2026-12-23T11:04:27.8133574Z [36;1mcargo build --release --locked --quiet > ../out/hexyl-build.log 2>&1; echo $? > ../out/hexyl-build.status[0m
+2026-12-23T11:04:27.8134811Z [36;1m[ "$(cat ../out/hexyl-build.status)" = 0 ] && install -m 755 target/release/hexyl ../bin/H[0m
+2026-12-23T11:04:27.8135751Z [36;1mfor t in "--lib" "--bins" "--test integration_tests"; do[0m
+2026-12-23T11:04:27.8136417Z [36;1m  label=$(echo "$t" | tr -d ' -')[0m
+2026-12-23T11:04:27.8137299Z [36;1m  cargo test --locked $t > "../out/test-$label.log" 2>&1; echo $? > "../out/test-$label.status"[0m
+2026-12-23T11:04:27.8138504Z [36;1m  grep -E '^test result|^test .* FAILED|panicked' "../out/test-$label.log" | head -n 20[0m
+2026-12-23T11:04:27.8139299Z [36;1mdone[0m
+2026-12-23T11:04:27.9287936Z shell: /usr/bin/bash -e {0}
+2026-12-23T11:04:27.9288393Z env:
+2026-12-23T11:04:27.9288874Z   RATTLE_COMMIT: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+2026-12-23T11:04:27.9289757Z   RATTLE_SHA256: f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
+2026-12-23T11:04:27.9290584Z   COMPILER_RUN: 51065885581
+2026-12-23T11:04:27.9291449Z   HEXYL_COMMIT: 8eb6d4771ce1ec7af65d06bd335457783b77d557
+2026-12-23T11:04:27.9292034Z   SEED: 20261222
+2026-12-23T11:04:27.9292361Z   NAME: base
+2026-12-23T11:04:27.9292677Z ##[endgroup]
+2026-12-23T11:04:27.9363691Z no hexyl patch
+2026-12-23T11:04:27.9413095Z ##[group]Run set +e
+2026-12-23T11:04:27.9413568Z [36;1mset +e[0m
+2026-12-23T11:04:27.9413953Z [36;1mfor b in C H; do[0m
+2026-12-23T11:04:27.9414380Z [36;1m  [ -x "bin/$b" ] || continue[0m
+2026-12-23T11:04:27.9415295Z [36;1m  python3 -I bench/compare.py suite --ref bin/A --cand bin/$b --out out/suite-$b.json --show 2 | tail -n 8[0m
+2026-12-23T11:04:27.9416750Z [36;1m  python3 -I bench/compare.py fuzz --ref bin/A --cand bin/$b -n 100000 --seed "$SEED" --out out/fuzz-$b.json --show 2 | tail -n 8[0m
+2026-12-23T11:04:27.9417786Z [36;1mdone[0m
+2026-12-23T11:04:27.9418566Z [36;1mpython3 -I bench/demo.py "$NAME" --ref bin/A --cand rattle=bin/C --cand hexyl=bin/H --out out/demo.json[0m
+2026-12-23T11:04:27.9479181Z shell: /usr/bin/bash -e {0}
+2026-12-23T11:04:27.9479608Z env:
+2026-12-23T11:04:27.9480041Z   RATTLE_COMMIT: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+2026-12-23T11:04:27.9480916Z   RATTLE_SHA256: f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
+2026-12-23T11:04:27.9481998Z   COMPILER_RUN: 51065885581
+2026-12-23T11:04:27.9482527Z   HEXYL_COMMIT: 8eb6d4771ce1ec7af65d06bd335457783b77d557
+2026-12-23T11:04:27.9483121Z   SEED: 20261222
+2026-12-23T11:04:27.9483474Z   NAME: base
+2026-12-23T11:04:27.9483817Z ##[endgroup]
+2026-12-23T11:04:29.1701071Z suite: 1196 cases, 0 mismatches, 1.1 s -> out/suite-C.json
+2026-12-23T11:06:12.0144614Z fuzz: 100000 cases, 0 mismatches, 94.2 s -> out/fuzz-C.json
+2026-12-23T11:06:12.0465888Z {
+2026-12-23T11:06:12.0466295Z  "name": "base",
+2026-12-23T11:06:12.0466678Z  "args": [
+2026-12-23T11:06:12.0466980Z   "--panels",
+2026-12-23T11:06:12.0467227Z   "2",
+2026-12-23T11:06:12.0467452Z   "--color",
+2026-12-23T11:06:12.0467678Z   "always"
+2026-12-23T11:06:12.0467889Z  ],
+2026-12-23T11:06:12.0468510Z  "input": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262768656c6c6f2c20776f726c647f1b80ff0aab",
+2026-12-23T11:06:12.0469212Z  "ref": {
+2026-12-23T11:06:12.0469424Z   "status": 0,
+2026-12-23T11:06:12.0481625Z   "stdout": "b'\\xe2\\x94\\x8c\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\xac\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\xac\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\xac\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\xac\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x90\\n\\xe2\\x94\\x82\\x1b[90m00000000\\x1b[39m\\xe2\\x94\\x82 \\x1b[90m00 \\x1b[32m01 02 03 04 05 06 07\\x1b[39m \\xe2\\x94\\x8a \\x1b[32m08 09 0a 0b 0c 0d 0e 0f\\x1b[39m \\xe2\\x94\\x82\\x1b[90m\\xe2\\x8b\\x84\\x1b[32m\\xe2\\x80\\xa2\\xe2\\x80\\xa2\\xe2\\x80\\xa2\\xe2\\x80\\xa2\\xe2\\x80\\xa2\\xe2\\x80\\xa2\\xe2\\x80\\xa2\\x1b[39m\\xe2\\x94\\x8a\\x1b[32m\\xe2\\x80\\xa2__\\xe2\\x80\\xa2__\\xe2\\x80\\xa2\\xe2\\x80\\xa2\\x1b[39m\\xe2\\x94\\x82\\n\\xe2\\x94\\x82\\x1b[90m00000010\\x1b[39m\\xe2\\x94\\x82 \\x1b[32m10 11 12 13 14 15 16 17\\x1b[39m \\xe2\\x94\\x8a \\x1b[32m18 19 1a 1b 1c 1d 1e 1f\\x1b[39m \\xe2\\x94\\x82\\x1b[32m\\xe2\\x80\\xa2\\xe2\\x80\\xa2\\xe2\\x80\\xa2\\xe2\\x80\\xa2\\xe2\\x80\\xa2\\xe2\\x80\\xa2\\xe2\\x80\\xa2\\xe2\\x80\\xa2\\x1b[39m\\xe2\\x94\\x8a\\x1b[32m\\xe2\\x80\\xa2\\xe2\\x80\\xa2\\xe2\\x80\\xa2\\xe2\\x80\\xa2\\xe2\\x80\\xa2\\xe2\\x80\\xa2\\xe2\\x80\\xa2\\xe2\\x80\\xa2\\x1b[39m\\xe2\\x94\\x82\\n\\xe2\\x94\\x82\\x1b[90m00000020\\x1b[39m\\xe2\\x94\\x82 \\x1b[32m20 \\x1b[36m21 22 23 24 25 26 27\\x1b[39m \\xe2\\x94\\x8a \\x1b[36m68 65 6c 6c 6f 2c \\x1b[32m20 \\x1b[36m77\\x1b[39m \\xe2\\x94\\x82\\x1b[32m \\x1b[36m!\"#$%&\\'\\x1b[39m\\xe2\\x94\\x8a\\x1b[36mhello,\\x1b[32m \\x1b[36mw\\x1b[39m\\xe2\\x94\\x82\\n\\xe2\\x94\\x82\\x1b[90m00000030\\x1b[39m\\xe2\\x94\\x82 \\x1b[36m6f 72 6c 64 \\x1b[32m7f 1b \\x1b[33m80 ff\\x1b[39m \\xe2\\x94\\x8a \\x1b[32m0a \\x1b[33mab                  \\x1b[39m \\xe2\\x94\\x82\\x1b[36morld\\x1b[32m\\xe2\\x80\\xa2\\xe2\\x80\\xa2\\x1b[33m\\xc3\\x97\\xc3\\x97\\x1b[39m\\xe2\\x94\\x8a\\x1b[32m_\\x1b[33m\\xc3\\x97      \\x1b[39m\\xe2\\x94\\x82\\n\\xe2\\x94\\x94\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\xb4\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\xb4\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\xb4\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\xb4\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x98\\n'"
+2026-12-23T11:06:12.0491808Z  },
+2026-12-23T11:06:12.0491995Z  "cands": {
+2026-12-23T11:06:12.0492177Z   "rattle": {
+2026-12-23T11:06:12.0492362Z    "status": 0,
+2026-12-23T11:06:12.0502053Z    "stdout": "b'\\xe2\\x94\\x8c\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\xac\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\xac\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\xac\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\xac\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x90\\n\\xe2\\x94\\x82\\x1b[90m00000000\\x1b[39m\\xe2\\x94\\x82 \\x1b[90m00 \\x1b[32m01 02 03 04 05 06 07\\x1b[39m \\xe2\\x94\\x8a \\x1b[32m08 09 0a 0b 0c 0d 0e 0f\\x1b[39m \\xe2\\x94\\x82\\x1b[90m\\xe2\\x8b\\x84\\x1b[32m\\xe2\\x80\\xa2\\xe2\\x80\\xa2\\xe2\\x80\\xa2\\xe2\\x80\\xa2\\xe2\\x80\\xa2\\xe2\\x80\\xa2\\xe2\\x80\\xa2\\x1b[39m\\xe2\\x94\\x8a\\x1b[32m\\xe2\\x80\\xa2__\\xe2\\x80\\xa2__\\xe2\\x80\\xa2\\xe2\\x80\\xa2\\x1b[39m\\xe2\\x94\\x82\\n\\xe2\\x94\\x82\\x1b[90m00000010\\x1b[39m\\xe2\\x94\\x82 \\x1b[32m10 11 12 13 14 15 16 17\\x1b[39m \\xe2\\x94\\x8a \\x1b[32m18 19 1a 1b 1c 1d 1e 1f\\x1b[39m \\xe2\\x94\\x82\\x1b[32m\\xe2\\x80\\xa2\\xe2\\x80\\xa2\\xe2\\x80\\xa2\\xe2\\x80\\xa2\\xe2\\x80\\xa2\\xe2\\x80\\xa2\\xe2\\x80\\xa2\\xe2\\x80\\xa2\\x1b[39m\\xe2\\x94\\x8a\\x1b[32m\\xe2\\x80\\xa2\\xe2\\x80\\xa2\\xe2\\x80\\xa2\\xe2\\x80\\xa2\\xe2\\x80\\xa2\\xe2\\x80\\xa2\\xe2\\x80\\xa2\\xe2\\x80\\xa2\\x1b[39m\\xe2\\x94\\x82\\n\\xe2\\x94\\x82\\x1b[90m00000020\\x1b[39m\\xe2\\x94\\x82 \\x1b[32m20 \\x1b[36m21 22 23 24 25 26 27\\x1b[39m \\xe2\\x94\\x8a \\x1b[36m68 65 6c 6c 6f 2c \\x1b[32m20 \\x1b[36m77\\x1b[39m \\xe2\\x94\\x82\\x1b[32m \\x1b[36m!\"#$%&\\'\\x1b[39m\\xe2\\x94\\x8a\\x1b[36mhello,\\x1b[32m \\x1b[36mw\\x1b[39m\\xe2\\x94\\x82\\n\\xe2\\x94\\x82\\x1b[90m00000030\\x1b[39m\\xe2\\x94\\x82 \\x1b[36m6f 72 6c 64 \\x1b[32m7f 1b \\x1b[33m80 ff\\x1b[39m \\xe2\\x94\\x8a \\x1b[32m0a \\x1b[33mab                  \\x1b[39m \\xe2\\x94\\x82\\x1b[36morld\\x1b[32m\\xe2\\x80\\xa2\\xe2\\x80\\xa2\\x1b[33m\\xc3\\x97\\xc3\\x97\\x1b[39m\\xe2\\x94\\x8a\\x1b[32m_\\x1b[33m\\xc3\\x97      \\x1b[39m\\xe2\\x94\\x82\\n\\xe2\\x94\\x94\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\xb4\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\xb4\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\xb4\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\xb4\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x98\\n'",
+2026-12-23T11:06:12.0511531Z    "same": true,
+2026-12-23T11:06:12.0511881Z    "first_difference": null
+2026-12-23T11:06:12.0512109Z   },
+2026-12-23T11:06:12.0512291Z   "hexyl": null
+2026-12-23T11:06:12.0512483Z  }
+2026-12-23T11:06:12.0512658Z }
+2026-12-23T11:06:12.0552215Z ##[group]Run python3 - <<'EOF'
+2026-12-23T11:06:12.0552573Z [36;1mpython3 - <<'EOF'[0m
+2026-12-23T11:06:12.0552813Z [36;1mimport json, os[0m
+2026-12-23T11:06:12.0553052Z [36;1mdef read(p):[0m
+2026-12-23T11:06:12.0553394Z [36;1m    return open(p).read().strip() if os.path.exists(p) else None[0m
+2026-12-23T11:06:12.0553769Z [36;1mdef counts(p):[0m
+2026-12-23T11:06:12.0554021Z [36;1m    if not os.path.exists(p):[0m
+2026-12-23T11:06:12.0554299Z [36;1m        return None[0m
+2026-12-23T11:06:12.0554544Z [36;1m    d = json.load(open(p))[0m
+2026-12-23T11:06:12.0554904Z [36;1m    return {"cases": d["cases"], "mismatches": d["mismatches"],[0m
+2026-12-23T11:06:12.0555300Z [36;1m            "first": d["first_mismatches"][:1]}[0m
+2026-12-23T11:06:12.0555607Z [36;1mdef tests(label):[0m
+2026-12-23T11:06:12.0555867Z [36;1m    log = f"out/test-{label}.log"[0m
+2026-12-23T11:06:12.0556160Z [36;1m    if not os.path.exists(log):[0m
+2026-12-23T11:06:12.0556471Z [36;1m        return None[0m
+2026-12-23T11:06:12.0556853Z [36;1m    lines = [l for l in open(log, errors="replace") if l.startswith("test result")][0m
+2026-12-23T11:06:12.0557445Z [36;1m    return {"status": read(f"out/test-{label}.status"), "results": [l.strip() for l in lines]}[0m
+2026-12-23T11:06:12.0557890Z [36;1mr = {[0m
+2026-12-23T11:06:12.0558103Z [36;1m    "name": os.environ["NAME"],[0m
+2026-12-23T11:06:12.0558549Z [36;1m    "rattle_patch": os.path.exists(f"bench/mutations/{os.environ['NAME']}.rattle.patch"),[0m
+2026-12-23T11:06:12.0559152Z [36;1m    "hexyl_patch": os.path.exists(f"bench/mutations/{os.environ['NAME']}.hexyl.patch"),[0m
+2026-12-23T11:06:12.0559670Z [36;1m    "unproved_build_status": read("out/unproved.status"),[0m
+2026-12-23T11:06:12.0560054Z [36;1m    "prove_status": read("out/prove.status"),[0m
+2026-12-23T11:06:12.0560416Z [36;1m    "prove_seconds": read("out/prove.seconds"),[0m
+2026-12-23T11:06:12.0560861Z [36;1m    "suite_C": counts("out/suite-C.json"), "fuzz_C": counts("out/fuzz-C.json"),[0m
+2026-12-23T11:06:12.0561474Z [36;1m    "hexyl_build_status": read("out/hexyl-build.status"),[0m
+2026-12-23T11:06:12.0561916Z [36;1m    "hexyl_unit_lib": tests("lib"), "hexyl_unit_bins": tests("bins"),[0m
+2026-12-23T11:06:12.0562357Z [36;1m    "hexyl_integration": tests("testintegration_tests"),[0m
+2026-12-23T11:06:12.0562833Z [36;1m    "suite_H": counts("out/suite-H.json"), "fuzz_H": counts("out/fuzz-H.json"),[0m
+2026-12-23T11:06:12.0563242Z [36;1m}[0m
+2026-12-23T11:06:12.0563574Z [36;1md = json.load(open("out/demo.json")) if os.path.exists("out/demo.json") else {}[0m
+2026-12-23T11:06:12.0563980Z [36;1mif "cands" in d:[0m
+2026-12-23T11:06:12.0564473Z [36;1m    r["demo"] = {k: (None if v is None else {"same": v["same"], "status": v["status"], "first_difference": v["first_difference"]})[0m
+2026-12-23T11:06:12.0565028Z [36;1m                 for k, v in d["cands"].items()}[0m
+2026-12-23T11:06:12.0565331Z [36;1melif "same_output" in d:[0m
+2026-12-23T11:06:12.0565666Z [36;1m    r["demo"] = {"pair_same_output_in_A": d["same_output"]}[0m
+2026-12-23T11:06:12.0566042Z [36;1mprint("EXPERIMENT_RESULT " + json.dumps(r))[0m
+2026-12-23T11:06:12.0566334Z [36;1mEOF[0m
+2026-12-23T11:06:12.0607850Z shell: /usr/bin/bash -e {0}
+2026-12-23T11:06:12.0608114Z env:
+2026-12-23T11:06:12.0608385Z   RATTLE_COMMIT: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+2026-12-23T11:06:12.0608977Z   RATTLE_SHA256: f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
+2026-12-23T11:06:12.0609451Z   COMPILER_RUN: 51065885581
+2026-12-23T11:06:12.0609748Z   HEXYL_COMMIT: 8eb6d4771ce1ec7af65d06bd335457783b77d557
+2026-12-23T11:06:12.0610059Z   SEED: 20261222
+2026-12-23T11:06:12.0610252Z   NAME: base
+2026-12-23T11:06:12.0610443Z ##[endgroup]
+2026-12-23T11:06:12.0883535Z EXPERIMENT_RESULT {"name": "base", "rattle_patch": false, "hexyl_patch": false, "unproved_build_status": "0", "prove_status": "0", "prove_seconds": "768", "suite_C": {"cases": 1196, "mismatches": 0, "first": []}, "fuzz_C": {"cases": 100000, "mismatches": 0, "first": []}, "hexyl_build_status": null, "hexyl_unit_lib": null, "hexyl_unit_bins": null, "hexyl_integration": null, "suite_H": null, "fuzz_H": null, "demo": {"rattle": {"same": true, "status": 0, "first_difference": null}, "hexyl": null}}
+2026-12-23T11:06:12.1030231Z Post job cleanup.
+2026-12-23T11:06:12.1983463Z [command]/usr/bin/git version
+2026-12-23T11:06:12.2029981Z git version 2.56.1
+2026-12-23T11:06:12.2080101Z Temporarily overriding HOME='/home/runner/work/_temp/6ee06ce9-7e0c-4e89-b815-570381d104ce' before making global git config changes
+2026-12-23T11:06:12.2081526Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-23T11:06:12.2089238Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/hexyl-rattle-test/hexyl-rattle-test/rattle-src
+2026-12-23T11:06:12.2141663Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-23T11:06:12.2182015Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-23T11:06:12.2732346Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-23T11:06:12.3282115Z http.https://github.com/.extraheader
+2026-12-23T11:06:12.3298734Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-23T11:06:12.3351499Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-23T11:06:12.3725539Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-23T11:06:12.3792316Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-23T11:06:12.4378773Z Post job cleanup.
+2026-12-23T11:06:12.5374750Z [command]/usr/bin/git version
+2026-12-23T11:06:12.5425820Z git version 2.56.1
+2026-12-23T11:06:12.5476845Z Temporarily overriding HOME='/home/runner/work/_temp/0e032648-7680-402c-9481-a63651fa8528' before making global git config changes
+2026-12-23T11:06:12.5478509Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-23T11:06:12.5484247Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/hexyl-rattle-test/hexyl-rattle-test
+2026-12-23T11:06:12.5539345Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-23T11:06:12.5586021Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-23T11:06:12.5984649Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-23T11:06:12.6026690Z http.https://github.com/.extraheader
+2026-12-23T11:06:12.6052099Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-23T11:06:12.6115720Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-23T11:06:12.6445501Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-23T11:06:12.6516574Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-23T11:06:12.7054015Z Cleaning up orphan processes
+2026-12-23T11:06:12.7488363Z Terminate orphan process: pid (3408) (java.lang=ALL-UNNAMED)
+2026-12-23T11:06:12.7520435Z Terminate orphan process: pid (4344) (java.lang=ALL-UNNAMED)
+2026-12-23T11:06:12.7707139Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache/restore@v4, actions/cache/save@v4, actions/checkout@v4, actions/download-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
