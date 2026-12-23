@@ -366,7 +366,7 @@ pub showing-start : {fd : ℕ} {c : Bool} {b : ℕ} {tb : Bool} {s ch : Bool} {p
     → bytes_out 1 calls ≡ []
     → out ≡ [] ++ border_line b s ch p true → x ≡ start_state sq → y ≡ 0 → z ≡ first
     → Showing fd c b tb s ch p sq skip first limited count size buffer ended count 0 false out x y z calls
-showing-start {fd} {c} {b} {s} {ch} {p} {sq} {skip} {first} {limited} {count} {size} {buffer} {ended} {out} {x} {y} {z} {calls}
+showing-start {fd} {c} {b} {tb} {s} {ch} {p} {sq} {skip} {first} {limited} {count} {size} {buffer} {ended} {out} {x} {y} {z} {calls}
     view len some whole ends either short nothing header fresh no_byte at =
   let none : drop skip (bytes_in fd calls) ≡ [] = drop_of_length-le (bytes_in fd calls) short in
   (view, len, some, whole, some, ends,
@@ -383,7 +383,7 @@ pub showing-ended : {fd : ℕ} {c : Bool} {b : ℕ} {tb : Bool} {s ch : Bool} {p
     → Showing fd c b tb s ch p sq skip first limited count size old ended left end any out x y z before
     → ReadInto fd end old new got before after → length new ≡ length old → got ≡ 0
     → Showing fd c b tb s ch p sq skip first limited count size new true left end any out x y z after
-showing-ended {fd} {c} {b} {s} {ch} {p} {sq} {skip} {first} {limited} {count} {size} {old} {new} {ended} {left} {end} {any}
+showing-ended {fd} {c} {b} {tb} {s} {ch} {p} {sq} {skip} {first} {limited} {count} {size} {old} {new} {ended} {left} {end} {any}
     {out} {x} {y} {z} {got} {before} {after} state read same_length none =
   let (_, len, some, whole, inside, _, _, limit, flag, (done, is_done, shown)) = state in
   let (view, ins, outs, kept, ends, _) = read in
@@ -407,7 +407,7 @@ pub showing-read : {fd : ℕ} {c : Bool} {b : ℕ} {tb : Bool} {s ch : Bool} {p 
       × (true ≡ ltb 0 (length (drop skip (bytes_in fd after))))
       × ((done : List ℕ) × (drop skip (bytes_in fd after) ≡ done ++ take (end + got) new)
          × Rendered c b tb s ch p sq first done (bytes_out 1 after) out x y z)
-showing-read {fd} {c} {b} {s} {ch} {p} {sq} {skip} {first} {limited} {count} {size} {old} {new} {left} {left'} {end} {any}
+showing-read {fd} {c} {b} {tb} {s} {ch} {p} {sq} {skip} {first} {limited} {count} {size} {old} {new} {left} {left'} {end} {any}
     {out} {x} {y} {z} {got} {before} {after} state read same_length nonzero fits cut =
   let (_, len, _, _, _, _, either, limit, _, (done, is_done, shown)) = state in
   let (view, ins, outs, kept, _, _) = read in
@@ -439,7 +439,7 @@ pub showing-more : {fd : ℕ} {c : Bool} {b : ℕ} {tb : Bool} {s ch : Bool} {p 
     → ReadInto fd end old new got before after → length new ≡ length old → (got ≡ 0 → ⊥)
     → end' ≡ end + got → end' < size → (limited ≡ true → left' + got ≡ left)
     → Showing fd c b tb s ch p sq skip first limited count size new false left' end' true out x y z after
-showing-more {fd} {c} {b} {s} {ch} {p} {sq} {skip} {first} {limited} {count} {size} {old} {new} {left} {left'} {end} {end'}
+showing-more {fd} {c} {b} {tb} {s} {ch} {p} {sq} {skip} {first} {limited} {count} {size} {old} {new} {left} {left'} {end} {end'}
     {any} {out} {x} {y} {z} {got} {before} {after} state read same_length nonzero is_end inside cut =
   let (_, _, some, whole, _, _, _, _, _, _) = state in
   let (view, len, at_least, limit, flag, (done, is_done, shown)) =
@@ -457,7 +457,7 @@ pub showing-full : {fd : ℕ} {c : Bool} {b : ℕ} {tb : Bool} {s ch : Bool} {p 
     → end + got ≡ size → (limited ≡ true → left' + got ≡ left)
     → Continues c b tb s ch p x y z new out x' y' z' out'
     → Showing fd c b tb s ch p sq skip first limited count size new false left' 0 true out' x' y' z' after
-showing-full {fd} {c} {b} {s} {ch} {p} {sq} {skip} {first} {limited} {count} {size} {old} {new} {left} {left'} {end} {any}
+showing-full {fd} {c} {b} {tb} {s} {ch} {p} {sq} {skip} {first} {limited} {count} {size} {old} {new} {left} {left'} {end} {any}
     {out} {out'} {x} {y} {z} {x'} {y'} {z'} {got} {before} {after} state read same_length nonzero full cut goes_on =
   let (_, _, some, whole, _, _, _, _, _, _) = state in
   let (view, len, at_least, limit, flag, (done, is_done, shown)) =
@@ -475,7 +475,7 @@ pub showing-flush : {fd : ℕ} {c : Bool} {b : ℕ} {tb : Bool} {s ch : Bool} {p
     → Showing fd c b tb s ch p sq skip first limited count size buffer ended left end any out x y z before
     → WroteOut fd out true before after → out' ≡ []
     → Showing fd c b tb s ch p sq skip first limited count size buffer ended left end any out' x y z after
-showing-flush {fd} {c} {b} {s} {ch} {p} {sq} {skip} {first} {limited} {count} {size} {buffer} {ended} {left} {end} {any}
+showing-flush {fd} {c} {b} {tb} {s} {ch} {p} {sq} {skip} {first} {limited} {count} {size} {buffer} {ended} {left} {end} {any}
     {out} {out'} {x} {y} {z} {before} {after} state wrote cleared =
   let (_, len, some, whole, inside, ends, either, limit, flag, (done, is_done, shown)) = state in
   let (view, same_in, sent, still, _) = wrote in
@@ -500,7 +500,7 @@ pub showing-shown : {fd : ℕ} {c : Bool} {b : ℕ} {tb : Bool} {s ch : Bool} {p
     → out2 ≡ out1 ++ finish c b tb s ch p x' z' rest (length rest) any
     → WroteOut fd out2 true before after
     → ShownOn fd c b tb s ch p sq skip first limited count after
-showing-shown {fd} {c} {b} {s} {ch} {p} {sq} {skip} {first} {limited} {count} {size} {buffer} {ended} {left} {end} {any}
+showing-shown {fd} {c} {b} {tb} {s} {ch} {p} {sq} {skip} {first} {limited} {count} {size} {buffer} {ended} {left} {end} {any}
     {out} {out1} {out2} {lines} {rest} {x} {y} {z} {x'} {y'} {z'} {before} {after}
     state wide stop is_lines is_rest goes_on is_out2 wrote =
   let (_, len, _, _, inside, ends, either, limit, flag, (done, is_done, shown)) = state in
