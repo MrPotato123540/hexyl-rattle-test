@@ -38,11 +38,25 @@ Three 100 MB files, `--panels 2 --color always`, output to `/dev/null`. For each
 | Random bytes | 4.002 s (3.957–4.046) | 4.015 s (3.995–4.036) | 2.073 s (2.068–2.084) |
 | Text | 2.540 s (2.496–2.619) | 2.480 s (2.467–2.500) | 1.333 s (1.327–1.341) |
 
-On random bytes the Rattle version gets through about 48 MB a second and hexyl about 25 MB; on text, 75 MB against 39 MB. On the file of zeros it's the other way round, and hexyl is more than four times faster. There hexyl writes almost nothing after the first line (the repeated lines fold into a single `*` line), and hexyl compares lines eight bytes at a time while the Rattle version compares them one byte at a time.
+On random bytes the Rattle version gets through about 48 MB a second and hexyl about 25 MB; on text, 75 MB against 39 MB. On the file of zeros it's the other way round, and hexyl is more than four times faster. There hexyl writes almost nothing after the first line (the repeated lines fold into a single `*` line), and hexyl compares lines eight bytes at a time while version 1 of the Rattle program compared them one byte at a time.
 
 The gap can't be put down to the compilers alone. The two programs give the same output but are not written the same way: hexyl looks each byte up in tables of prepared text and writes through a `BufWriter`, while the Rattle version formats each byte straight into a buffer. hexyl also carries options the Rattle version doesn't support. Overflow checks made no measurable difference to hexyl's speed.
 
 *Raw output: `results/measurements/speed-run51313579779.log`.*
+
+### Version 2
+
+Version 2 changed the Rattle program twice: part A replaced the reading layer with the proved one, and part B made `is_filled_with`, the check for a repeated line, compare eight bytes at a time as one 64-bit word, as hexyl does. Each was measured in its own run of `measurements.yml`. The runs landed on different machines (hexyl itself took 3.98 s on random bytes in the first and 6.05 s in the second), so the column that compares them is the Rattle time divided by hexyl's time on the same machine.
+
+| File | Part A: hexyl | Part A: Rattle | Rattle ÷ hexyl | Part B: hexyl | Part B: Rattle | Rattle ÷ hexyl |
+|---|---|---|---|---|---|---|
+| Zeros | 0.039 s | 0.049 s | 1.26 | 0.057 s | 0.038 s | 0.67 |
+| Random bytes | 3.983 s | 1.957 s | 0.49 | 6.045 s | 2.403 s | 0.40 |
+| Text | 2.513 s | 1.289 s | 0.51 | 4.504 s | 1.645 s | 0.37 |
+
+Medians of 10 runs. On zeros, version 1 took 4.3 times as long as hexyl; part A's reading layer, which hands whole buffers of lines to the renderer, brought that to 1.26, and part B's word compare to 0.67, so the Rattle version is now faster than hexyl on all three files. The word compare also helps on random bytes and text, because the program checks every line for the start of a repeat. The proved binary is 134,656 bytes and still peaks at 264 KiB.
+
+*Raw output: `results/v2/measurements/speed-run51414460799.log` (part A) and `results/v2/measurements/speed-run51420985260.log` (part B).*
 
 ## File size and memory
 
