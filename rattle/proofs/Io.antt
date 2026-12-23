@@ -552,7 +552,7 @@ opened-start {path} {fd} {calls} opened =
 pub from-input : (path : Option (List ℕ)) (calls : List Exchange) → reads_input path ≡ true → FromStart path 0 calls
 from-input None calls _ = refl
 from-input (Some path) calls dash =
-  subst (λ t. cond t (0 ≡ 0) (OpensFirst (Some path) 0 calls)) (sym dash) refl
+  subst (λ t. cond t (◌≡◌ {A = ℕ} 0 0) (OpensFirst (Some path) 0 calls)) (sym dash) refl
 
 pub from-opened : (path : List ℕ) {fd : ℕ} {start calls : List Exchange} → is_dash path ≡ false
     → OpenedAs path fd start → Extends start calls → FromStart (Some path) fd calls

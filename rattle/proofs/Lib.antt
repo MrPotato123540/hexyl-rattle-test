@@ -323,7 +323,10 @@ show-loop-ended-init known =
   let o = known.args.options in
   let (view, len, some, whole, is_width, nothing, skipped, ends, longer) = known.loop-skipping.invariant in
   (is_width,
-   showing-start view len some (subst (λ w. known.buffer_size-size.result % w ≡ 0) is_width whole) ends
+   showing-start {c = o.color} {b = o.border} {sq = o.squeeze}
+     {x = known.start-state.result.squeezer} {y = known.start-state.result.squeeze_byte}
+     {z = known.start-state.result.position}
+     view len some (subst (λ w. known.buffer_size-size.result % w ≡ 0) is_width whole) ends
      (elim known.not-then-skipping-gt0.branch [
        | inl way ↦ inr (omega only (way.if-skipping-gt0.is, skipped))
        | inr way ↦ inl way.if-not-ended.is
@@ -336,6 +339,7 @@ show-loop-ended-init known =
 
 pub show-loop-ended-preserved {𝓁} : show-loop-ended-preserved-goal {𝓁}
 show-loop-ended-preserved known =
+  let o = known.args.options in
   let (is_width, state0, longer) = known.loop-ended.invariant in
   let state = rw known.loop-ended-test.is at state0 in
   let read = rw known.as_mut_slice-2.ensures.before at known.read_into-got-2.ensures.io in
@@ -360,7 +364,8 @@ show-loop-ended-preserved known =
   rw vec_new
     (elim known.if-got-eq0-2.branch [
       | inl way ↦ rw (way.ended-is, way.out-is, way.state-is, way.left-is, way.end-is, way.any-is, way.io-is)
-          (is_width, showing-ended state read same_length way.if-got-eq0-2.is, longer')
+          (is_width, showing-ended {c = o.color} {b = o.border} {sq = o.squeeze} {x = known.loop-ended.state.squeezer} {y = known.loop-ended.state.squeeze_byte} {z = known.loop-ended.state.position}
+            state read same_length way.if-got-eq0-2.is, longer')
       | inr way ↦
           let cut : known.args.limited ≡ true → way.if-limited-else-got-eq0.left + known.read_into-got-2.result
                       ≡ known.loop-ended.left =
@@ -374,14 +379,18 @@ show-loop-ended-preserved known =
                   let full_size : known.loop-ended.end + known.read_into-got-2.result ≡ known.buffer_size-size.result =
                     omega only (full.if-end-size.is, way.end.is) in
                   let lines = rw (full.as_slice.ensures.value, vec_new) at full.push_lines-state.ensures.text in
-                  let filled = showing-full state read same_length way.if-got-eq0-2.is full_size cut lines in
+                  let filled = showing-full {c = o.color} {b = o.border} {sq = o.squeeze} {x = known.loop-ended.state.squeezer} {y = known.loop-ended.state.squeeze_byte} {z = known.loop-ended.state.position}
+                    {x' = full.push_lines-state.result.squeezer} {y' = full.push_lines-state.result.squeeze_byte}
+                    {z' = full.push_lines-state.result.position} state read same_length way.if-got-eq0-2.is full_size cut lines in
                   rw (full.out-is, full.state-is, full.end-is, full.io-is)
                     (elim full.if-len-ge8192.branch [
                       | inl big ↦
                           let wrote = rw (big.as_slice-then-len-ge8192.ensures.value, big.if-not-write_out.is)
                                         at big.write_out.ensures.io in
                           rw (big.out-is, big.io-is)
-                            (is_width, showing-flush filled wrote big.clear.ensures.value,
+                            (is_width, showing-flush {c = o.color} {b = o.border} {sq = o.squeeze}
+                               {x = full.push_lines-state.result.squeezer} {y = full.push_lines-state.result.squeeze_byte}
+                               {z = full.push_lines-state.result.position} filled wrote big.clear.ensures.value,
                              extends-trans longer' wrote.4)
                       | inr small ↦ rw (small.out-is, small.io-is) (is_width, filled, longer')
                     ])
@@ -389,7 +398,8 @@ show-loop-ended-preserved known =
                   let inside : way.end.result < known.buffer_size-size.result =
                     omega only (part.if-end-size.is, way.end.is, few, room, state.4) in
                   rw (part.out-is, part.state-is, part.end-is, part.io-is)
-                    (is_width, showing-more state read same_length way.if-got-eq0-2.is way.end.is inside cut, longer')
+                    (is_width, showing-more {c = o.color} {b = o.border} {sq = o.squeeze} {x = known.loop-ended.state.squeezer} {y = known.loop-ended.state.squeeze_byte} {z = known.loop-ended.state.position}
+                       state read same_length way.if-got-eq0-2.is way.end.is inside cut, longer')
             ])
     ])
 
@@ -421,11 +431,14 @@ show-returns known =
   let stop : (known.loop-ended.ended ≡ true)
       ⊎ ((known.loop-ended.ended ≡ false) × (known.args.limited ≡ true) × (known.loop-ended.left ≡ 0)) =
     elim known.after-loop-ended.branch [
-    | inl way ↦ inr (way.loop-ended-test.is,
-        elim way.after-if-limited.branch [
-          | inl l ↦ (l.if-limited.is, omega only (l.want-is, l.want.is, way.if-want-eq0.is))
-          | inr l ↦ absurd (omega only (l.want-is, way.room.is, way.if-want-eq0.is, state.4))
-        ])
+    | inl way ↦
+        let limit : (known.args.limited ≡ true) × (known.loop-ended.left ≡ 0) =
+          elim way.after-if-limited.branch [
+            | inl l ↦ (l.if-limited.is, omega only (l.want-is, l.want.is, way.if-want-eq0.is))
+            | inr l ↦ absurd (omega only (l.want-is, way.room.is, way.if-want-eq0.is, state.4))
+          ] in
+        let (limited, none) = limit in
+        inr (way.loop-ended-test.is, limited, none)
     | inr way ↦ inl way.loop-ended-test.is
   ] in
   let waiting : known.split_at-waiting.result.0.now ≡ take end buffer =
@@ -440,7 +453,9 @@ show-returns known =
   let wrote = rw (known.as_slice-3.ensures.value, known.if-not-write_out-2.is) at known.write_out-2.ensures.io in
   record {
     plain = tt;
-    io = λ _. (showing-shown state wide stop is_lines is_rest known.push_lines-state-2.ensures.text ends wrote,
+    io = λ _. (showing-shown {c = o.color} {b = o.border} {sq = o.squeeze} {x = known.loop-ended.state.squeezer} {y = known.loop-ended.state.squeeze_byte} {z = known.loop-ended.state.position}
+                 {x' = known.push_lines-state-2.result.squeezer} {y' = known.push_lines-state-2.result.squeeze_byte}
+                 {z' = known.push_lines-state-2.result.position} state wide stop is_lines is_rest known.push_lines-state-2.ensures.text ends wrote,
                extends-trans longer wrote.4);
   }
 
