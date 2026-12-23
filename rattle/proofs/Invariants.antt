@@ -109,6 +109,8 @@ abbrev pub render-is_filled_with {𝓁} : render-is_filled_with-given {𝓁, _}
 render-is_filled_with = record {
   loop-index = λ now. (now.index ≤ length now.bytes.now)
     × (filled_from now.bytes.now now.value (length now.bytes.now - now.index) now.index ≡ filled_with now.bytes.now now.value);
+  loop-index-2 = λ now. (now.index ≤ length now.bytes.now)
+    × (filled_from now.bytes.now now.value (length now.bytes.now - now.index) now.index ≡ filled_with now.bytes.now now.value);
 }
 
 abbrev pub render-render_bytes {𝓁} : render-render_bytes-given {𝓁, _}

@@ -7,6 +7,7 @@ mod Examples
 mod Decode
 mod Squeezed
 mod Io
+mod Words
 
 from Rattle.core.specs.Lemmas.Auto use auto
 from Rattle.core.specs.Lemmas.Traits.Clone use equal_appends
@@ -18,7 +19,8 @@ from Rattle.hexview.crate.needs use
     path_string-loop-index-preserved-goal, path_string-returns-goal, open_file-open-fd-requires-goal,
     read_into-read-always-goal, read_into-returns-goal, write_out-write_all-always-goal, write_out-returns-goal,
     show-loop-ended-init-goal, show-loop-ended-preserved-goal, show-push_lines-state-2-requires-goal, show-returns-goal,
-    run-show-requires-goal, run-show-in-None-requires-goal, run-returns-goal
+    run-show-requires-goal, run-show-in-None-requires-goal, run-returns-goal,
+    render-is_filled_with-loop-index-preserved-goal, render-is_filled_with-returns-then-word-pattern-goal
 from Rattle.hexview.crate.proofs.Io use
     count_in, decoded-count, is_string-path, mod-short, mod-step, no_zero-append, reaches-step, read-ends,
     viewing-read, window-read, writes-out, wrote-failed, wrote-ok, extends-trans, fresh-start, from-input,
@@ -26,6 +28,9 @@ from Rattle.hexview.crate.proofs.Io use
     whole-lines
 from native.List use length-take_of_le
 from RattleGenerated.Prelude use not, ◌+◌
+from Rattle.hexview.crate.proofs.Words use filled-differ, filled-same
+from Rattle.core.specs.Numbers.Bits use little_endian, of_little_endian
+from native.List use get_or-replicate, replicate
 from std.Bool use false≢true
 from std.Logic use ◌⊎◌
 from Rattle.std.specs.Lemmas.Io use read_adds_input, read_adds_no_output
@@ -528,3 +533,109 @@ run-returns known =
              rw (is_panels, is_color, is_border, is_position, is_characters, is_squeeze, is_skip) at shown)
     ];
   }
+
+-- `is_filled_with`: a word equal to the pattern means eight bytes equal to the value, and a word
+-- that differs means one byte that does.
+
+pub render-is_filled_with-loop-index-preserved {𝓁} : render-is_filled_with-loop-index-preserved-goal {𝓁}
+render-is_filled_with-loop-index-preserved known =
+  let bytes = known.args.bytes.now in
+  let v = known.args.value in
+  let i = known.loop-index.index in
+  let (below, same) = known.loop-index.invariant in
+  let long : i + 8 ≤ length bytes = omega only (known.loop-index-test.is, known.len.ensures.value) in
+  let g0 : get_or bytes (i) v ≡ known.element-bytes.value =
+    grind_qf only (known.element-bytes.is, get_elem?-eq-get_or bytes v {n = i} (omega only (long))) in
+  let s1 : suc i ≡ i + 1 = omega in
+  let g1 : get_or bytes (suc i) v ≡ known.element-bytes-2.value =
+    ap (λ n. get_or bytes n v) s1
+    ∙ grind_qf only (known.element-bytes-2.is, get_elem?-eq-get_or bytes v {n = i + 1} (omega only (long))) in
+  let s2 : suc (suc i) ≡ i + 2 = omega in
+  let g2 : get_or bytes (suc (suc i)) v ≡ known.element-bytes-3.value =
+    ap (λ n. get_or bytes n v) s2
+    ∙ grind_qf only (known.element-bytes-3.is, get_elem?-eq-get_or bytes v {n = i + 2} (omega only (long))) in
+  let s3 : suc (suc (suc i)) ≡ i + 3 = omega in
+  let g3 : get_or bytes (suc (suc (suc i))) v ≡ known.element-bytes-4.value =
+    ap (λ n. get_or bytes n v) s3
+    ∙ grind_qf only (known.element-bytes-4.is, get_elem?-eq-get_or bytes v {n = i + 3} (omega only (long))) in
+  let s4 : suc (suc (suc (suc i))) ≡ i + 4 = omega in
+  let g4 : get_or bytes (suc (suc (suc (suc i)))) v ≡ known.element-bytes-5.value =
+    ap (λ n. get_or bytes n v) s4
+    ∙ grind_qf only (known.element-bytes-5.is, get_elem?-eq-get_or bytes v {n = i + 4} (omega only (long))) in
+  let s5 : suc (suc (suc (suc (suc i)))) ≡ i + 5 = omega in
+  let g5 : get_or bytes (suc (suc (suc (suc (suc i))))) v ≡ known.element-bytes-6.value =
+    ap (λ n. get_or bytes n v) s5
+    ∙ grind_qf only (known.element-bytes-6.is, get_elem?-eq-get_or bytes v {n = i + 5} (omega only (long))) in
+  let s6 : suc (suc (suc (suc (suc (suc i))))) ≡ i + 6 = omega in
+  let g6 : get_or bytes (suc (suc (suc (suc (suc (suc i)))))) v ≡ known.element-bytes-7.value =
+    ap (λ n. get_or bytes n v) s6
+    ∙ grind_qf only (known.element-bytes-7.is, get_elem?-eq-get_or bytes v {n = i + 6} (omega only (long))) in
+  let s7 : suc (suc (suc (suc (suc (suc (suc i)))))) ≡ i + 7 = omega in
+  let g7 : get_or bytes (suc (suc (suc (suc (suc (suc (suc i))))))) v ≡ known.element-bytes-8.value =
+    ap (λ n. get_or bytes n v) s7
+    ∙ grind_qf only (known.element-bytes-8.is, get_elem?-eq-get_or bytes v {n = i + 7} (omega only (long))) in
+  let m = length bytes - (i + 8) in
+  let fuel : suc (suc (suc (suc (suc (suc (suc (suc m))))))) ≡ length bytes - i = omega only (long) in
+  let bytes_same : [ known.element-bytes.value, known.element-bytes-2.value, known.element-bytes-3.value, known.element-bytes-4.value, known.element-bytes-5.value, known.element-bytes-6.value, known.element-bytes-7.value, known.element-bytes-8.value ] ≡ replicate 8 v =
+    sym known.from_ne_bytes-word.ensures.value.1 ∙ ap (little_endian 8) known.if-word-pattern.is ∙ known.from_ne_bytes-pattern.ensures.value.1 in
+  let e0 : known.element-bytes.value ≡ v = ap (λ l. get_or l 0 0) bytes_same ∙ get_or-replicate v 0 {i = 0} 8 omega in
+  let e1 : known.element-bytes-2.value ≡ v = ap (λ l. get_or l 1 0) bytes_same ∙ get_or-replicate v 0 {i = 1} 8 omega in
+  let e2 : known.element-bytes-3.value ≡ v = ap (λ l. get_or l 2 0) bytes_same ∙ get_or-replicate v 0 {i = 2} 8 omega in
+  let e3 : known.element-bytes-4.value ≡ v = ap (λ l. get_or l 3 0) bytes_same ∙ get_or-replicate v 0 {i = 3} 8 omega in
+  let e4 : known.element-bytes-5.value ≡ v = ap (λ l. get_or l 4 0) bytes_same ∙ get_or-replicate v 0 {i = 4} 8 omega in
+  let e5 : known.element-bytes-6.value ≡ v = ap (λ l. get_or l 5 0) bytes_same ∙ get_or-replicate v 0 {i = 5} 8 omega in
+  let e6 : known.element-bytes-7.value ≡ v = ap (λ l. get_or l 6 0) bytes_same ∙ get_or-replicate v 0 {i = 6} 8 omega in
+  let e7 : known.element-bytes-8.value ≡ v = ap (λ l. get_or l 7 0) bytes_same ∙ get_or-replicate v 0 {i = 7} 8 omega in
+  let rest_fuel : length bytes - (suc (suc (suc (suc (suc (suc (suc (suc i)))))))) ≡ m = omega only (long) in
+  let next : known.index.result ≡ suc (suc (suc (suc (suc (suc (suc (suc i))))))) = omega only (known.index.is) in
+  (omega only (known.index.is, long),
+   ap (λ n. filled_from bytes v (length bytes - n) n) next
+   ∙ ap (λ f. filled_from bytes v f (suc (suc (suc (suc (suc (suc (suc (suc i))))))))) rest_fuel
+   ∙ sym (filled-same bytes v i m (g0 ∙ e0) (g1 ∙ e1) (g2 ∙ e2) (g3 ∙ e3) (g4 ∙ e4) (g5 ∙ e5) (g6 ∙ e6) (g7 ∙ e7))
+   ∙ ap (λ f. filled_from bytes v f i) fuel
+   ∙ same)
+
+pub render-is_filled_with-returns-then-word-pattern {𝓁} : render-is_filled_with-returns-then-word-pattern-goal {𝓁}
+render-is_filled_with-returns-then-word-pattern known =
+  let bytes = known.args.bytes.now in
+  let v = known.args.value in
+  let i = known.loop-index.index in
+  let (below, same) = known.loop-index.invariant in
+  let long : i + 8 ≤ length bytes = omega only (known.loop-index-test.is, known.len.ensures.value) in
+  let g0 : get_or bytes (i) v ≡ known.element-bytes.value =
+    grind_qf only (known.element-bytes.is, get_elem?-eq-get_or bytes v {n = i} (omega only (long))) in
+  let s1 : suc i ≡ i + 1 = omega in
+  let g1 : get_or bytes (suc i) v ≡ known.element-bytes-2.value =
+    ap (λ n. get_or bytes n v) s1
+    ∙ grind_qf only (known.element-bytes-2.is, get_elem?-eq-get_or bytes v {n = i + 1} (omega only (long))) in
+  let s2 : suc (suc i) ≡ i + 2 = omega in
+  let g2 : get_or bytes (suc (suc i)) v ≡ known.element-bytes-3.value =
+    ap (λ n. get_or bytes n v) s2
+    ∙ grind_qf only (known.element-bytes-3.is, get_elem?-eq-get_or bytes v {n = i + 2} (omega only (long))) in
+  let s3 : suc (suc (suc i)) ≡ i + 3 = omega in
+  let g3 : get_or bytes (suc (suc (suc i))) v ≡ known.element-bytes-4.value =
+    ap (λ n. get_or bytes n v) s3
+    ∙ grind_qf only (known.element-bytes-4.is, get_elem?-eq-get_or bytes v {n = i + 3} (omega only (long))) in
+  let s4 : suc (suc (suc (suc i))) ≡ i + 4 = omega in
+  let g4 : get_or bytes (suc (suc (suc (suc i)))) v ≡ known.element-bytes-5.value =
+    ap (λ n. get_or bytes n v) s4
+    ∙ grind_qf only (known.element-bytes-5.is, get_elem?-eq-get_or bytes v {n = i + 4} (omega only (long))) in
+  let s5 : suc (suc (suc (suc (suc i)))) ≡ i + 5 = omega in
+  let g5 : get_or bytes (suc (suc (suc (suc (suc i))))) v ≡ known.element-bytes-6.value =
+    ap (λ n. get_or bytes n v) s5
+    ∙ grind_qf only (known.element-bytes-6.is, get_elem?-eq-get_or bytes v {n = i + 5} (omega only (long))) in
+  let s6 : suc (suc (suc (suc (suc (suc i))))) ≡ i + 6 = omega in
+  let g6 : get_or bytes (suc (suc (suc (suc (suc (suc i)))))) v ≡ known.element-bytes-7.value =
+    ap (λ n. get_or bytes n v) s6
+    ∙ grind_qf only (known.element-bytes-7.is, get_elem?-eq-get_or bytes v {n = i + 6} (omega only (long))) in
+  let s7 : suc (suc (suc (suc (suc (suc (suc i)))))) ≡ i + 7 = omega in
+  let g7 : get_or bytes (suc (suc (suc (suc (suc (suc (suc i))))))) v ≡ known.element-bytes-8.value =
+    ap (λ n. get_or bytes n v) s7
+    ∙ grind_qf only (known.element-bytes-8.is, get_elem?-eq-get_or bytes v {n = i + 7} (omega only (long))) in
+  let m = length bytes - (i + 8) in
+  let fuel : suc (suc (suc (suc (suc (suc (suc (suc m))))))) ≡ length bytes - i = omega only (long) in
+  let differ : [ known.element-bytes.value, known.element-bytes-2.value, known.element-bytes-3.value, known.element-bytes-4.value, known.element-bytes-5.value, known.element-bytes-6.value, known.element-bytes-7.value, known.element-bytes-8.value ] ≡ replicate 8 v → ⊥ = λ e.
+    known.if-word-pattern.is (known.from_ne_bytes-word.ensures.value.0 ∙ ap of_little_endian e ∙ sym known.from_ne_bytes-pattern.ensures.value.0) in
+  sym (filled-differ bytes v i m known.element-bytes.value known.element-bytes-2.value known.element-bytes-3.value known.element-bytes-4.value known.element-bytes-5.value known.element-bytes-6.value known.element-bytes-7.value known.element-bytes-8.value g0 g1 g2 g3 g4 g5 g6 g7 differ)
+  ∙ ap (λ f. filled_from bytes v f i) fuel
+  ∙ same
