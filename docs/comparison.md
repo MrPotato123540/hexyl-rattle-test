@@ -1,101 +1,101 @@
-# hexyl ile Rattle sürümünün karşılaştırması
+# hexyl and the Rattle version, side by side
 
-Bu belgedeki bütün sayılar, iki programın bu depodaki iş akışlarında kaynaktan yeniden derlenmesiyle alındı. Ham çıktılar `results/` altında; her tablonun altında hangi dosyadan geldiği yazıyor.
+Every number in this document comes from building both programs from source in this repository's workflows. The raw output is under `results/`, and each table names the file it comes from.
 
-**Karşılaştırılanlar**
+**What is compared**
 
-- **hexyl** v0.17.0, commit `8eb6d4771ce1ec7af65d06bd335457783b77d557`, kendi `release` profiliyle (`lto = true`, `codegen-units = 1`) derlendi. Hız ölçümünde aynı profilin taşma denetimi açık bir kopyası da var.
-- **Rattle sürümü**, bu depodaki `rattle/` kodu. İki biçimde derlendi:
-  - **Kanıtsız**: `rattle build --unproved`, geliştirme sırasında kullanılan hızlı derleme. Hiçbir kanıtı denetlemiyor.
-  - **Kanıtlı**: `bazel build //:hexview`, bütün kanıtları denetleyip en hızlı kodu (O3) üreten derleme.
+- **hexyl** v0.17.0, commit `8eb6d4771ce1ec7af65d06bd335457783b77d557`, built with its own `release` profile (`lto = true`, `codegen-units = 1`). The speed tests also include a copy of the same profile with overflow checks turned on.
+- **The Rattle version**, the code in `rattle/` in this repository, built two ways:
+  - **Unproved**: `rattle build --unproved`, the fast build used during development. It checks no proof.
+  - **Proved**: `bazel build //:hexview`, the build that checks every proof and produces optimized code (O3).
 
-Rattle derleyicisi `anthropics/rattle` commit `3237c1496bb7566637d2bacf51c67d8c984d4e56`'ten bu depoda kaynaktan derlendi; nasıl derlendiği [building-rattle.md](building-rattle.md) dosyasında.
+The Rattle compiler was built from source in this repository, from `anthropics/rattle` commit `3237c1496bb7566637d2bacf51c67d8c984d4e56`. How is described in [building-rattle.md](building-rattle.md).
 
-**Makine:** GitHub Actions `ubuntu-24.04` (4 çekirdek, yaklaşık 15 GiB bellek), rustc 1.100.1. Paylaşımlı makineler olduğu için her tablonun ölçümleri aynı makinede, sırayla yapıldı; farklı tablolar farklı makinelerde olabilir. Zamanlamalar kaynaktan derlenmiş hyperfine 1.19.0 ile, bir ısınma turundan sonra 10 ölçümle alındı. Tablolardaki sayı ortanca, parantez içi en küçük ve en büyük değer.
+**Machine:** GitHub Actions `ubuntu-24.04` (4 cores, about 15 GiB of memory), rustc 1.100.1, the version that `rust-toolchain.toml` now pins. The runners are shared, so each table's measurements were taken one after another on one machine; different tables may come from different machines. Timings were taken with hyperfine 1.19.0, built from source, with 10 runs after one warm-up run. Each figure is the median, with the minimum and maximum in brackets.
 
-## Çıktı aynı mı?
+## Is the output the same?
 
-Evet. İki program, `bench/compare.py` ile standart çıktı ve çıkış kodu bayt bayt karşılaştırılarak çalıştırıldı.
+Yes. `bench/compare.py` ran both programs and compared standard output and exit status byte for byte.
 
-| Takım | Durum | Farklı çıktı |
+| Set | Cases | Different output |
 |---|---|---|
-| Sabit takım: `tests/inputs/` altındaki 26 girdi, 23 seçenek kümesi, dosyadan ve standart girdiden | 1.196 | 0 |
-| Rastgele: 100.000 rastgele girdi ve seçenek kümesi (tohum 20261222) | 100.000 | 0 |
+| Fixed suite: the 26 inputs in `tests/inputs/`, 23 option sets, from a file and from standard input | 1,196 | 0 |
+| Random: 100,000 random inputs and option sets (seed 20261222) | 100,000 | 0 |
 
-Aynı iş akışı hexyl'i hexyl'le de karşılaştırıyor; orada da iki takımda fark çıkmadı, yani test düzeni kendiliğinden fark üretmiyor. Test düzeninin gerçek farkları yakaladığını hata deneyleri gösteriyor ([experiments.md](experiments.md)). Desteklenen seçenekler [spec.md](spec.md) dosyasında.
+The same workflow also compares hexyl with itself, and there too both sets show no difference, so the harness doesn't make up differences on its own. The bug-injection experiments show that it does catch real ones ([experiments.md](experiments.md)). The supported options are listed in [spec.md](spec.md).
 
-*Ham çıktı: `results/compare/run-51313579915.log`.*
+*Raw output: `results/compare/run-51313579915.log`.*
 
-## Hız
+## Speed
 
-100 MB'lık üç dosya, `--panels 2 --color always`, çıktı `/dev/null`'a. Her dosyada üç programın bütün çıktısı ayrıca karşılaştırıldı ve aynı çıktı.
+Three 100 MB files, `--panels 2 --color always`, output to `/dev/null`. For each file, the complete output of all three programs was also compared, and it was identical.
 
-| Dosya | hexyl | hexyl, taşma denetimi açık | Rattle, kanıtlı |
+| File | hexyl | hexyl, overflow checks on | Rattle, proved |
 |---|---|---|---|
-| Sıfırlar | 0,043 s (0,043–0,043) | 0,048 s (0,047–0,048) | 0,186 s (0,179–0,190) |
-| Rastgele baytlar | 4,002 s (3,957–4,046) | 4,015 s (3,995–4,036) | 2,073 s (2,068–2,084) |
-| Metin | 2,540 s (2,496–2,619) | 2,480 s (2,467–2,500) | 1,333 s (1,327–1,341) |
+| Zeros | 0.043 s (0.043–0.043) | 0.048 s (0.047–0.048) | 0.186 s (0.179–0.190) |
+| Random bytes | 4.002 s (3.957–4.046) | 4.015 s (3.995–4.036) | 2.073 s (2.068–2.084) |
+| Text | 2.540 s (2.496–2.619) | 2.480 s (2.467–2.500) | 1.333 s (1.327–1.341) |
 
-Rastgele baytlarda Rattle sürümü saniyede yaklaşık 48 MB, hexyl yaklaşık 25 MB işliyor; metinde 75 MB'a karşı 39 MB. Sıfırlarla dolu dosyada ise tersine hexyl dört kattan fazla hızlı. Bu dosyada hexyl ilk satırdan sonra hiçbir şey yazmıyor (tekrarlanan satırlar tek bir `*` satırına iniyor) ve hexyl tekrarı sekiz baytlık sözcükler hâlinde karşılaştırırken Rattle sürümü bayt bayt karşılaştırıyor.
+On random bytes the Rattle version gets through about 48 MB a second and hexyl about 25 MB; on text, 75 MB against 39 MB. On the file of zeros it's the other way round, and hexyl is more than four times faster. There hexyl writes almost nothing after the first line (the repeated lines fold into a single `*` line), and hexyl compares lines eight bytes at a time while the Rattle version compares them one byte at a time.
 
-Bu fark yalnızca derleyiciye bağlanamaz. İki program aynı çıktıyı veriyor ama aynı biçimde yazılmadı: hexyl her bayt için önceden hazırlanmış metin tablolarından okuyor ve `BufWriter` üzerinden yazıyor, Rattle sürümü her baytı doğrudan bir tampona işliyor. hexyl ayrıca Rattle sürümünün desteklemediği seçenekleri de taşıyor. Taşma denetimi hexyl'in hızını ölçülebilir biçimde değiştirmedi.
+The gap can't be put down to the compilers alone. The two programs give the same output but are not written the same way: hexyl looks each byte up in tables of prepared text and writes through a `BufWriter`, while the Rattle version formats each byte straight into a buffer. hexyl also carries options the Rattle version doesn't support. Overflow checks made no measurable difference to hexyl's speed.
 
-*Ham çıktı: `results/measurements/speed-run51313579779.log`.*
+*Raw output: `results/measurements/speed-run51313579779.log`.*
 
-## Dosya boyutu ve bellek
+## File size and memory
 
-| | Dosya | Sembolleri soyulmuş | En yüksek bellek (sıfır / rastgele / metin) |
+| | File | Stripped | Peak memory (zeros / random / text) |
 |---|---|---|---|
-| hexyl | 1.307.608 B | 1.068.072 B | 2.900 / 2.866 / 2.876 KiB |
-| hexyl, taşma denetimi açık | 1.298.552 B | 1.058.784 B | 2.876 / 2.844 / 2.860 KiB |
-| Rattle, kanıtlı | 147.432 B | 133.496 B | 264 / 264 / 264 KiB |
+| hexyl | 1,307,608 B | 1,068,072 B | 2,900 / 2,866 / 2,876 KiB |
+| hexyl, overflow checks on | 1,298,552 B | 1,058,784 B | 2,876 / 2,844 / 2,860 KiB |
+| Rattle, proved | 147,432 B | 133,496 B | 264 / 264 / 264 KiB |
 
-Bellek, GNU time'ın verdiği en yüksek yerleşik bellek (`%M`), 10 çalıştırmanın ortancası. GNU time aynı makinede `true` için 1.324 KiB gösterdi; bu, C kütüphanesine bağlı en küçük bir programın değeri. Rattle'ın Bazel kuralları, yabancı kod çağırmayan bir programı C kütüphanesi olmadan başlatıyor; Rattle sürümünün değerinin hexyl'inkinin onda biri kadar olmasının büyük kısmı buradan geliyor olmalı. hexyl'in boyutunda clap (komut satırı ayrıştırıcısı) ve Rattle sürümünde olmayan özellikler de var.
+Memory is the peak resident set size reported by GNU time (`%M`), the median of 10 runs. On the same machine GNU time reported 1,324 KiB for `true`, which is about what the smallest program linked against the C library needs. Rattle's Bazel rules start a program that calls no foreign code without the C library, and that is likely most of the reason the Rattle version needs a tenth of hexyl's memory. hexyl's size also includes clap (its command-line parser) and features the Rattle version doesn't have.
 
-*Ham çıktı: `results/measurements/speed-run51313579779.log`.*
+*Raw output: `results/measurements/speed-run51313579779.log`.*
 
-## Derleme süresi
+## Build time
 
-Hata ayıklama derlemesi, önceki her şey silindikten sonra:
+Debug builds, after removing everything built before:
 
-| | Süre |
+| | Time |
 |---|---|
-| hexyl, bağımlılıklarıyla, hata ayıklama bilgisi açık | 5,836 s (5,725–5,905) |
-| hexyl, bağımlılıklarıyla, hata ayıklama bilgisi kapalı | 5,321 s (5,262–5,399) |
-| hexyl, yalnızca kendi crate'i, hata ayıklama bilgisi açık | 0,774 s (0,767–0,783) |
-| hexyl, yalnızca kendi crate'i, hata ayıklama bilgisi kapalı | 0,608 s (0,601–0,612) |
-| Rattle'ın standart kütüphanesinin kodu (`bazel clean` sonrası) | 7,477 s (7,019–8,552) |
-| Rattle sürümü, yalnızca kendi crate'i, kanıtsız | 0,021 s (0,019–0,022) |
-| Rattle sürümü, kanıtlı, Bazel önbelleği boşken (standart kütüphanenin kanıtları dahil, tek ölçüm) | 628 s |
+| hexyl with its dependencies, debug info on | 5.836 s (5.725–5.905) |
+| hexyl with its dependencies, debug info off | 5.321 s (5.262–5.399) |
+| hexyl's own crate only, debug info on | 0.774 s (0.767–0.783) |
+| hexyl's own crate only, debug info off | 0.608 s (0.601–0.612) |
+| Rattle's standard library code (after `bazel clean`) | 7.477 s (7.019–8.552) |
+| The Rattle version's own crate only, unproved | 0.021 s (0.019–0.022) |
+| The Rattle version, proved, with an empty Bazel cache (including the standard library's proofs, one run) | 628 s |
 
-Yalnızca kendi crate'leri karşılaştırıldığında Rattle'ın kanıtsız derlemesi hexyl'inkinden 30 ile 38 kat hızlı. Rattle'ın standart kütüphanesi ilk derlemede bir kez kanıtlanıyor ve sonra önbellekten geliyor.
+Comparing their own crates only, Rattle's unproved build is 30 to 38 times faster than hexyl's. Rattle's standard library is proved once, on the first build, and comes from the cache after that.
 
-*Ham çıktılar: `results/measurements/builds-run51313579779.log`, `results/proofs/prove-run51313579956.log`.*
+*Raw output: `results/measurements/builds-run51313579779.log`, `results/proofs/prove-run51313579956.log`.*
 
-## Tek satırlık bir değişiklikten sonra
+## After a one-line edit
 
-Üç tür değişiklik iki programda da aynı biçimde yapıldı: bir sabitin değeri, bir fonksiyonun gövdesi ve bir fonksiyonun imzası (yeni, kullanılmayan bir parametre ve çağrı yerleri). Her ölçümde değer değiştirildi, böylece hiçbir araç önceki sonucu yeniden kullanamadı. Değişikliklerin yeri ve biçimi `bench/edit.py` dosyasında. Kanıtsız derlemenin son çıktısı her türden sonra 26 test girdisinde hexyl'le karşılaştırıldı ve aynı çıktı.
+Three kinds of edit were made the same way in both programs: the value of a constant, the body of a function, and the signature of a function (a new, unused parameter and its call sites). Each run used a new value, so no tool could reuse an earlier result. Where and how the edits are made is in `bench/edit.py`. After each kind of edit, the unproved build's output was compared with hexyl's on the 26 test inputs, and it was the same.
 
-| | Sabit | Gövde | İmza |
+| | Constant | Body | Signature |
 |---|---|---|---|
-| hexyl (`cargo build`) | 0,786 s | 0,785 s | 0,781 s |
-| Rattle, kanıtsız | 0,020 s | 0,020 s | 0,020 s |
-| Rattle, bütün kanıtlar yeniden denetlenerek | 13,68 s (13,45–13,83) | 13,67 s (13,40–14,06) | 13,62 s (13,37–13,94) |
+| hexyl (`cargo build`) | 0.786 s | 0.785 s | 0.781 s |
+| Rattle, unproved | 0.020 s | 0.020 s | 0.020 s |
+| Rattle, checking every proof again | 13.68 s (13.45–13.83) | 13.67 s (13.40–14.06) | 13.62 s (13.37–13.94) |
 
-Kanıtsız Rattle derlemesi her değişiklikte 100 ms'nin çok altında kalıyor. Kanıtlı derleme ise crate'in bütün kanıtlarını yeniden denetlediği için değişikliğin türünden bağımsız olarak yaklaşık 14 saniye sürüyor.
+The unproved Rattle build stays far below 100 ms for every edit. The proved build checks all of the crate's proofs again, so it takes about 14 seconds whatever the edit.
 
-İlk denemede sabit olarak okuma tamponunun boyutu `CHUNK` seçilmişti. Onu küçültmek çıktıyı değiştirmediği hâlde bellek güvenliği kanıtını kırdı, çünkü bir tür değişmezi tampon boyutunu sabitin adıyla değil `8192` sayısıyla anıyor ([findings.md](findings.md), R-002). Ölçümde bu yüzden `--skip` ve `--length`'in kabul ettiği en büyük sayı değiştirildi.
+The first attempt used the read buffer's size, `CHUNK`, as the constant. Making it smaller doesn't change the output, but it broke the memory-safety proof, because a type invariant names the buffer size as the number `8192` rather than by the constant's name ([findings.md](findings.md), R-002). So the measurement changes the largest number `--skip` and `--length` accept instead.
 
-*Ham çıktılar: `results/measurements/builds-run51313579779.log`, `results/measurements/proofs-run51313579779.log`.*
+*Raw output: `results/measurements/builds-run51313579779.log`, `results/measurements/proofs-run51313579779.log`.*
 
-## Kod büyüklüğü
+## Code size
 
-Boş satırlar ve yorumlar sayılmadı. Sayım `bench/count_lines.py` ile yapıldı; çıktısı `results/line-counts.txt` dosyasında.
+Blank lines and comments are not counted. The counts come from `bench/count_lines.py`, whose output is in `results/line-counts.txt`.
 
-| | Satır |
+| | Lines |
 |---|---|
-| hexyl: `src/lib.rs` (testlerden önce), `src/main.rs`, `src/input.rs`, `src/colors.rs` | 1.584 |
-| Rattle sürümü: `rattle/src/`, sözleşmeler hariç | 997 |
-| Rattle sürümünün sözleşmeleri, tanımları ve kanıtları | 1.616 |
+| hexyl: `src/lib.rs` (up to its tests), `src/main.rs`, `src/input.rs`, `src/colors.rs` | 1,584 |
+| The Rattle version: `rattle/src/`, without contracts | 997 |
+| The Rattle version's contracts, definitions and proofs | 1,616 |
 
-hexyl'in kodu Rattle sürümünün desteklemediği seçenekleri (başka tabanlar ve karakter tabloları, gruplama, bayt sırası, C dizisi biçiminde çıktı) ve clap'in yapılandırmasını da taşıdığı için bu karşılaştırma kaba bir ölçü. Kanıtlarla ilgili satırların dökümü [proofs.md](proofs.md) dosyasında.
+hexyl's code also carries options the Rattle version doesn't support (other bases and character tables, grouping, byte order, output as a C array) and clap's configuration, so this is a rough comparison. The breakdown of the proof lines is in [proofs.md](proofs.md).

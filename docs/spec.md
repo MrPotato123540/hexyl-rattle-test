@@ -1,37 +1,37 @@
-# Rattle sürümü neyi yapıyor
+# What the Rattle version does
 
-Başvuru programı hexyl v0.17.0 (etiket `v0.17.0`, commit `8eb6d4771ce1ec7af65d06bd335457783b77d557`).
+The reference program is hexyl v0.17.0 (tag `v0.17.0`, commit `8eb6d4771ce1ec7af65d06bd335457783b77d557`).
 
-Bu belge, Rattle ile sıfırdan yazılan sürümün neyi yaptığını ve neyi yapmadığını tanımlar. Doğruluğun ölçütü tektir: aynı girdi ve aynı seçeneklerle Rattle sürümünün standart çıktısı ve çıkış kodu, hexyl v0.17.0'ınkiyle bayt bayt aynı olmalıdır. Bu belgedeki bütün örnek çıktılar hexyl'in kendisinden alındı; belge ile hexyl çelişirse hexyl haklıdır ve belge düzeltilir. hexyl'de bir hata bulunursa Rattle sürümü onu da aynen yapar, hata ise [findings.md](findings.md) dosyasına yazılır.
+This document defines what the version written from scratch in Rattle does and what it doesn't. There is one measure of correctness: for the same input and the same options, the Rattle version's standard output and exit status must be byte-for-byte identical to hexyl v0.17.0's. Every sample output in this document was taken from hexyl itself. Where the document and hexyl disagree, hexyl is right and the document gets fixed. Where hexyl has a bug, the Rattle version reproduces it, and the bug is recorded in [findings.md](findings.md).
 
-## 1. Desteklenen seçenekler
+## 1. Supported options
 
-Rattle sürümü, hexyl'in seçeneklerinden yalnızca aşağıdakileri tanır. Her seçeneğin hexyl'deki bütün yazılışları desteklenir: `--skip 5`, `--skip=5`, `-s 5` ve `-s5` aynı anlama gelir. Seçeneklerin sırası önemli değildir.
+The Rattle version accepts only the following hexyl options. Every spelling hexyl accepts for them is supported: `--skip 5`, `--skip=5`, `-s 5` and `-s5` mean the same. The order of the options doesn't matter.
 
-| Seçenek | Anlamı | Değerler |
+| Option | Meaning | Values |
 |---|---|---|
-| `FILE` | Okunacak dosya. Verilmezse ya da `-` verilirse standart girdi okunur. | yol |
-| `--panels N` | Satırdaki 8 baytlık hex paneli sayısı. Satır başına 8×N bayt gösterilir. | 1 ve üstü tamsayı |
-| `--color WHEN` | Renkli çıktı. | `always`, `never` |
-| `--border STYLE` | Kenarlık biçimi. | `unicode`, `ascii`, `none` |
-| `-P`, `--no-position` | Konum sütununu gizler. | |
-| `--no-characters` | Karakter panelini gizler. | |
-| `-p`, `--plain` | Sade çıktı (aşağıda 5. bölüm). | |
-| `-v`, `--no-squeezing` | Tekrarlanan satırları sıkıştırmaz. | |
-| `-s N`, `--skip N` | Girdinin ilk N baytını atlar. | onluk tamsayı |
-| `-n N`, `--length N` | En fazla N bayt gösterir. | onluk tamsayı |
+| `FILE` | The file to read. Without it, or with `-`, standard input is read. | path |
+| `--panels N` | The number of 8-byte hex panels on a line. Each line shows 8×N bytes. | integer, 1 or more |
+| `--color WHEN` | Coloured output. | `always`, `never` |
+| `--border STYLE` | Border style. | `unicode`, `ascii`, `none` |
+| `-P`, `--no-position` | Hides the position column. | |
+| `--no-characters` | Hides the character panels. | |
+| `-p`, `--plain` | Plain output (section 5 below). | |
+| `-v`, `--no-squeezing` | Doesn't fold repeated lines. | |
+| `-s N`, `--skip N` | Skips the first N bytes of the input. | decimal integer |
+| `-n N`, `--length N` | Shows at most N bytes. | decimal integer |
 
-Test düzeni her çalıştırmada `--panels` ve `--color` değerlerini açıkça verir. Bu yüzden Rattle sürümünün terminal genişliğine ya da terminalin renk desteğine bakması gerekmez; varsayılanlar 10. bölümde belgelendi ama ölçülmüyor.
+The test harness always passes `--panels` and `--color` explicitly, so the Rattle version never needs to look at the terminal's width or colour support. The defaults are recorded in section 10 but not tested.
 
-## 2. Desteklenmeyenler
+## 2. Not supported
 
-Şunlar Rattle sürümünün kapsamı dışındadır ve test edilmez: `--color auto`, `--color force`; `--panels auto`; `--character-table` seçeneğinin `default` dışındaki değerleri (ASCII, CP437, CP1047 ve codepage tabloları); `-o`/`--display-offset`; `--block-size`; `-g`/`--group-size`; `--endianness`, `-e`; `-b`/`--base`; `--terminal-width`; `-i`/`--include`; `--completion`; `--color-scheme`; `--help` ve `--version`. `--skip` ve `--length` için birimli (`5kiB`), onaltılık (`0x10`), negatif (`-5`, `--skip=-5`) ve blok sayılı yazılışlar da kapsam dışıdır.
+These are outside the Rattle version's scope and are not tested: `--color auto`, `--color force`; `--panels auto`; values of `--character-table` other than `default` (the ASCII, CP437, CP1047 and codepage tables); `-o`/`--display-offset`; `--block-size`; `-g`/`--group-size`; `--endianness`, `-e`; `-b`/`--base`; `--terminal-width`; `-i`/`--include`; `--completion`; `--color-scheme`; `--help` and `--version`. For `--skip` and `--length`, spellings with units (`5kiB`), hexadecimal (`0x10`), negative values (`-5`, `--skip=-5`) and block counts are out of scope too.
 
-Geçersiz argümanlar da kapsam dışıdır. hexyl bunlarda clap kütüphanesinin uzun hata metinlerini yazar ve 1 ya da 2 koduyla çıkar; Rattle sürümünün bu metinleri taklit etmesi beklenmez. Örneğin `--panels 0` için hexyl `failed to parse --panels arg "0" as unsigned nonzero integer` yazıp 1 ile, `-s -5` için `unexpected argument '-5' found` yazıp 2 ile çıkar. Okunamayan dosya ve `HEXYL_COLOR_*` ortam değişkenleri de kapsam dışıdır.
+Invalid arguments are out of scope as well. For those, hexyl prints the clap library's long error messages and exits with status 1 or 2, and the Rattle version is not expected to imitate them. For example, for `--panels 0` hexyl prints `failed to parse --panels arg "0" as unsigned nonzero integer` and exits with 1, and for `-s -5` it prints `unexpected argument '-5' found` and exits with 2. Unreadable files and the `HEXYL_COLOR_*` environment variables are out of scope too.
 
-## 3. Satırın yapısı
+## 3. The layout of a line
 
-Her çıktı satırı, solda isteğe bağlı bir konum sütunu, ortada N tane hex paneli ve sağda isteğe bağlı N tane karakter paneli taşır. Kenarlık açıkken bunların üstünde bir başlık, altında bir taban çizgisi bulunur.
+Each output line has an optional position column on the left, N hex panels in the middle and, optionally, N character panels on the right. With a border, a header line sits above them and a footer line below.
 
 ```
 $ hexyl --panels 2 --color never len017.bin
@@ -41,34 +41,34 @@ $ hexyl --panels 2 --color never len017.bin
 └────────┴─────────────────────────┴─────────────────────────┴────────┴────────┘
 ```
 
-**Konum sütunu.** Satırın ilk baytının girdideki sırası, küçük harfli onaltılık olarak yazılır. Değer büyük-endian baytlara ayrılır ve baştaki sıfır baytlar atlanır, ama en az 4 bayt kalır; bu yüzden konum en az 8 hane, gerekirse 10, 12 ve daha fazla hane olur. Başlık ve taban her zaman 8 karakterlik bir sütun çizer; konum 8 haneyi aşınca yalnızca o satır kayar ([findings.md](findings.md), B-001):
+**Position column.** The offset of the line's first byte in the input, in lower-case hexadecimal. The value is split into big-endian bytes and leading zero bytes are dropped, keeping at least 4, so the position has at least 8 digits, and 10, 12 or more when needed. The header and footer always draw an 8-character column, so once the position passes 8 digits, only that line shifts ([findings.md](findings.md), B-001):
 
 ```
-$ hexyl --panels 1 --color never -s 4294967296 sparse.bin   # 4.294.967.300 baytlık seyrek dosya
+$ hexyl --panels 1 --color never -s 4294967296 sparse.bin   # a sparse file of 4,294,967,300 bytes
 ┌────────┬─────────────────────────┬────────┐
 │0100000000│ 00 00 00 00             │⋄⋄⋄⋄    │
 └────────┴─────────────────────────┴────────┘
 ```
 
-**Hex paneli.** Her panel 25 karakter genişliğindedir: bir boşluk, ardından 8 hücre. Her hücre iki küçük harfli onaltılık hanedir ve hücreler arasında birer boşluk vardır; son hücreden sonra da bir boşluk gelir. Girdi bittiği için boş kalan hücreler iki boşlukla doldurulur.
+**Hex panel.** Each panel is 25 characters wide: a space, then 8 cells. Each cell is two lower-case hex digits, with a space between cells and one more after the last. Cells left empty because the input ended are filled with two spaces.
 
-**Karakter paneli.** Her panel 8 karakterdir; her bayt bir karakterle gösterilir, boş kalan yerler boşluktur.
+**Character panel.** Each panel is 8 characters. Each byte is shown as one character, and empty places are spaces.
 
-**Ayırıcılar.** Satır dış ayırıcıyla başlar ve biter; konum sütunu ile ilk hex paneli arasında ve son hex paneli ile ilk karakter paneli arasında da dış ayırıcı vardır. Aynı türden paneller arasında iç ayırıcı kullanılır.
+**Separators.** A line starts and ends with the outer separator, which also stands between the position column and the first hex panel, and between the last hex panel and the first character panel. Panels of the same kind are separated by the inner separator.
 
-**Başlık ve taban.** Konum sütunu görünüyorsa `sol köşe + 8 yatay çizgi + sütun ayırıcı`, görünmüyorsa yalnızca `sol köşe` yazılır. Sonra (N−1) kez `25 yatay çizgi + sütun ayırıcı` ve bir kez `25 yatay çizgi` gelir. Karakter paneli görünüyorsa `sütun ayırıcı`, (N−1) kez `8 yatay çizgi + sütun ayırıcı` ve bir kez `8 yatay çizgi` eklenir. Satır `sağ köşe` ile biter.
+**Header and footer.** With the position column shown, they start with `left corner + 8 horizontal lines + column separator`, otherwise with the `left corner` alone. Then come (N−1) times `25 horizontal lines + column separator` and once `25 horizontal lines`. With character panels shown, a `column separator`, (N−1) times `8 horizontal lines + column separator` and once `8 horizontal lines` follow. The line ends with the `right corner`.
 
-Çıktı, girdinin hangi parçalar halinde okunduğuna bağlı değildir.
+The output doesn't depend on how the input is split into reads.
 
-## 4. Kenarlıklar
+## 4. Borders
 
-| Öğe | `unicode` | `ascii` | `none` |
+| Element | `unicode` | `ascii` | `none` |
 |---|---|---|---|
-| Başlık köşeleri ve ayırıcı | `┌` `┬` `┐` | `+` `+` `+` | başlık yazılmaz |
-| Taban köşeleri ve ayırıcı | `└` `┴` `┘` | `+` `+` `+` | taban yazılmaz |
-| Yatay çizgi | `─` | `-` | |
-| Dış ayırıcı | `│` | `\|` | boşluk |
-| İç ayırıcı | `┊` | `\|` | boşluk |
+| Header corners and separator | `┌` `┬` `┐` | `+` `+` `+` | no header |
+| Footer corners and separator | `└` `┴` `┘` | `+` `+` `+` | no footer |
+| Horizontal line | `─` | `-` | |
+| Outer separator | `│` | `\|` | space |
+| Inner separator | `┊` | `\|` | space |
 
 ```
 $ hexyl --panels 2 --color never --border ascii len009.bin
@@ -80,11 +80,11 @@ $ hexyl --panels 2 --color never --border none len009.bin
  00000000  64 00 01 48 77 30 0a 80   6c                       d⋄•Hw0_× l        
 ```
 
-`none` ile satırların sonundaki boşluklar da çıktının parçasıdır.
+With `none`, the trailing spaces are part of the output.
 
-## 5. Panelleri gizleme ve sade çıktı
+## 5. Hiding panels, and plain output
 
-`-P` konum sütununu, `--no-characters` karakter panellerini kaldırır. Kaldırılan sütunun ayırıcısı da gider, ama satırın başındaki dış ayırıcı her zaman yazılır.
+`-P` removes the position column and `--no-characters` the character panels. The separator of a removed column goes with it, but the outer separator at the start of the line is always written.
 
 ```
 $ hexyl --panels 2 --color never --no-characters len009.bin
@@ -98,7 +98,7 @@ $ hexyl --panels 3 --color never -P len017.bin
 └─────────────────────────┴─────────────────────────┴─────────────────────────┴────────┴────────┴────────┘
 ```
 
-`-p` hem konum sütununu hem karakter panellerini gizler. Ayrıca `--color` ve `--border` verilmemişse onların varsayılanını `never` ve `none` yapar. `--color` ya da `--border` açıkça verilmişse açık değer geçerlidir; test düzeni `--color` değerini hep verdiği için `-p` ile renkli çıktı da test edilir.
+`-p` hides both the position column and the character panels. It also makes `never` and `none` the defaults for `--color` and `--border` when those aren't given. When `--color` or `--border` is given explicitly, the explicit value wins. Since the test harness always passes `--color`, coloured output with `-p` is tested too.
 
 ```
 $ hexyl --panels 2 --color never -p len017.bin
@@ -106,68 +106,68 @@ $ hexyl --panels 2 --color never -p len017.bin
   7f                                                 
 ```
 
-## 6. Bayt türleri, karakterler ve renkler
+## 6. Byte categories, characters and colours
 
-Her bayt beş türden birine girer. Karakter paneli hexyl'in varsayılan karakter tablosunu kullanır.
+Every byte falls into one of five categories. The character panel uses hexyl's default character table.
 
-| Tür | Hangi baytlar | Karakter | Renk kodu |
+| Category | Bytes | Character | Colour code |
 |---|---|---|---|
-| NULL | `00` | `⋄` | `\x1b[90m` (parlak siyah) |
-| Yazdırılabilir ASCII | `21`–`7e` | baytın kendisi | `\x1b[36m` (camgöbeği) |
-| ASCII boşluk karakterleri | `20`, `09`, `0a`, `0c`, `0d` | `20` için boşluk, ötekiler için `_` | `\x1b[32m` (yeşil) |
-| Öteki ASCII | `01`–`08`, `0b`, `0e`–`1f`, `7f` | `•` | `\x1b[32m` (yeşil) |
-| ASCII dışı | `80`–`ff` | `×` | `\x1b[33m` (sarı) |
+| NULL | `00` | `⋄` | `\x1b[90m` (bright black) |
+| Printable ASCII | `21`–`7e` | the byte itself | `\x1b[36m` (cyan) |
+| ASCII whitespace | `20`, `09`, `0a`, `0c`, `0d` | a space for `20`, `_` for the rest | `\x1b[32m` (green) |
+| Other ASCII | `01`–`08`, `0b`, `0e`–`1f`, `7f` | `•` | `\x1b[32m` (green) |
+| Non-ASCII | `80`–`ff` | `×` | `\x1b[33m` (yellow) |
 
-Konum sütunu ve sıkıştırma satırındaki `*` işareti de `\x1b[90m` rengiyle yazılır. Renk sıfırlama kodu `\x1b[39m` dir. `0b` (dikey sekme) Rust'ın `is_ascii_whitespace` tanımına girmediği için "öteki ASCII" sayılır.
+The position column and the `*` of a folded line are written in `\x1b[90m` as well. The colour reset code is `\x1b[39m`. `0b` (vertical tab) isn't in Rust's `is_ascii_whitespace`, so it counts as "other ASCII".
 
-## 7. Renk kodlarının yazılış kuralı
+## 7. When colour codes are written
 
-Renk açıkken renk kodları şu kurallarla yazılır; renk kapalıyken hiç kaçış dizisi yazılmaz.
+With colour on, colour codes follow these rules. With colour off, no escape sequence is written at all.
 
-1. Konum sütunu açıksa, dış ayırıcıdan sonra `\x1b[90m`, konum haneleri ve `\x1b[39m` yazılır.
-2. `-P` verilmişse bile dış ayırıcıdan sonra `\x1b[90m` yazılır; ardından hane ve sıfırlama kodu gelmez.
-3. Her hex paneli ve her karakter paneli, rengi "henüz yazılmamış" durumdan başlatır. Panel içinde bir baytın rengi, bir önceki baytın renginden farklıysa (ya da panelin ilk baytıysa) renk kodu baytın önüne yazılır; aynıysa yazılmaz. Burada "renk" kodun kendisidir: ASCII boşluk karakterleri ile öteki ASCII baytları aynı `\x1b[32m` kodunu taşıdığı için, bunlar arasında geçerken yeni kod yazılmaz.
-4. Her panelin sonunda, o panelde hiç renk yazılmamış olsa bile `\x1b[39m` yazılır. Hex panelinde bu kod, boş hücrelerin dolgusundan sonra ve paneli kapatan boşluktan önce gelir; karakter panelinde dolgudan sonra gelir.
+1. With the position column shown, the outer separator is followed by `\x1b[90m`, the position digits and `\x1b[39m`.
+2. Even with `-P`, `\x1b[90m` is written after the outer separator, with no digits and no reset code after it.
+3. Every hex panel and every character panel starts with no colour written yet. Within a panel, a byte's colour code is written before it when its colour differs from the previous byte's, or when it is the panel's first byte, and not otherwise. "Colour" here means the code itself: ASCII whitespace and other ASCII bytes share the code `\x1b[32m`, so no new code is written when moving between them.
+4. Each panel ends with `\x1b[39m`, even when no colour was written in it. In a hex panel this code comes after the padding of empty cells and before the space that closes the panel. In a character panel it comes after the padding.
 
-hexyl'in gerçek baytları (`--panels 1 --color always`, başlık ve taban çıkarıldı):
+hexyl's actual bytes (`--panels 1 --color always`, header and footer left out):
 
 ```
 len009.bin:
 '│\x1b[90m00000000\x1b[39m│ \x1b[36m64 \x1b[90m00 \x1b[32m01 \x1b[36m48 77 30 \x1b[32m0a \x1b[33m80\x1b[39m │\x1b[36md\x1b[90m⋄\x1b[32m•\x1b[36mHw0\x1b[32m_\x1b[33m×\x1b[39m│'
 '│\x1b[90m00000008\x1b[39m│ \x1b[36m6c                     \x1b[39m │\x1b[36ml       \x1b[39m│'
 
--P ile squeeze_ends_at_eof.bin (ilk satır):
+squeeze_ends_at_eof.bin with -P (first line):
 '│\x1b[90m \x1b[90m00 00 00 00 00 00 00 00\x1b[39m │\x1b[90m⋄⋄⋄⋄⋄⋄⋄⋄\x1b[39m│'
 ```
 
-İkinci örnekte `\x1b[90m` iki kez görünür: biri 2. kuraldan, öteki hex panelinin 3. kurala göre yeniden yazdığı renkten gelir.
+In the second sample `\x1b[90m` appears twice: once from rule 2, and once because the hex panel writes the colour again under rule 3.
 
-`-p --color always` ile satır yine dış ayırıcının yerini tutan boşlukla başlar ve konum rengi yazılır:
+With `-p --color always`, a line still starts with the space that stands for the outer separator, and the position colour is written:
 
 ```
 ' \x1b[90m \x1b[36m64 \x1b[90m00 \x1b[32m01 \x1b[36m48 77 30 \x1b[32m0a \x1b[33m80\x1b[39m   \x1b[36m6c                     \x1b[39m  '
 ```
 
-## 8. Tekrarlanan satırların sıkıştırılması
+## 8. Folding repeated lines
 
-`-v` verilmemişse hexyl tekrarlanan satırları sıkıştırır. Kurallar:
+Without `-v`, hexyl folds repeated lines (hexyl calls this squeezing). The rules:
 
-1. Sıkıştırma yalnızca bütün baytları aynı değerde olan tam bir satıra uygulanır. Aynı içeriği tekrarlayan ama birden fazla bayt değeri taşıyan satırlar (örneğin `ABAB...`) sıkıştırılmaz.
-2. Böyle bir satırın ilki normal yazılır. Hemen ardından aynı satır gelirse onun yerine bir `*` satırı yazılır. Daha sonra gelen aynı satırlar hiç yazılmaz.
-3. `*` satırında konum sütununun yerine `*` ve 7 boşluk, panellerin yerine boş hücreler yazılır.
-4. Yarım kalan son satır hiçbir zaman sıkıştırılmaz.
-5. Girdi, satırlar atlanırken biterse hexyl bir satır daha yazar: konum sütununda o anki sıra, panellerde boş hücreler bulunur.
-6. `-P` ile `*` işareti ilk hex panelinin ilk hücresine geçer: hücre, boşluk ve iki hane yerine `*` ve iki boşluk olur. 5. kuraldaki son satırda da bu hücre `*` gösterir.
+1. Folding applies only to a full line whose bytes all have the same value. Repeated lines holding more than one byte value (such as `ABAB...`) are not folded.
+2. The first such line is written normally. If the same line follows straight after, a `*` line is written in its place. Further identical lines are not written at all.
+3. A `*` line has `*` and 7 spaces in place of the position, and empty cells in place of the panels.
+4. A last, partial line is never folded.
+5. If the input ends while lines are being left out, hexyl writes one more line, with the current offset in the position column and empty cells in the panels.
+6. With `-P`, the `*` moves into the first cell of the first hex panel: the cell becomes `*` and two spaces instead of a space and two digits. The last line of rule 5 shows `*` in that cell as well.
 
 ```
-$ hexyl --panels 2 --color never squeeze_ends_midline_other.bin   # 48 sıfır bayt + "ABCDE"
+$ hexyl --panels 2 --color never squeeze_ends_midline_other.bin   # 48 zero bytes + "ABCDE"
 ┌────────┬─────────────────────────┬─────────────────────────┬────────┬────────┐
 │00000000│ 00 00 00 00 00 00 00 00 ┊ 00 00 00 00 00 00 00 00 │⋄⋄⋄⋄⋄⋄⋄⋄┊⋄⋄⋄⋄⋄⋄⋄⋄│
 │*       │                         ┊                         │        ┊        │
 │00000030│ 41 42 43 44 45          ┊                         │ABCDE   ┊        │
 └────────┴─────────────────────────┴─────────────────────────┴────────┴────────┘
 
-$ hexyl --panels 2 --color never squeeze_ends_at_eof.bin   # 64 sıfır bayt
+$ hexyl --panels 2 --color never squeeze_ends_at_eof.bin   # 64 zero bytes
 ┌────────┬─────────────────────────┬─────────────────────────┬────────┬────────┐
 │00000000│ 00 00 00 00 00 00 00 00 ┊ 00 00 00 00 00 00 00 00 │⋄⋄⋄⋄⋄⋄⋄⋄┊⋄⋄⋄⋄⋄⋄⋄⋄│
 │*       │                         ┊                         │        ┊        │
@@ -181,7 +181,7 @@ $ hexyl --panels 2 --color never -P squeeze_ends_at_eof.bin
 │*                        ┊                         │        ┊        │
 └─────────────────────────┴─────────────────────────┴────────┴────────┘
 
-$ hexyl --panels 2 --color never squeeze_ends_midline_same.bin   # 53 sıfır bayt
+$ hexyl --panels 2 --color never squeeze_ends_midline_same.bin   # 53 zero bytes
 ┌────────┬─────────────────────────┬─────────────────────────┬────────┬────────┐
 │00000000│ 00 00 00 00 00 00 00 00 ┊ 00 00 00 00 00 00 00 00 │⋄⋄⋄⋄⋄⋄⋄⋄┊⋄⋄⋄⋄⋄⋄⋄⋄│
 │*       │                         ┊                         │        ┊        │
@@ -189,18 +189,18 @@ $ hexyl --panels 2 --color never squeeze_ends_midline_same.bin   # 53 sıfır ba
 └────────┴─────────────────────────┴─────────────────────────┴────────┴────────┘
 ```
 
-Renk açıkken `*` satırının baytları şöyledir (`--panels 1`):
+With colour on, the bytes of a `*` line are (`--panels 1`):
 
 ```
-'│\x1b[90m*\x1b[39m       │                        \x1b[39m │        \x1b[39m│'      (konum sütunu açık)
-'│\x1b[90m\x1b[90m*\x1b[39m                       \x1b[39m │        \x1b[39m│'      (-P ile)
+'│\x1b[90m*\x1b[39m       │                        \x1b[39m │        \x1b[39m│'      (position column shown)
+'│\x1b[90m\x1b[90m*\x1b[39m                       \x1b[39m │        \x1b[39m│'      (with -P)
 ```
 
-## 9. Boş girdi: "No content"
+## 9. Empty input: "No content"
 
-Gösterilecek hiç bayt yoksa (boş dosya, `--length 0`, girdinin sonunu aşan `--skip`) hexyl başlığı ve tabanı normal yazar, arada tek bir "No content" satırı yazar. Bu satır hexyl'in bilinen bir tuhaflığını taşır: kenarlık biçimi ne olursa olsun `│` karakteri sabit yazılmıştır ve genişlikler panel sayısına göre değişmez.
+When there is no byte to show (an empty file, `--length 0`, or `--skip` past the end), hexyl writes the header and footer as usual, with a single "No content" line between them. This line has a known hexyl quirk: the `│` character is hard-coded whatever the border style, and the widths don't follow the number of panels.
 
-Satır şöyle kurulur: konum sütunu açıksa `│` ve 8 boşluk; sonra `│`, ` No content` yazısı 24 karaktere tamamlanarak, `│`, 25 boşluk ve `│`; karakter paneli açıksa ayrıca 8 boşluk, `│`, 8 boşluk ve `│`. Renk açık olsa bile bu satırda kaçış dizisi yoktur.
+The line is built like this: with the position column shown, `│` and 8 spaces; then `│`, the text ` No content` padded to 24 characters, `│`, 25 spaces and `│`; with character panels shown, also 8 spaces, `│`, 8 spaces and `│`. Even with colour on, this line has no escape sequence.
 
 ```
 $ hexyl --panels 2 --color never empty.bin
@@ -222,9 +222,9 @@ $ hexyl --panels 2 --color never -p empty.bin
 │ No content              │                         │
 ```
 
-## 10. `--skip`, `--length` ve varsayılanlar
+## 10. `--skip`, `--length` and the defaults
 
-`--length N` girdiyi en fazla N baytla sınırlar. `--skip N` girdinin ilk N baytını atlar ve konum sütunu atlanan bayt sayısından başlar:
+`--length N` limits the input to at most N bytes. `--skip N` skips the first N bytes of the input, and the position column starts at the number of bytes skipped:
 
 ```
 $ hexyl --panels 2 --color never -s 3 -n 5 len033.bin
@@ -233,17 +233,17 @@ $ hexyl --panels 2 --color never -s 3 -n 5 len033.bin
 └────────┴─────────────────────────┴─────────────────────────┴────────┴────────┘
 ```
 
-Dosyada hexyl `--skip` için dosyayı ileri sarar, standart girdide ise baytları okuyup atar. Bu fark yalnızca atlanan değer girdiden uzunsa ortaya çıkabilir, ama o durumda gösterilecek bayt kalmadığı için iki yol da "No content" satırını yazar ve çıktılar aynıdır. `-s 30 len033.bin` hem dosyadan hem standart girdiden `0000001e` konumundan başlayan aynı çıktıyı, `-s 40` ise her ikisinde de "No content" verir.
+For a file, hexyl implements `--skip` by seeking; for standard input it reads the bytes and drops them. The difference could only show when the skip is longer than the input, but then there is no byte left to show, so both paths write the "No content" line and the outputs are the same. `-s 30 len033.bin` gives the same output starting at `0000001e` from a file and from standard input, and `-s 40` gives "No content" in both.
 
-Varsayılanlar (test düzeni kullanmasa da kayıt için): renk `NO_COLOR` tanımlı değilse `always`, kenarlık `unicode`, panel sayısı terminal genişliğine göre en fazla 2; standart çıktı terminal değilse 2.
+The defaults, for the record although the harness doesn't use them: colour `always` unless `NO_COLOR` is set, border `unicode`, and at most 2 panels depending on the terminal's width, or 2 when standard output isn't a terminal.
 
-## 11. Test düzeni
+## 11. The test harness
 
-Karşılaştırma `bench/compare.py` ile yapılır ve Rattle sürümünün aşağıdaki iki koşulu geçmesi gerekir.
+`bench/compare.py` runs the comparison, and the Rattle version has to pass both of these.
 
-- **Sabit takım (`suite`):** `bench/gen_inputs.py` ile üretilen 26 girdi (`tests/inputs/`), 23 seçenek kümesiyle, hem dosyadan hem standart girdiden çalıştırılır: 1.196 durum.
-- **Rastgele karşılaştırma (`fuzz`):** sabit tohumla üretilen rastgele girdi ve seçenek çiftleri. Seçenekler her zaman `--panels` (1, 2, 3, 4, 5, 8) ve `--color` (`always`, `never`) içerir; kenarlık, `-P`, `--no-characters`, `-p`, `-v`, `--skip` ve `--length` rastgele eklenir, yazılışları ve sıraları karıştırılır, girdi dosyadan ya da standart girdiden verilir.
+- **Fixed suite (`suite`):** the 26 inputs made by `bench/gen_inputs.py` (`tests/inputs/`), run with 23 option sets, from a file and from standard input: 1,196 cases.
+- **Random comparison (`fuzz`):** random pairs of input and options from a fixed seed. The options always include `--panels` (1, 2, 3, 4, 5, 8) and `--color` (`always`, `never`); the border, `-P`, `--no-characters`, `-p`, `-v`, `--skip` and `--length` are added at random, with shuffled spellings and order, and the input comes from a file or from standard input.
 
-Her çalıştırmada ortamdan `NO_COLOR` ve `HEXYL_COLOR_*` silinir, `LC_ALL=C` konur. Standart çıktı ve çıkış kodu karşılaştırılır.
+Every run clears `NO_COLOR` and `HEXYL_COLOR_*` from the environment and sets `LC_ALL=C`. Standard output and exit status are compared.
 
-Test düzeni önce hexyl'in kendisine karşı denenir: `.github/workflows/compare.yml` her çalıştığında hexyl'i hexyl ile de karşılaştırır ve iki takımda da fark çıkmaması gerekir. Son sonuçlar [comparison.md](comparison.md) dosyasında.
+The harness is first checked against hexyl itself: every run of `.github/workflows/compare.yml` also compares hexyl with hexyl, and both sets must show no difference. The latest results are in [comparison.md](comparison.md).

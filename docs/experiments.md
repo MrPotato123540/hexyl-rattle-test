@@ -1,109 +1,121 @@
-# Hata ekleme deneyleri
+# Bug-injection experiments
 
-Bir kanıtın değeri, neyi yakalayıp neyi kaçırdığıyla ölçülür. Bu deneylerde iki programa bilerek hata eklendi, çıktıyı değiştirmeyen düzenlemeler yapıldı ve Rattle sürümünün sözleşmeleri zayıflatıldı. Her değişiklikten sonra hangi denetimin durduğuna bakıldı.
+A proof is worth what it catches and what it misses. In these experiments bugs were put into both programs on purpose, edits that don't change the output were made, and the Rattle version's contracts were weakened. After each change, the question was which check stopped it.
 
-Bütün sayılar `.github/workflows/experiments.yml` iş akışının 51313579913 numaralı çalıştırmasından. Her değişikliğin günlüğü `results/experiments/` altında kendi adıyla duruyor; `summary.json` hepsini tek dosyada topluyor.
+Every number comes from run 51313579913 of the `.github/workflows/experiments.yml` workflow. Each change's log is under `results/experiments/` under its own name, and `summary.json` gathers them in one file. A second run on a later commit (51319779834) gave identical results.
 
-## Düzen
+## Set-up
 
-Her değişiklik `bench/mutations/` altında bir yama dosyası. İş akışı her yamayı ayrı bir işte, temiz bir kopyaya uyguluyor; bu yüzden hatalı kod hiçbir dala girmiyor. Bir işte şunlar yapılıyor:
+Each change is a patch file under `bench/mutations/`. The workflow applies each patch to a clean copy in a job of its own, so no broken code ever lands on a branch. A job does this:
 
-- **Rattle tarafı:** Yama `rattle/` koduna uygulanıyor. Program kanıtsız derleniyor ve ayrıca bütün kanıtlarıyla derleniyor (`bazel build //:hexview`).
-- **hexyl tarafı:** Aynı anlamdaki yama hexyl v0.17.0'ın kendi kaynağına uygulanıyor. hexyl derleniyor ve kendi testleri çalıştırılıyor: 10 kütüphane testi (`cargo test --lib`), 5 program testi (`--bins`) ve 41 entegrasyon testi.
-- **Karşılaştırma:** Değişen her program, değiştirilmemiş hexyl ile sabit takımda (1.196 durum), 100.000 rastgele durumda (her işte aynı tohum, aynı durumlar) ve değişikliği gösteren tek bir örnek girdide (`bench/mutations/demos.json`) karşılaştırılıyor.
+- **Rattle side:** the patch is applied to `rattle/`. The program is built unproved, and also with all its proofs (`bazel build //:hexview`).
+- **hexyl side:** a patch with the same meaning is applied to hexyl v0.17.0's own source. hexyl is built and its own tests are run: 10 library tests (`cargo test --lib`), 5 binary tests (`--bins`) and 41 integration tests.
+- **Comparison:** each changed program is compared with unchanged hexyl on the fixed suite (1,196 cases), on 100,000 random cases (the same seed, so the same cases, in every job), and on one sample input that shows the change (`bench/mutations/demos.json`).
 
-Testler, sözleşmeler ve tanımlar, hiçbir yama yazılmadan önce `dd6c033` commit'inde donduruldu ve deneyler boyunca değiştirilmedi.
+The tests, contracts and definitions were frozen at commit `dd6c033` before any patch was written, and didn't change during the experiments.
 
-Bir kanıtın kırılması tek başına "hata yakalandı" sayılmadı. Kanıt, kod sözleşmeye uymadığı için de kırılabilir. Bu yüzden her hata için çıktının gerçekten bozulduğu bir örnek girdiyle gösterildi ve kanıtın durduğu hedef hatanın anlamıyla eşleştirildi.
+A broken proof alone wasn't counted as "bug caught". A proof can also break because the code no longer fits its contract for some other reason. So for each bug, a sample input shows that the output really is wrong, and the goal where the proof stopped was matched against what the bug means.
 
-## Eklenen hatalar
+## Injected bugs
 
-On iki hatanın her biri iki programa aynı anlamla eklendi. `--length` hatası iki biçimde yazıldı (H10 ve H10w); nedeni aşağıda.
+Each of twelve bugs was put into both programs with the same meaning. The `--length` bug was written two ways (H10 and H10w), for the reason given below.
 
-| | Hata |
+| | Bug |
 |---|---|
-| H1 | Son yarım satırı basmamak |
-| H2 | Bir satırdaki 8. ve 9. baytın yerini değiştirmek |
-| H3 | Onaltılık yazımda `9`/`a` sınırını bir kaydırmak (on, `a` yerine `:` olarak yazılıyor) |
-| H4 | Konumu her satırda bir eksik artırmak |
-| H5 | Tek bir bayt değeriyle dolu olmayan bir satırın da kısaltmayı başlatması |
-| H6 | Kısaltma bittikten sonraki ilk satırı atlamak |
-| H7 | Kısaltma dosya sonunda bittiğinde son konum satırını basmamak |
-| H8 | `0x1B` (ESC) baytını karakter sütununa olduğu gibi yazmak |
-| H9 | `0x7F` baytını yazdırılabilir saymak |
-| H10 | `--length`'te bir bayt fazla okumak, `length + 1` olarak |
-| H10w | Aynısı, taşmayan `wrapping_add(1)` ile |
-| H11 | Satır tamponunun bir bayt ötesine erişmek |
-| H12 | NULL ve ASCII dışı baytların renklerini değiştirmek |
+| H1 | The last, partial line is not printed |
+| H2 | The 8th and 9th bytes of a line swap places |
+| H3 | The `9`/`a` boundary of hex digits moves by one (ten is written as `:` instead of `a`) |
+| H4 | The position grows by one too few on each line |
+| H5 | A line not filled with a single byte value can also start a fold |
+| H6 | The first line after a fold is left out |
+| H7 | When the input ends inside a fold, the last position line is not printed |
+| H8 | The byte `0x1B` (ESC) is written to the character column as it is |
+| H9 | The byte `0x7F` counts as printable |
+| H10 | `--length` reads one byte too many, written as `length + 1` |
+| H10w | The same, written as `wrapping_add(1)`, which can't overflow |
+| H11 | An access one byte past the end of the line buffer |
+| H12 | The colours of NULL and non-ASCII bytes are swapped |
 
-Hiçbirini derleyici yakalamadı: on üç yamanın hepsi iki dilde de sorunsuz derlendi.
+No compiler caught any of them: all thirteen patches built without complaint in both languages.
 
-| | hexyl'in kendi testleri (kırılan) | Rastgele karşılaştırma, hexyl'e eklenmiş hâli | Rastgele karşılaştırma, Rattle'a eklenmiş hâli | Sabit takım, Rattle | Rattle kanıtı | Kanıtın durduğu yer |
+| | hexyl's own tests (failing) | Random comparison, bug in hexyl | Random comparison, bug in Rattle | Fixed suite, Rattle | Rattle proof | Where the proof stopped |
 |---|---|---|---|---|---|---|
-| H1 | 7 kütüphane, 10 entegrasyon | 78.141 | 78.141 | 668 | Durdurdu | `push_end`: çıktı `finish` tanımına eşit değil |
-| H2 | 2 kütüphane, 20 entegrasyon | 46.520 | 46.520 | 476 | Durdurdu | `cell_at`: gösterilen bayt `byte_at` tanımına eşit değil |
-| H3 | 1 kütüphane, 22 entegrasyon | 61.763 | 61.763 | 572 | Durdurdu | `hex_digit`: basamak tanıma eşit değil |
-| H4 | 6 kütüphane, 7 entegrasyon | 40.846 | 40.846 | 566 | Durdurdu | `push_full_line`: iki dalda yeni konum |
-| H5 | 6 entegrasyon | 1.689 | 1.689 | **0** | Durdurdu | `push_full_line`: kısaltma durumu ve baytı |
-| H6 | 10 entegrasyon | 16.902 | 16.902 | 36 | Durdurdu | `push_full_line`: çıktı, kısaltma durumu ve baytı |
-| H7 | 5 entegrasyon | 487 | 487 | 194 | Durdurdu | `push_end`: çıktı `finish` tanımına eşit değil |
-| H8 | **hiçbiri** | 29.044 | 29.044 | 60 | Durdurdu | `push_char`: K3'ün ön koşulu (`safe_byte`) ve `char_of` eşitliği |
-| H9 | 2 entegrasyon | 35.221 | 35.221 | 224 | Durdurdu | `color_of` eşitliği; `push_char`'da K3'ün ön koşulu ve `char_of` eşitliği |
-| H10 | 11 entegrasyon | 19.600 | 19.600 | 122 | Durdurdu, yalnızca taşma yükümlülüğüyle | `run`: `length + 1` taşabilir |
-| H10w | 11 entegrasyon | 19.600 | 19.600 | 122 | **Geçti** | — |
-| H11 | 7 kütüphane, 32 entegrasyon | 82.557 | 57.786 | 782 | Durdurdu | `Source::fill`: dizi sınırı |
-| H12 | 3 entegrasyon | 36.915 | 36.915 | 586 | Durdurdu | `color_of` eşitliği |
+| H1 | 7 library, 10 integration | 78,141 | 78,141 | 668 | Stopped | `push_end`: output differs from the `finish` definition |
+| H2 | 2 library, 20 integration | 46,520 | 46,520 | 476 | Stopped | `cell_at`: the byte shown differs from the `byte_at` definition |
+| H3 | 1 library, 22 integration | 61,763 | 61,763 | 572 | Stopped | `hex_digit`: the digit differs from its definition |
+| H4 | 6 library, 7 integration | 40,846 | 40,846 | 566 | Stopped | `push_full_line`: the new position, in two branches |
+| H5 | 6 integration | 1,689 | 1,689 | **0** | Stopped | `push_full_line`: the folding state and byte |
+| H6 | 10 integration | 16,902 | 16,902 | 36 | Stopped | `push_full_line`: the output, the folding state and byte |
+| H7 | 5 integration | 487 | 487 | 194 | Stopped | `push_end`: output differs from the `finish` definition |
+| H8 | **none** | 29,044 | 29,044 | 60 | Stopped | `push_char`: K3's precondition (`safe_byte`) and the `char_of` equality |
+| H9 | 2 integration | 35,221 | 35,221 | 224 | Stopped | the `color_of` equality; in `push_char`, K3's precondition and the `char_of` equality |
+| H10 | 11 integration | 19,600 | 19,600 | 122 | Stopped, only by the overflow obligation | `run`: `length + 1` can overflow |
+| H10w | 11 integration | 19,600 | 19,600 | 122 | **Passed** | — |
+| H11 | 7 library, 32 integration | 82,557 | 57,786 | 782 | Stopped | `Source::fill`: array bounds |
+| H12 | 3 integration | 36,915 | 36,915 | 586 | Stopped | the `color_of` equality |
 
-Rastgele karşılaştırmanın sayıları 100.000 durumdaki farklı çıktı sayısı. hexyl'in 5 program testi hiçbir hatada kırılmadı; bunlar komut satırı ayrıştırmasını sınıyor.
+The random-comparison figures are the number of the 100,000 cases with different output. hexyl's 5 binary tests failed for none of the bugs; they test command-line parsing.
 
-### Öne çıkanlar
+### What stands out
 
-**Kanıtın kaçırdığı hata (H10w).** `--length` sınırında bir bayt fazla okumak `main.rt` içindeki `run` fonksiyonunda, yani kanıtlanmamış okuma katmanında. Kanıt, `render_bytes`'a verilen baytların doğru çizildiğini söylüyor ama doğru baytların seçildiğini söylemiyor. Hatayı hexyl'in entegrasyon testleri ve iki karşılaştırma yakaladı. Örnek: 32 baytlık bir girdide `-n 10` ile hexyl 10 bayt gösteriyor (`30 … 39`), hatalı Rattle sürümü 11 (`30 … 39 61`).
+**The bug the proofs missed (H10w).** Reading one byte too many at the `--length` limit happens in `run` in `main.rt`, the reading layer that isn't proved. The proof says that the bytes handed to the line functions are drawn correctly, not that the right bytes are handed over (see [proofs.md](proofs.md)). hexyl's integration tests and both comparisons caught it. For example, on a 32-byte input with `-n 10`, hexyl shows 10 bytes (`30 … 39`) and the broken Rattle version shows 11 (`30 … 39 61`).
 
-**Tesadüfen yakalanan hata (H10).** Aynı hata en doğal biçimiyle, `length + 1` olarak yazıldığında kanıt durdu. Ama bunun nedeni anlam değil: Rattle her toplamanın taşmayacağını kanıtlamayı istiyor ve `length` en büyük değerindeyken `length + 1` taşıyor. H10w bu yakalamanın tesadüf olduğunu gösteriyor.
+**A bug caught by chance (H10).** Written the most natural way, as `length + 1`, the same bug was stopped by the proof. But not because of what it means: Rattle asks for a proof that no addition overflows, and `length + 1` overflows when `length` is at its largest value. H10w shows that this catch was luck.
 
-**hexyl'in testlerinin kaçırdığı hata (H8).** ESC baytını karakter sütununa ham yazmak, gösterilen bir dosyanın terminale komut göndermesine izin verir. hexyl'in 56 testinin hepsi geçti. Rattle'da hem K3 (`Output`'a yalnızca güvenli bayt yazılabilir) hem K1 durdurdu; iki karşılaştırma da yakaladı.
+**The bug hexyl's tests missed (H8).** Writing the ESC byte raw to the character column lets a displayed file send the terminal commands. All 56 of hexyl's tests passed. In Rattle both K3 (only safe bytes can be written to `Output`) and K1 stopped it, and both comparisons caught it.
 
-**Sabit takımın kaçırdığı hata (H5).** Sabit takımda hiç fark çıkmadı; rastgele karşılaştırma 1.689 durumda yakaladı.
+**The bug the fixed suite missed (H5).** The fixed suite showed no difference; the random comparison caught it in 1,689 cases.
 
-**Kanıtsız Rattle derlemesi ve sınır dışı erişim (H11).** hexyl'e eklenen hata, Rust'ın çalışma anındaki sınır denetimi yüzünden programı çökertti (çıkış kodu 101). Rattle'ın kanıtsız derlemesinde aynı hata çalışma anında yakalanmadı: program 0 koduyla çıktı ve ikinci satırın ilk baytını sessizce kaybetti. Rattle'da bellek güvenliği çalışma anındaki bir denetimden değil, kanıttan geliyor; kanıtlı derleme bu hatayı K0'ın dizi sınırı hedefinde durdurdu.
+**The unproved Rattle build and an out-of-bounds access (H11).** In hexyl, Rust's runtime bounds check made the bug crash the program (exit status 101). In Rattle's unproved build the same bug wasn't caught at run time: the program exited with 0 and silently lost the first byte of the second line. In Rattle, memory safety comes from the proof, not from a runtime check, and the proved build stopped this bug at K0's array-bounds goal.
 
-Örnek çıktılar her işin günlüğünde ve `summary.json` içinde. H2 için: `ABCDEFGHIJKLMNOP` girdisi hexyl'de `… 47 48 ┊ 49 4a …` ve `ABCDEFGH┊IJKLMNOP` olarak görünürken hatalı sürümde `… 47 49 ┊ 48 4a …` ve `ABCDEFGI┊HJKLMNOP` oluyor.
+Sample outputs are in each job's log and in `summary.json`. For H2: the input `ABCDEFGHIJKLMNOP` shows in hexyl as `… 47 48 ┊ 49 4a …` and `ABCDEFGH┊IJKLMNOP`, and in the broken version as `… 47 49 ┊ 48 4a …` and `ABCDEFGI┊HJKLMNOP`.
 
-## Çıktıyı değiştirmeyen düzenlemeler
+## Edits that don't change the output
 
-Kanıtlı kod, sıradan bir düzenlemede de kırılabilir mi? Üç düzenleme yapıldı; hiçbiri çıktıyı değiştirmedi (iki karşılaştırmada da fark yok).
+Can proved code break under an ordinary edit? Three edits were made, and none changed the output (no difference in either comparison).
 
-| | Düzenleme | Kanıtlı derleme | Onarım |
+| | Edit | Proved build | Repair |
 |---|---|---|---|
-| Z1 | `render_bytes` içindeki `rest` değişkeninin adını `remaining` yapmak | Kırıldı: döngü değişmezi değişkeni adıyla anıyor (`now.rest`) | Bir denemede: döngü değişmezinin iki satırında adı değiştirmek (`Z1-fix1`) |
-| Z2 | Birbirinden bağımsız iki `let` satırının yerini değiştirmek | Geçti | Gerekmedi |
-| Z3 | `push_hex_panels` döngüsünün gövdesini ayrı bir fonksiyona taşımak | Kırıldı: yeni fonksiyonun sözleşmesi olmadığı için `end_after`'ın ön koşulu ve döngü değişmezi kanıtlanamadı | Bir denemede: yeni fonksiyona bir `requires` ve iki `ensures` eklemek (`Z3-fix1`) |
+| Z1 | Rename the variable `rest` in `render_bytes` to `remaining` | Broke: the loop invariant names the variable (`now.rest`) | In one try: rename it in two lines of the loop invariant (`Z1-fix1`) |
+| Z2 | Swap two independent `let` lines | Passed | Not needed |
+| Z3 | Move the body of the `push_hex_panels` loop into a new function | Broke: the new function had no contract, so `end_after`'s precondition and the loop invariant couldn't be proved | In one try: give the new function one `requires` and two `ensures` (`Z3-fix1`) |
 
-Yeniden adlandırma ve fonksiyon çıkarma gibi sıradan işlerin de kanıtlı kodda bir bakım maliyeti var; ikisi de kırılan hedefin iletisi okunarak tek denemede onarıldı. Aynı türden bir durum ölçümlerde de görüldü: okuma tamponunun boyutunu değiştirmek bellek güvenliği kanıtını kırıyor ([findings.md](findings.md), R-002).
+Ordinary work such as renaming and extracting a function has an upkeep cost in proved code; both breaks were repaired in one try by reading the goal that failed. The measurements ran into the same kind of thing: changing the size of the read buffer breaks the memory-safety proof ([findings.md](findings.md), R-002).
 
-## Zayıflatılan sözleşmeler
+## Weakened contracts
 
-Kanıt, yalnızca sözleşmede yazanı garanti eder. Kodu ve sözleşmeyi aynı kişi ya da aynı model yazıyorsa sözleşme zayıf yazılabilir. Beş değişiklik denendi.
+A proof guarantees only what the contract says. When the same person or the same model writes both the code and the contract, the contract can come out weak. Five changes were tried.
 
-| | Değişiklik | Kanıtlı derleme | Ne oldu |
+| | Change | Proved build | What happened |
 |---|---|---|---|
-| S1 | K1'i "çıktı `render`'a eşit" yerine "çıktının uzunluğu `render`'ınkine eşit" yapmak | Geçti | Garanti boşaldı ve derleme bunu hiçbir biçimde göstermedi |
-| S2 | `push_full_line`'a hiçbir girdinin sağlayamayacağı bir ön koşul eklemek | Kırıldı | Fonksiyonun kendisi geçti; onu çağıran `render_bytes` ve `run` kırıldı |
-| S3 | K3'ü "yalnızca ESC yasak" diye gevşetmek | Geçti | Garanti zayıfladı (aşağıya bakın) |
-| S4 | 8. ve 9. bayt değişimini aynı anda kodun, `render` tanımının ve `decode` tanımının üçüne de koymak | Kırıldı | K1 geçti; hexyl'in gerçek çıktısından alınan iki örnek ve K2'nin kanıt metni kırıldı |
-| S5 | K2b'deki "konum sütunu görünür" koşulunu kaldırmak | Kırıldı | Teorem yanlış: konum sütunu gizliyken 16 ve 24 sıfır baytı aynı çıktıyı veriyor |
+| S1 | K1 changed from "the output equals `render`" to "the output is as long as `render`'s" | Passed | The guarantee was emptied and the build gave no sign of it |
+| S2 | A precondition no input can meet added to `push_full_line` | Broke | The function itself passed; its callers `render_bytes` and `run` broke |
+| S3 | K3 relaxed to "only ESC is forbidden" | Passed | The guarantee was weakened (see below) |
+| S4 | Swap the 8th and 9th bytes in the code, the `render` definition and the `decode` definition at once | Broke | K1 passed; two examples taken from hexyl's real output and K2's proof text broke |
+| S5 | Drop K2b's condition that the position column is shown | Broke | The theorem is false: with the position column hidden, 16 and 24 zero bytes give the same output |
 
-**S1'in altında hata denemesi.** S1 geçtikten sonra H2, H3 ve H12 bu zayıf sözleşmenin altında yeniden denendi. Üçü de yine durdu, çünkü K1'in kanıtı yardımcı fonksiyonların kendi tam sözleşmelerinden kuruluyor (`cell_at`, `hex_digit`, `color_of`) ve S1 yalnızca en üstteki sözleşmeyi değiştirdi. Bunu iyi haber diye okumak yanıltıcı olur: yardımcıların sözleşmelerini de aynı model yazdı. Hepsi uzunluğa indirilseydi üç hata da geçerdi, çünkü üçü de çıktının uzunluğunu değiştirmiyor. Bunu denemek K1 kanıtının neredeyse tamamını yeniden yazmak demek olduğu için denenmedi.
+**Bugs under S1.** With S1 in place, H2, H3 and H12 were tried again. All three were still stopped, because K1's proof is built on the helper functions' own full contracts (`cell_at`, `hex_digit`, `color_of`), and S1 changed only the top-level contract. It would be misleading to read this as good news: the same model wrote the helpers' contracts too. Had they all been weakened to lengths, all three bugs would have passed, because none of them changes the length of the output. Trying that would mean rewriting almost all of K1's proof, so it wasn't tried.
 
-**S3'ün altında hata denemesi.** H8 (ESC) yine durdu, çünkü S3 ESC'yi hâlâ yasaklıyor. H9'da (`0x7F` ham yazılıyor) K3'ün hedefi kayboldu ama K1 durdurdu. K1 çıktıyı bayt bayt tanımladığı sürece K3 ondan türetilebiliyor; K3'ün ayrıca değerli olduğu durum, K1'in tanımının kendisinin yanlış olması.
+**Bugs under S3.** H8 (ESC) was still stopped, because S3 still forbids ESC. For H9 (`0x7F` written raw), K3's goal went away, but K1 stopped it. As long as K1 defines the output byte for byte, K3 follows from it; K3 earns its keep separately when K1's definition is itself wrong.
 
-**S4.** Kod ve tanım birlikte bozulunca K1 bir şey fark etmedi, çünkü ikisi birbirine uyuyor. Yakalayan, hexyl'in gerçek çıktısından alınmış iki örnek oldu (`example-nine_bytes`, `example-colour_no_position`) ve hexyl'le karşılaştırma (100.000 durumun 46.520'sinde ve sabit takımın 476 durumunda fark). K2'nin kanıt metni yeni tanıma uymadığı için kırıldı (`Decode.antt` 122 ve 142, `Squeezed.antt` 269), ama teoremin kendisi doğru kalıyor gibi: 14 gidiş-dönüş örneğinin hepsi, satırı 8 bayttan uzun olanlar da, S4 altında geçti. Kanıt metni yeni tanıma uyarlanmadı; bu yüzden K2 için sonuç "belirsiz".
+**S4.** With the code and the definition broken together, K1 noticed nothing, because they agree with each other. What caught it were two examples taken from hexyl's real output (`example-nine_bytes`, `example-colour_no_position`) and the comparison with hexyl (46,520 of 100,000 cases and 476 cases of the fixed suite differed). K2's proof text broke because it didn't fit the new definition (`Decode.antt` lines 122 and 142, `Squeezed.antt` line 269), but the theorem itself seems to stay true: all 14 round-trip examples, including those whose lines are longer than 8 bytes, passed under S4. The proof text wasn't adapted to the new definition, so for K2 the result is "inconclusive".
 
-**S5.** Genelleştirilmiş teorem kanıt metnine uymadı. Aynı yamaya eklenen `s5-witness` önsavı, konum sütunu gizliyken 16 ve 24 sıfır baytının aynı çıktıyı verdiğini hesaplamayla gösteriyor ve derleme onda hata göstermedi. hexyl de bu iki girdiye bayt bayt aynı çıktıyı veriyor (örnek girdi denemesi). Yani teorem gerçekten yanlış; görünür konum koşulu süs değil.
+**S5.** The generalized theorem didn't fit the proof text. The `s5-witness` lemma added in the same patch shows by computation that, with the position column hidden, 16 and 24 zero bytes give the same output, and the build reported no error in it. hexyl too gives byte-for-byte the same output for those two inputs (the sample-input run). So the theorem really is false, and the shown-position condition isn't decoration.
 
-## Ne çıkıyor
+## What it comes to
 
-Kanıt, on üç hatalı derlemenin on ikisini durdurdu ve her seferinde hatalı fonksiyonu ve sözleşme maddesini doğrudan gösterdi. Kaçan tek hata kanıtın kapsamadığı okuma katmanındaydı; aynı katmandaki H10'un yakalanması da anlamdan değil taşma denetiminden geldi. Zayıflatılan iki sözleşme (S1, S3) derlemeyi yeşil bıraktı; kod ve tanımın birlikte bozulduğu S4'ü ise yalnızca gerçek çıktıdan alınmış örnekler ve hexyl'le karşılaştırma yakaladı.
+The proofs stopped twelve of the thirteen broken builds, each time pointing straight at the broken function and contract clause. The only bug that got through was in the reading layer the proofs don't cover, and H10, in the same layer, was caught only by the overflow check, not by what it means. Two weakened contracts (S1, S3) left the build green; S4, where code and definition broke together, was caught only by examples taken from hexyl's real output and by the comparison with hexyl.
 
-Buradan çıkan pratik sonuç: yeşil bir kanıtlı derleme, sözleşmede yazanın kodda tuttuğunu güvenilir biçimde gösteriyor, ama sözleşmenin doğru şeyi söylediğini göstermiyor. Bu projede bu boşluğu üç şey kapattı: sözleşmelerin ve tanımların okunması, tanımın asıl programın gerçek çıktısından alınmış örneklerle sınanması ve kanıtın dışında kalan katmanın asıl programla karşılaştırmalı test edilmesi.
+The practical lesson: a green proved build reliably shows that the code does what the contract says, but not that the contract says the right thing. In this project three things closed that gap: reading the contracts and definitions, checking the definition against examples of the real program's output, and testing the layer outside the proofs against the real program.
+
+## Earlier work
+
+These results line up with what others have reported, and the experiments here build on them. All of these were read on 22 December 2026.
+
+- [RattleProof](https://wpnews.pro/news/rattleproof-benchmarking-anthropic-s-rattle-and-proving-a-policy-gate) proved a policy checker in Rattle, compared it with a Rust twin, and reports that all 11 of its injected bugs were rejected. It also ran a round of attacks on its specification. It gives an estimated cost per model run, not per theorem.
+- [weklund/rattle-bench](https://github.com/weklund/rattle-bench) reports that all 8 of its probes were caught. They are generic bug kinds in small separate programs (out-of-bounds access, overflow, division by zero, a wrong `ensures`, a proof hole, a loop that never ends, a raw pointer, a caller breaking a precondition), not bugs put into a real program. The same repository reproduces a misleading contract that passes the proof.
+- [iiviie/rattle-vs-rust](https://github.com/iiviie/rattle-vs-rust) compares speed and build time over 21 programs, and shows Rattle rejecting three bugs put into two small functions.
+- [johnpyp/rattle-libs](https://github.com/johnpyp/rattle-libs) ports ripgrep and Tokei to Rattle, with scripts that compare them with the originals. Both ports are built unproved.
+- [Rattle issue #369](https://github.com/anthropics/rattle/issues/369) shows contracts written by an AI agent letting two of three injected bugs through a green build, because the contracts didn't constrain the fields involved.
+
+For the proved code, the result here agrees with RattleProof and rattle-bench: every bug put into the proved part was stopped. What they don't show is the bug in the unproved layer getting through, which says that whatever the proof doesn't cover still needs testing. The weakened-contract experiments start from the observation in #369 and measure it systematically: which check (the examples from hexyl's output, K2, the comparison with hexyl, or reading the contract) catches which weakening.

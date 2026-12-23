@@ -86,6 +86,35 @@ jobs:
           echo "prove seconds: $(( $(date +%s) - start )), exit status: $status" | tee -a ../prove.log
           exit $status
 
+      # A record that no proof rests on an axiom. Rattle's `axioms` attribute lists the axioms a
+      # crate's specs and proofs may use, and without it a check that meets an axiom fails. This
+      # step shows that the attribute is absent and nothing imports one, then adds a proof that
+      # uses `Prim.Axiom.lem` (excluded middle) and requires the build to refuse it.
+      - name: Check that no proof uses an axiom
+        if: steps.prove.outcome == 'success'
+        working-directory: rattle
+        run: |
+          set -uo pipefail
+          {
+            echo "AXIOM CHECK"
+            echo "-- the axioms attribute in BUILD.bazel:"
+            grep -n "axioms" BUILD.bazel || echo "(none)"
+            echo "-- Prim.Axiom imports or postulates in src, specs and proofs:"
+            grep -rn "Prim\.Axiom\|postulate" src specs proofs || echo "(none)"
+            echo "-- a proof that uses Prim.Axiom.lem:"
+            cp proofs/Lib.antt "$RUNNER_TEMP/Lib.antt"
+            sed -i 's/^from Prim.Native.Nat use suc, zero$/&\nfrom Prim.Axiom use Lem, lem/' proofs/Lib.antt
+            printf '\n-- Added by prove.yml to check that axioms are refused.\npub axiom_probe : Lem {0}\naxiom_probe = lem\n' >> proofs/Lib.antt
+            git diff proofs/Lib.antt
+            bazel build //:hexview > "$RUNNER_TEMP/probe.log" 2>&1
+            status=$?
+            cp "$RUNNER_TEMP/Lib.antt" proofs/Lib.antt
+            grep -n "error\|rror:\|axiom\|Axiom" "$RUNNER_TEMP/probe.log" | head -40
+            echo "build with the probe: exit status $status"
+            echo "END AXIOM CHECK"
+          } 2>&1 | tee ../axiom-check.log
+          grep -q "exit status [1-9]" ../axiom-check.log
+
       - name: List the open goals
         if: steps.prove.outcome == 'failure'
         working-directory: rattle
@@ -107,6 +136,7 @@ jobs:
           path: |
             prove.log
             goals.log
+            axiom-check.log
             rattle/bazel-bin/hexview
           retention-days: 30
 
