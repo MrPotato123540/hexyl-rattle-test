@@ -1,0 +1,189 @@
+-- Copyright (c) 2026 hexyl-rattle-test contributors
+-- SPDX-License-Identifier: MIT OR Apache-2.0
+
+-- The reading layer: lemmas about the lines that `push_lines` and `show` write, and about the
+-- system calls that `show` makes.
+
+from Rattle.hexview.specs use
+    Reaches, ReadToEnd, ViewingOn, finish_body, full_line, is_open, lines_body, next_byte, next_position, next_state,
+    no_zero
+from Rattle.hexview.crate.proofs.Decode use and-left, and-right
+from RattleDenotation.Platform use Exchange
+from Rattle.std.specs.System.Io use
+    Reads, Writes, WritesOn, bytes_in, bytes_out, count_of, is_counted, is_transfer, is_vectored,
+    no_write_yet, one_more_write
+from Rattle.std.specs.System.Linux use ends_at_first_zero, is_string
+from Rattle.std.specs.Lemmas.Io use
+    all_and_one_more, is_a_read, is_a_write, or_true, read_adds_input, read_adds_no_output, write_adds_no_input,
+    write_adds_output
+from native.Bool use leb-eq-true_iff
+from native.List use
+    drop, drop-append_of_le, get_or, length-append, length-drop, take, take-append-drop, take-append_of_le
+from native.Nat use mod-eq-sub-mod, mod-eq_of_lt
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, List, [], cond, eqb, false, leb, length, not, refl, true, ℕ, ⊥, ◌%◌, ◌&&◌, ◌*◌, ◌+◌, ◌++◌, ◌-◌, ◌<◌,
+    ◌||◌, ◌∷◌, ◌≡◌, ◌≤◌
+from RattleLanguage.Options use all
+from std.Bool use false≢true
+from std.List use append-nil, append_assoc
+from std.Path use ap, subst, sym, ◌∙◌
+
+-- ---- Lines
+
+-- One step of `lines_body`, as in Lib.antt.
+pub lines-step : (color : Bool) (border : ℕ) (shown characters : Bool) (panels fuel state byte position : ℕ)
+    (input : List ℕ) (any : Bool) → 0 < fuel → panels * 8 ≤ length input
+    → lines_body color border shown characters panels fuel state byte position input any
+      ≡ full_line color border shown characters panels state byte position (take (panels * 8) input)
+        ++ lines_body color border shown characters panels (fuel - 1)
+             (next_state state byte (take (panels * 8) input))
+             (next_byte state byte (take (panels * 8) input))
+             (next_position panels position) (drop (panels * 8) input) any
+lines-step color border shown characters panels fuel state byte position input any some fits =
+  let more : fuel ≡ suc (fuel - 1) = omega some in
+  let full : leb (panels * 8) (length input) ≡ true = (leb-eq-true_iff (panels * 8) (length input)).1 fits in
+  ap (λ f. lines_body color border shown characters panels f state byte position input any) more
+  ∙ ap (λ test. cond test
+         (full_line color border shown characters panels state byte position (take (panels * 8) input)
+          ++ lines_body color border shown characters panels (fuel - 1)
+               (next_state state byte (take (panels * 8) input))
+               (next_byte state byte (take (panels * 8) input))
+               (next_position panels position) (drop (panels * 8) input) any)
+         (finish_body color border shown characters panels state position input (length input) any)) full
+
+-- One more full line of `rest` written.
+pub reaches-step : (color : Bool) (border : ℕ) (shown characters : Bool) (panels squeezer byte position : ℕ)
+    (done before : List ℕ) (squeezer' byte' position' : ℕ) (rest after : List ℕ)
+    (squeezer'' byte'' position'' : ℕ) (line rest' after' : List ℕ)
+    → 0 < panels → panels * 8 ≤ length rest
+    → Reaches color border shown characters panels squeezer byte position done before squeezer' byte' position' rest after
+    → line ≡ take (panels * 8) rest
+    → squeezer'' ≡ next_state squeezer' byte' line
+    → byte'' ≡ next_byte squeezer' byte' line
+    → position'' ≡ next_position panels position'
+    → rest' ≡ drop (panels * 8) rest
+    → after' ≡ after ++ full_line color border shown characters panels squeezer' byte' position' line
+    → Reaches color border shown characters panels squeezer byte position done before
+        squeezer'' byte'' position'' rest' after'
+reaches-step color border shown characters panels squeezer byte position done before squeezer' byte' position'
+    rest after squeezer'' byte'' position'' line rest' after' wide fits reach is_line is_squeezer is_byte is_position
+    is_rest is_after = λ more any fuel enough.
+  let (left, same, bound) = reach more any fuel enough in
+  let width = panels * 8 in
+  let long : width ≤ length (rest ++ more) = omega only (fits, length-append rest more) in
+  let some : 0 < left = omega only (long, bound, wide) in
+  let front : take width (rest ++ more) ≡ line = take-append_of_le width rest more fits ∙ sym is_line in
+  let back : drop width (rest ++ more) ≡ rest' ++ more =
+    drop-append_of_le width rest more fits ∙ ap (◌++ more) (sym is_rest) in
+  let step : lines_body color border shown characters panels left squeezer' byte' position' (rest ++ more) any
+      ≡ full_line color border shown characters panels squeezer' byte' position' line
+        ++ lines_body color border shown characters panels (left - 1) squeezer'' byte'' position'' (rest' ++ more) any =
+    lines-step color border shown characters panels left squeezer' byte' position' (rest ++ more) any some long
+    ∙ ap (λ t. full_line color border shown characters panels squeezer' byte' position' t
+            ++ lines_body color border shown characters panels (left - 1)
+                 (next_state squeezer' byte' t) (next_byte squeezer' byte' t)
+                 (next_position panels position') (drop width (rest ++ more)) any) front
+    ∙ ap (λ d. full_line color border shown characters panels squeezer' byte' position' line
+            ++ lines_body color border shown characters panels (left - 1)
+                 (next_state squeezer' byte' line) (next_byte squeezer' byte' line)
+                 (next_position panels position') d any) back
+    ∙ ap (λ s. full_line color border shown characters panels squeezer' byte' position' line
+            ++ lines_body color border shown characters panels (left - 1)
+                 s (next_byte squeezer' byte' line) (next_position panels position') (rest' ++ more) any) (sym is_squeezer)
+    ∙ ap (λ b. full_line color border shown characters panels squeezer' byte' position' line
+            ++ lines_body color border shown characters panels (left - 1)
+                 squeezer'' b (next_position panels position') (rest' ++ more) any) (sym is_byte)
+    ∙ ap (λ p. full_line color border shown characters panels squeezer' byte' position' line
+            ++ lines_body color border shown characters panels (left - 1)
+                 squeezer'' byte'' p (rest' ++ more) any) (sym is_position) in
+  (left - 1,
+   same ∙ ap (after ++◌) step
+     ∙ sym (append_assoc after (full_line color border shown characters panels squeezer' byte' position' line) _)
+     ∙ ap (◌++ lines_body color border shown characters panels (left - 1) squeezer'' byte'' position'' (rest' ++ more) any)
+         (sym is_after),
+   omega only (bound, fits, wide, length-append rest more, length-append rest' more, ap length is_rest,
+     length-drop width rest))
+
+-- ---- Paths
+
+pub no_zero-append : (l : List ℕ) (b : ℕ) → no_zero l ≡ true → (b ≡ 0 → ⊥) → no_zero (l ++ [ b ]) ≡ true
+no_zero-append [] zero ok nonzero = absurd (nonzero refl)
+no_zero-append [] (suc b) ok nonzero = refl
+no_zero-append (x ∷ xs) b ok nonzero =
+  ap (◌&& no_zero (xs ++ [ b ])) (and-left (not (eqb x 0)) (no_zero xs) ok)
+  ∙ no_zero-append xs b (and-right (not (eqb x 0)) (no_zero xs) ok) nonzero
+
+pub ends-zero : (l : List ℕ) → no_zero l ≡ true → ends_at_first_zero (l ++ [ 0 ]) ≡ true
+ends-zero [] ok = refl
+ends-zero (zero ∷ xs) ok = absurd (false≢true ok)
+ends-zero (suc x ∷ xs) ok = ends-zero xs ok
+
+pub is_string-path : (l : List ℕ) → no_zero l ≡ true → length l < 4096 → is_string (l ++ [ 0 ]) ≡ true
+is_string-path l ok short =
+  ap (◌&& leb (length (l ++ [ 0 ])) 4096) (ends-zero l ok)
+  ∙ (leb-eq-true_iff (length (l ++ [ 0 ])) 4096).1 (omega only (short, length-append l [ 0 ]))
+
+-- ---- System calls
+
+-- `ViewingOn fd` after one more call that it allows.
+pub viewing-more : {fd : ℕ} {before after : List Exchange} (call : Exchange)
+    → ViewingOn fd before → before ++ [ call ] ≡ after → is_counted fd 1 call ≡ true → ViewingOn fd after
+viewing-more {fd} {before} {after} call viewing is_next counts =
+  let (first, rest, is, one, opens, counted) = viewing in
+  (first, rest ++ [ call ],
+   sym is_next ∙ ap (◌++ [ call ]) is ∙ append_assoc first rest [ call ],
+   one, opens,
+   all_and_one_more (is_counted fd 1) rest call counts ∙ counted)
+
+pub viewing-read : {fd size : ℕ} {before after : List Exchange}
+    → ViewingOn fd before → (it : Reads fd size before after) → ViewingOn fd after
+viewing-read {fd} viewing it =
+  viewing-more it.call viewing it.is_next
+    (ap (λ r. (r || is_vectored "readv" fd it.call) || (is_transfer "write" 1 it.call || is_vectored "writev" 1 it.call))
+       (is_a_read it))
+
+pub viewing-write : {fd : ℕ} {bytes : List ℕ} {before after : List Exchange}
+    → ViewingOn fd before → (it : Writes 1 bytes before after) → ViewingOn fd after
+viewing-write {fd} viewing it =
+  viewing-more it.call viewing it.is_next
+    (ap (λ w. (is_transfer "read" fd it.call || is_vectored "readv" fd it.call) || (w || is_vectored "writev" 1 it.call))
+       (is_a_write it)
+     ∙ or_true (is_transfer "read" fd it.call || is_vectored "readv" fd it.call))
+
+-- A finished read stays finished while only writes follow.
+pub read_to_end-write : {fd : ℕ} {bytes : List ℕ} {before after : List Exchange}
+    → ReadToEnd fd before → (it : Writes 1 bytes before after) → ReadToEnd fd after
+read_to_end-write {fd} {after = after} ended it =
+  let (earlier, last, rest, is, reads, empty, nothing) = ended in
+  (earlier, last, rest ++ [ it.call ],
+   sym it.is_next ∙ ap (◌++ [ it.call ]) is ∙ append_assoc (earlier ++ [ last ]) rest [ it.call ],
+   reads, empty,
+   write_adds_no_input it fd ∙ append-nil _ ∙ nothing)
+
+-- What `write_all` did, call by call.
+pub writes-out : {fd : ℕ} {bytes : List ℕ} {before : List Exchange} {calls : List Exchange} {left : List ℕ}
+    → ViewingOn fd before
+    → WritesOn 1 bytes before calls left
+    → ViewingOn fd calls × (bytes_in fd calls ≡ bytes_in fd before)
+      × (bytes_out 1 calls ++ left ≡ bytes_out 1 before ++ bytes)
+      × (ReadToEnd fd before → ReadToEnd fd calls)
+writes-out {fd} {bytes} {before} viewing no_write_yet = (viewing, refl, refl, λ ended. ended)
+writes-out {fd} {bytes} {before} viewing (one_more_write middle after left earlier it) =
+  let (still, same_in, same_out, ends) = writes-out viewing earlier in
+  let count = count_of it.call in
+  (viewing-write still it,
+   write_adds_no_input it fd ∙ append-nil _ ∙ same_in,
+   ap (◌++ drop count left) (write_adds_output it)
+     ∙ append_assoc (bytes_out 1 middle) (take count left) (drop count left)
+     ∙ ap (bytes_out 1 middle ++◌) (take-append-drop count left)
+     ∙ same_out,
+   λ ended. read_to_end-write (ends ended) it)
+
+-- ---- Remainders
+
+pub mod-step : (n w : ℕ) → w ≤ n → n % w ≡ 0 → (n - w) % w ≡ 0
+mod-step n w fits whole = sym (mod-eq-sub-mod fits) ∙ whole
+
+pub mod-short : (n w : ℕ) → n < w → n % w ≡ 0 → n ≡ 0
+mod-short n w short whole = sym (mod-eq_of_lt short) ∙ whole

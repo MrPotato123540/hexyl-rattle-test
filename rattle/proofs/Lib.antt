@@ -6,20 +6,24 @@ mod proofs ⦃this_target : ThisTarget⦄ where
 mod Examples
 mod Decode
 mod Squeezed
+mod Io
 
 from Rattle.core.specs.Lemmas.Auto use auto
 from Rattle.core.specs.Lemmas.Traits.Clone use equal_appends
 from Rattle.hexview.crate.needs use
     output-impl-Output-byte-invariant_of-self-goal, output-impl-Output-clear-invariant_of-self-goal,
     output-impl-Output-code-invariant_of-self-goal, output-impl-Output-new-invariant_of-result-goal,
-    output-impl-Output-text-invariant_of-self-goal
+    output-impl-Output-text-invariant_of-self-goal, render-push_lines-loop-rest-init-goal,
+    render-push_lines-loop-rest-preserved-goal, render-push_lines-returns-clause-text-goal
+from Rattle.hexview.crate.proofs.Io use mod-short, mod-step, reaches-step
 from Rattle.hexview.specs use
     Clean, byte_at, cell_state, char_cell, char_from, code, empty, end_after, filled_from, hex, hex_cell, hex_from,
-    hex_of_from, kind_at, finish, finish_body, full_line, lines_body, next_byte, next_position, next_state, repeat, safe_text, text
-from native.List use drop, get_elem?-eq-get_or, get_or, length-drop, length-take, take
+    hex_of_from, kind_at, finish, finish_body, full_line, lines_body, next_byte, next_position, next_state, Reaches, repeat,
+    safe_text, text
+from native.List use drop, get_elem?-eq-get_or, get_or, length-drop, length-eq-zero_iff, length-take, take
 from native.Bool use leb-eq-false_iff, leb-eq-true_iff
 from Prim.Native.Nat use suc, zero
-from RattleGenerated.Prelude use Bool, List, [], cond, eqb, false, leb, length, refl, true, ℕ, ◌&&◌, ◌++◌, ◌*◌, ◌-◌, ◌<◌, ◌∷◌, ◌≡◌, ◌≤◌
+from RattleGenerated.Prelude use Bool, List, [], cond, eqb, false, leb, length, refl, true, ℕ, ◌%◌, ◌&&◌, ◌++◌, ◌*◌, ◌-◌, ◌<◌, ◌∷◌, ◌≡◌, ◌≤◌
 from std.List use append-nil, append_assoc
 from std.Path use ap, subst, sym, ◌∙◌
 
@@ -157,3 +161,52 @@ output-impl-Output-code-invariant_of-self known =
   let appended = equal_appends known.extend_from_slice.ensures.value in
   let named = ap (λ piece. known.fields_of-self.bytes ++ piece) known.code_bytes-piece.ensures.value in
   record { clean = subst Clean (sym (appended ∙ named)) (code known.invariant_of-self.clean known.args.which) }
+-- The reading layer. `push_lines` writes each full line of its bytes.
+
+pub render-push_lines-loop-rest-init {𝓁} : render-push_lines-loop-rest-init-goal {𝓁}
+render-push_lines-loop-rest-init known =
+  (known.line_width-width.ensures.value, known.requires, λ more any fuel enough. (fuel, refl, enough))
+
+pub render-push_lines-loop-rest-preserved {𝓁} : render-push_lines-loop-rest-preserved-goal {𝓁}
+render-push_lines-loop-rest-preserved known =
+  let options = known.args.options in
+  let rest = known.loop-rest.rest.now in
+  let (is_width, whole, reach) = known.loop-rest.invariant in
+  let wide : 0 < options.panels = grind_qf only (known.ranges.options-invariant) in
+  let fits : options.panels * 8 ≤ length rest =
+    omega only (known.loop-rest-test.is, known.len.ensures.value, is_width) in
+  let is_line : known.split_at-line.result.0.now ≡ take (options.panels * 8) rest =
+    known.split_at-line.ensures.front ∙ ap (λ w. take w rest) is_width in
+  let is_rest : known.split_at-line.result.1.now ≡ drop (options.panels * 8) rest =
+    known.split_at-line.ensures.rest ∙ ap (λ w. drop w rest) is_width in
+  (is_width,
+   ap (λ r. length r % (options.panels * 8)) is_rest
+     ∙ ap (◌% (options.panels * 8)) (length-drop (options.panels * 8) rest)
+     ∙ mod-step (length rest) (options.panels * 8) fits whole,
+   reaches-step options.color options.border options.position options.characters options.panels
+     known.args.state.squeezer known.args.state.squeeze_byte known.args.state.position known.args.bytes.now
+     known.args.out.old known.loop-rest.state.squeezer known.loop-rest.state.squeeze_byte
+     known.loop-rest.state.position rest known.loop-rest.out known.push_full_line-state.result.squeezer
+     known.push_full_line-state.result.squeeze_byte known.push_full_line-state.result.position
+     known.split_at-line.result.0.now known.split_at-line.result.1.now known.borrow-push_full_line.new
+     wide fits reach is_line known.push_full_line-state.ensures.squeezer known.push_full_line-state.ensures.byte
+     known.push_full_line-state.ensures.position is_rest known.push_full_line-state.ensures.text)
+
+pub render-push_lines-returns-clause-text {𝓁} : render-push_lines-returns-clause-text-goal {𝓁}
+render-push_lines-returns-clause-text known =
+  let options = known.args.options in
+  let rest = known.loop-rest.rest.now in
+  let (is_width, whole, reach) = known.loop-rest.invariant in
+  let short : length rest < options.panels * 8 =
+    omega only (known.loop-rest-test.is, known.len.ensures.value, is_width) in
+  let empty : rest ≡ [] = (length-eq-zero_iff rest).1 (mod-short (length rest) (options.panels * 8) short whole) in
+  subst (λ after. Reaches options.color options.border options.position options.characters options.panels
+           known.args.state.squeezer known.args.state.squeeze_byte known.args.state.position known.args.bytes.now
+           known.args.out.old known.loop-rest.state.squeezer known.loop-rest.state.squeeze_byte
+           known.loop-rest.state.position [] after)
+    (sym known.end-out)
+    (subst (λ r. Reaches options.color options.border options.position options.characters options.panels
+              known.args.state.squeezer known.args.state.squeeze_byte known.args.state.position known.args.bytes.now
+              known.args.out.old known.loop-rest.state.squeezer known.loop-rest.state.squeeze_byte
+              known.loop-rest.state.position r known.loop-rest.out)
+       empty reach)

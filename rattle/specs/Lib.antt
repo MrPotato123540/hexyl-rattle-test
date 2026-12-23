@@ -527,8 +527,9 @@ OpenedAs path fd calls =
 -- Reading `fd` has ended: its last read gave no byte, or failed, and no byte came after it.
 abbrev pub ReadToEnd : ℕ → List Exchange → Type 0
 ReadToEnd fd calls =
-  (before : List Exchange) × (last : Exchange) × (after : List Exchange) × (calls ≡ before ++ last ∷ after)
-  × (is_transfer "read" fd last ≡ true) × (count_of last ≡ 0) × (bytes_in fd after ≡ [])
+  (before : List Exchange) × (last : Exchange) × (after : List Exchange) × (calls ≡ (before ++ [ last ]) ++ after)
+  × (is_transfer "read" fd last ≡ true) × (count_of last ≡ 0)
+  × (bytes_in fd calls ≡ bytes_in fd (before ++ [ last ]))
 
 -- One read into `buffer` from `start` on: what came is next in `fd`'s bytes, and is in the buffer.
 abbrev pub ReadInto : ℕ → ℕ → List ℕ → List ℕ → ℕ → List Exchange → List Exchange → Type 0

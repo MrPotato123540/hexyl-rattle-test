@@ -59,7 +59,7 @@ show = record {
 -- the lines of what is left".
 abbrev pub render-push_lines {𝓁} : render-push_lines-given {𝓁, _}
 render-push_lines = record {
-  loop-rest = λ now. (now.width ≡ now.options.panels * 8) × (length now.rest.now % now.width ≡ 0)
+  loop-rest = λ now. (now.width ≡ now.options.panels * 8) × (length now.rest.now % (now.options.panels * 8) ≡ 0)
     × Reaches now.options.color now.options.border now.options.position now.options.characters now.options.panels
         now.args.state.squeezer now.args.state.squeeze_byte now.args.state.position now.bytes.now now.args.out.old
         now.state.squeezer now.state.squeeze_byte now.state.position now.rest.now now.out.old;
