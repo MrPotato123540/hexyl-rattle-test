@@ -498,7 +498,7 @@ run-returns known =
     | inl w ↦ w.skip-is ∙ ap count_for (sym w.in-Some-skip.is)
     | inr w ↦ w.skip-is ∙ ap count_for (sym w.in-None-skip.is)
   ] in
-  let is_offset : known.match-offset.offset ≡ count_for request.display_offset = elim known.match-offset.branch [
+  let is_offset : known.match-display_offset.offset ≡ count_for request.display_offset = elim known.match-display_offset.branch [
     | inl w ↦ w.offset-is ∙ ap count_for (sym w.in-Some-display_offset.is)
     | inr w ↦ w.offset-is ∙ ap count_for (sym w.in-None-display_offset.is)
   ] in
