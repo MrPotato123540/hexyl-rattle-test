@@ -496,7 +496,7 @@ fn push_hex_panels(out: &mut Output, options: Options, bytes: &[u8], count: usiz
     while index < width {
         let end = end_after(index, width);
         let (cell, byte) = cell_at(options.position, bytes, count, star, index);
-        let lead = index % options.group == 0;
+        let lead = index == 0 || index % options.group == 0;
         push_hex_cell(out, options, lead, cell, byte, end, &mut color);
         index += 1;
     }

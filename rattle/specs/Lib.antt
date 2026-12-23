@@ -109,9 +109,9 @@ abbrev pub after_end : Bool → ℕ → ℕ → ℕ
 after_end color end state = cond (eqb end 0) state (cond color unset state)
 
 -- Whether the cell at `index` starts a group of `group` bytes (--group-size). Only the first cell
--- of a group has a space before it.
+-- of a group has a space before it. The first test only spares the proofs a division.
 abbrev pub leads : ℕ → ℕ → Bool
-leads group index = eqb (index % group) 0
+leads group index = eqb index 0 || eqb (index % group) 0
 
 -- What a cell shows: 0 a byte, 1 nothing, 2 the `*` of a folded line. `lead` says whether it starts
 -- a group. The `*` is only ever in the first cell, which starts one.
