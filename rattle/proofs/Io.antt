@@ -367,14 +367,14 @@ pub showing-start : {fd : ℕ} {c : Bool} {b : ℕ} {s ch : Bool} {p : ℕ} {sq 
     → out ≡ [] ++ border_line b s ch p true → x ≡ start_state sq → y ≡ 0 → z ≡ first
     → Showing fd c b s ch p sq skip first limited count size buffer ended count 0 false out x y z calls
 showing-start {fd} {c} {b} {s} {ch} {p} {sq} {skip} {first} {limited} {count} {size} {buffer} {ended} {out} {x} {y} {z} {calls}
-    view len some whole ends either short nothing header first no_byte at =
+    view len some whole ends either short nothing header fresh no_byte at =
   let none : drop skip (bytes_in fd calls) ≡ [] = drop_of_length-le (bytes_in fd calls) short in
   (view, len, some, whole, some, ends,
    elim either [ | inl e ↦ inl e | inr all ↦ inr (omega only (all)) ],
    λ _. omega only (ap length none),
    sym (ap (λ l. ltb 0 (length l)) none),
    ([], none,
-    rendered-start c b s ch p sq first (bytes_out 1 calls) out x y z nothing header first no_byte at))
+    rendered-start c b s ch p sq first (bytes_out 1 calls) out x y z nothing header fresh no_byte at))
 
 -- A read that gave nothing: the end of `fd`.
 pub showing-ended : {fd : ℕ} {c : Bool} {b : ℕ} {s ch : Bool} {p : ℕ} {sq : Bool} {skip first : ℕ} {limited : Bool}
