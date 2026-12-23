@@ -422,7 +422,7 @@ fn write_out(fd: u32, bytes: &[u8]) -> bool
 /// How many bytes `show` reads at a time: whole lines, about 8 KiB of them.
 fn buffer_size(width: usize) -> usize
     requires { (0 < width) × (width < 34359738368) }
-    ensures { (0 < result) × (result % width ≡ 0) × (result < 34359738376 + CHUNK) }
+    ensures { (0 < result) × (result % width ≡ 0) × (result < 34359746560) }
 {
     if width < CHUNK {
         width * (CHUNK / width)
