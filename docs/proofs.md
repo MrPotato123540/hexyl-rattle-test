@@ -61,7 +61,7 @@ These theorems are about `render`, so they apply to the program's output exactly
 
 ## No axioms
 
-No proof uses an axiom. Rattle's `axioms` attribute lists the axioms a crate's specs and proofs may use, and a check that meets any other axiom fails. `rattle/BUILD.bazel` has no such attribute. To show that this is really enforced, `prove.yml` adds, after a successful build, a proof that uses `Prim.Axiom.lem` (excluded middle) and requires the build to refuse it. The record of that check is in `results/proofs/`; [results/README.md](../results/README.md) names the file.
+No proof uses an axiom. Rattle's `axioms` attribute lists the axioms a crate's specs and proofs may use, and a check that meets any other axiom fails. `rattle/BUILD.bazel` has no such attribute. To show that this is really enforced, `prove.yml` adds, after a successful build, a proof that uses `Prim.Axiom.lem` (excluded middle) and requires the build to refuse it. Rattle refused it with the message ``error: this rests on the axiom `Prim.Axiom.lem` ``; the record of that check is `results/proofs/axiom-check-run51344376383.log`.
 
 ## What the proofs cost
 

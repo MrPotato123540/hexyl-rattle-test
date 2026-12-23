@@ -24,7 +24,9 @@ Yes. `bench/compare.py` ran both programs and compared standard output and exit 
 
 The same workflow also compares hexyl with itself, and there too both sets show no difference, so the harness doesn't make up differences on its own. The bug-injection experiments show that it does catch real ones ([experiments.md](experiments.md)). The supported options are listed in [spec.md](spec.md).
 
-*Raw output: `results/compare/run-51313579915.log`.*
+After Rust was pinned to 1.100.1, the comparison ran again with the same result: 0 differences in both sets.
+
+*Raw output: `results/compare/run-51313579915.log`, and with the pinned Rust `results/compare/run-51344376532.log`.*
 
 ## Speed
 
