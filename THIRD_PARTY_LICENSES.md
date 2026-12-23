@@ -1,15 +1,15 @@
-# Üçüncü taraf lisansları
+# Third-party licences
 
-Bu dosya, bu depodaki çalışmanın dayandığı projelerin lisans metinlerini değiştirmeden aktarır.
+This file reproduces, unchanged, the licence texts of the projects this repository builds on.
 
 ## hexyl
 
-- Depo: https://github.com/sharkdp/hexyl
-- Sürüm: `v0.17.0`, commit `8eb6d4771ce1ec7af65d06bd335457783b77d557`
-- Yazar (hexyl'in `Cargo.toml` dosyasına göre): David Peter ve katkıda bulunanlar
-- Lisans: hexyl'in README'sine göre "Apache License 2.0 veya MIT, hangisini seçerseniz"
+- Repository: https://github.com/sharkdp/hexyl
+- Version: `v0.17.0`, commit `8eb6d4771ce1ec7af65d06bd335457783b77d557`
+- Author (from hexyl's `Cargo.toml`): David Peter and contributors
+- Licence: according to hexyl's README, "Apache License 2.0 or MIT, at your option"
 
-Bu depodaki Rattle ve Rust sürümleri hexyl'in koduna bakılarak yazılıyor ve doğrulukları hexyl'in çıktısıyla karşılaştırılarak ölçülüyor. Bu yüzden hexyl'in iki lisans metni, bu depoya kod kopyalanmasa da aşağıda olduğu gibi tutuluyor. hexyl'in `LICENSE-MIT` dosyasında telif satırı bulunmuyor; metin de bu yüzden telif satırı olmadan aktarıldı. hexyl'in `src/colors.rs` dosyasındaki CP437 (ISC) ve CP1047 (EPL-1.0) tabloları başka sahiplere ait olduğu ve kapsam dışında kaldığı için bu depoya alınmadı.
+The Rattle version in this repository was written by reading hexyl's code, and its correctness is measured against hexyl's output. That is why hexyl's two licence texts are kept below, although no hexyl code is copied into this repository. hexyl's `LICENSE-MIT` has no copyright line, so the text is reproduced without one. The CP437 (ISC) and CP1047 (EPL-1.0) tables in hexyl's `src/colors.rs` belong to other owners and are outside the scope of this work, so they were not taken into this repository.
 
 ### hexyl: LICENSE-MIT
 
@@ -241,16 +241,16 @@ SOFTWARE.
 
 ## CS21B043/rattle-bench
 
-- Depo: https://github.com/CS21B043/rattle-bench
+- Repository: https://github.com/CS21B043/rattle-bench
 - Commit: `54d74d4a19c02ba7ba883cd7fc4675bee33080e6`
-- Lisans: Apache License 2.0 (metni yukarıdaki hexyl bölümündeki Apache-2.0 metniyle aynıdır)
+- Licence: Apache License 2.0 (the same text as the Apache-2.0 text in the hexyl section above)
 
-Rattle derleyicisini GitHub Actions üzerinde parçalara bölerek kaynaktan derleyen şu dosyalar bu depodan uyarlandı ve her birinin başında kaynağı ve değişiklikleri yazılı: `.github/workflows/build-rattle.yml`, `.github/workflows/bootstrap-run.yml`, `tools/build-rattle.sh`, `tools/bootstrap-resumable.sh`. Değişiklikler: dosya yolları, çıktıların saklanma süresi, derleme günlüğünün ayrı bir çıktı olarak saklanması ve sonucun topluluğun yayımladığı SHA-256 değeriyle karşılaştırılması.
+The following files, which build the Rattle compiler from source on GitHub Actions in several resumable parts, were adapted from that repository. Each states its source and the changes at the top: `.github/workflows/build-rattle.yml`, `.github/workflows/bootstrap-run.yml`, `tools/build-rattle.sh`, `tools/bootstrap-resumable.sh`. The changes are the file paths, how long the outputs are kept, keeping the build log as a separate output, and comparing the result with the SHA-256 value the community published.
 
 ## Rattle
 
-- Depo: https://github.com/anthropics/rattle
+- Repository: https://github.com/anthropics/rattle
 - Commit: `3237c1496bb7566637d2bacf51c67d8c984d4e56`
-- Lisans: Apache License 2.0, Copyright 2026 Anthropic PBC
+- Licence: Apache License 2.0, Copyright 2026 Anthropic PBC
 
-Şu anda bu depoda Rattle'dan kopyalanmış bir dosya yok. Actions'ın ürettiği derleyici paketi Rattle'ın `LICENSE`, `NOTICE` ve deposundaki bütün lisans ve atıf dosyalarını kendi içinde taşıyor. Rattle'dan bir dosya bu depoya girerse onun `LICENSE` ve `NOTICE` dosyaları da buraya eklenecek.
+No file in this repository is copied from Rattle. The compiler package that the build workflow produces carries Rattle's `LICENSE`, `NOTICE` and every other licence and attribution file from its repository. If a file from Rattle is ever added here, its `LICENSE` and `NOTICE` files will be added with it.

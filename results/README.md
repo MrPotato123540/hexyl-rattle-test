@@ -1,13 +1,16 @@
-# Ham çıktılar
+# Raw results
 
-`docs/` altındaki belgelerde geçen her sayı buradaki bir dosyadan geliyor. Dosya adındaki numara, GitHub Actions çalıştırmasının numarası.
+Every number in the documents under `docs/` comes from a file here. The number in a file name is the GitHub Actions run it came from.
 
-| Klasör | Ne var | Hangi belge kullanıyor |
+| Folder or file | What's in it | Used by |
 |---|---|---|
-| `compare/` | hexyl ile Rattle sürümünün sabit takım ve rastgele karşılaştırması (`compare.yml`) | comparison.md |
-| `proofs/` | Bütün kanıtlarla, önbelleksiz derleme (`prove.yml`) | comparison.md, proofs.md |
-| `measurements/` | Derleme süreleri, tek satırlık düzenlemeler, hız, boyut ve bellek (`measurements.yml`) | comparison.md |
-| `experiments/` | Her hata ve düzenleme için bir günlük, hepsinin özeti `summary.json` (`experiments.yml`) | experiments.md, findings.md |
-| `compiler/` | Rattle derleyicisinin kaynaktan derlenmesi (`build-rattle.yml`) | building-rattle.md |
-| `proof-cost.csv` | Her teoremin kredi ve derleme sayısı | proofs.md |
-| `line-counts.txt` | `bench/count_lines.py` çıktısı | comparison.md, proofs.md |
+| `compare/` | The fixed-suite and random comparison of hexyl and the Rattle version (`compare.yml`) | comparison.md |
+| `proofs/` | The proved build with an empty cache (`prove.yml`), and the axiom check | comparison.md, proofs.md |
+| `measurements/` | Build times, one-line edits, speed, size and memory (`measurements.yml`) | comparison.md |
+| `experiments/` | One log per bug or edit, all summed up in `summary.json` (`experiments.yml`) | experiments.md, findings.md |
+| `compiler/` | Building the Rattle compiler from source (`build-rattle.yml`) | building-rattle.md |
+| `proof-cost.csv` | Claude Duet credit and proved builds for each theorem | proofs.md |
+| `project-cost.csv` | Claude Duet credit for each part of the project, and the total | proofs.md, README |
+| `line-counts.txt` | Output of `bench/count_lines.py` | comparison.md, proofs.md |
+
+The cost figures are differences between Claude Duet usage readings, which are rounded to the dollar, taken at the start and end of each part. Other Claude Duet work may have run at the same hours, so they are approximate.

@@ -1,16 +1,29 @@
 # hexyl-rattle-test
 
-A rewrite of part of [hexyl](https://github.com/sharkdp/hexyl), the hex viewer, in [Rattle](https://github.com/anthropics/rattle), with proofs that the rewrite is correct and a side-by-side comparison with the original.
+Part of [hexyl](https://github.com/sharkdp/hexyl), the command-line hex viewer, rewritten from scratch in [Rattle](https://github.com/anthropics/rattle), with machine-checked proofs about the rewrite and a measured comparison against the original.
 
 This is an independent experiment. It is not affiliated with or endorsed by the hexyl project or by Anthropic.
 
-## Why
+## The question
 
-Rattle is Anthropic's research-preview language for programs that come with machine-checked proofs. Most published Rattle examples are small programs written for the purpose. This project tries it on a real, widely used tool and asks three things: how much it costs to get a version that is proved correct, what the proofs actually guarantee, and how the result compares with the original in speed, size and build times.
+Rattle is Anthropic's research-preview language for programs that come with proofs: the compiler won't build a program until every proof checks. Most published Rattle work uses small programs written for the purpose. This project tries it on a real, widely used tool and asks:
+
+1. What does it cost, in money and effort, to get a version of hexyl with proofs?
+2. What do those proofs actually guarantee, and where do they stop?
+3. How does the result compare with the original in output, speed, size and build time?
+4. Do the proofs catch real bugs that tests miss, and what gets past them?
+
+## The short answer
+
+- **Same output.** On 1,196 fixed cases and 100,000 random ones, the Rattle version and hexyl v0.17.0 print the same bytes and exit with the same status.
+- **Cost.** About 29 USD of Claude Duet credit and 28 proved builds for the five theorems, and about 86 USD for the whole project, from building the Rattle compiler to the experiments. Nobody helped with the proofs by hand.
+- **What's proved.** Memory safety for the whole program, and that no file can make it send the terminal a command. That the text it produces for the input equals a readable definition of hexyl's format, and that the input can be read back from that text, are proved for the core function `render_bytes`. The loop the program actually runs, which reads input in pieces, is not proved; see [What the proofs cover](#what-the-proofs-cover).
+- **Speed and size.** On 100 MB of random bytes the Rattle version takes 2.07 s and hexyl 4.00 s; on 100 MB of zeros hexyl is faster (0.04 s against 0.19 s). The Rattle binary is a ninth of hexyl's size and uses a tenth of its memory.
+- **Bugs.** Of thirteen bug variants put into both programs, the proofs stopped twelve. The one that got through was in the unproved reading layer. hexyl's own tests missed a bug that lets a file send the terminal escape codes; the proofs caught it.
 
 ## What it does
 
-The Rattle version prints exactly what hexyl v0.17.0 prints, byte for byte, for this subset of options:
+The Rattle version prints exactly what hexyl v0.17.0 prints, byte for byte, for this subset of hexyl's options:
 
 ```
 --panels N   --color always|never   --border unicode|ascii|none
@@ -18,24 +31,26 @@ The Rattle version prints exactly what hexyl v0.17.0 prints, byte for byte, for 
 -s/--skip N   -n/--length N   FILE or standard input
 ```
 
-Other character tables, bases, grouping, endianness, `--display-offset` and the C include output are out of scope. The details are in [docs/spec.md](docs/spec.md).
+Other character tables, bases, grouping, byte order, `--display-offset` and the C-array output are out of scope. [docs/spec.md](docs/spec.md) describes the output exactly, with samples taken from hexyl.
 
-## Results
+## What the proofs cover
 
-**Same output.** On 1,196 fixed cases and 100,000 random ones, the Rattle version and hexyl give the same standard output and exit status.
+The program has three parts. `rattle/src/render.rt` turns lines of bytes into hexyl's text and does no input or output. `rattle/src/output.rt` holds the text waiting to be written. `rattle/src/main.rt` parses the arguments, reads the input through an 8 KiB buffer, applies `--skip` and `--length`, cuts the input into lines, calls `render.rt` on each line and writes the result.
 
-**Proved,** with no axioms:
+| Theorem | What it says | Where it holds |
+|---|---|---|
+| K0 | No out-of-bounds access, no arithmetic overflow, no division by zero | The whole program |
+| K3 | Apart from hexyl's colour codes, no control byte but the newline is ever written | Everything the program writes |
+| K1 | The text equals `render`, a short, readable definition of hexyl's format | `render_bytes` |
+| K2a, K2b | The input can be recovered from `render`'s text, with folding off, and with folding on while positions are shown | The definition, so as far as K1 reaches |
 
-- memory safety for the whole program;
-- a file can't send the terminal a command: apart from hexyl's own colour codes, the output holds no control byte but the newline;
-- the core's output equals a short, readable definition of hexyl's format;
-- no byte is lost: the input can be read back from the output, with squeezing off, and with squeezing on while the position column is shown.
+The gap a careful reader should know about: `render_bytes` takes the whole input as one slice, and the program doesn't call it. The program's `run` function reads the input in pieces and calls the same three line functions (`push_header`, `push_full_line`, `push_end`) in its own loop. Each of those functions is proved to match its part of the definition, and K1 proves that putting them together the way `render_bytes` does gives exactly `render`. That `run`'s loop puts them together the same way, that it picks the right bytes for `--skip` and `--length`, and that what reaches standard output is what it collected, are not proved. They are covered by the comparison with hexyl. Closing that gap is the next piece of work in this repository.
 
-The thin layer that reads files and writes to standard output is not proved. It is covered by the comparison above.
+No proof uses an axiom; the proved build refuses one, and `prove.yml` checks that on every run. The full account, including what each theorem cost, is in [docs/proofs.md](docs/proofs.md).
 
-**Cost.** The proofs took about 29 USD of Claude Duet credit and 28 proved builds. Nobody helped with them by hand.
+## Results in more detail
 
-**Speed and size,** on GitHub's 4-core runners:
+Measured on GitHub's 4-core `ubuntu-24.04` runners, hexyl built with its own release profile and Rust 1.100.1. Times are medians of 10 runs.
 
 | | hexyl | Rattle (proved) |
 |---|---|---|
@@ -45,55 +60,68 @@ The thin layer that reads files and writes to standard output is not proved. It 
 | Binary size | 1,307,608 bytes | 147,432 bytes |
 | Peak memory | about 2,900 KiB | 264 KiB |
 | Rebuild after a one-line edit | 0.79 s | 0.02 s without proofs, 13.7 s with them |
+| First proved build, empty cache | | 628 s |
 
-The two programs are written differently, so the speed gap says as much about the code as about the compilers. hexyl also carries features and a command-line parser that the Rattle version doesn't.
+The two programs are written differently, so the speed gap says as much about the code as about the compilers. hexyl compares repeated lines eight bytes at a time, which is why it wins on zeros, and it carries features and a command-line parser the Rattle version doesn't. [docs/comparison.md](docs/comparison.md) has all the measurements.
 
-**Bug injection.** Twelve kinds of bug were put into both programs, one at a time, and the proofs stopped twelve of the thirteen changed builds. The one that got through reads one byte too many with `--length`, written with `wrapping_add`, in the I/O layer the proofs don't cover; hexyl's tests and the comparison caught it. Written as `length + 1`, the same bug was stopped, but only because Rattle asks for a proof that every addition can't overflow. hexyl's own 56 tests missed one bug completely: a raw escape byte written to the character column. Weakening a contract let builds pass while the guarantee quietly shrank. Details are in [docs/experiments.md](docs/experiments.md).
+[docs/experiments.md](docs/experiments.md) has the bug-injection results: twelve bugs in both programs, three edits that don't change the output (two of them broke the proofs and were each repaired in one try), and five weakened contracts (two of them left the build green while the guarantee shrank).
+
+## Cost
+
+The cost figures are differences between Claude Duet usage readings, rounded to the dollar, taken at the start and end of each part; other work may have run at the same time, so they are approximate.
+
+| Part | Approximate credit |
+|---|---|
+| Building the Rattle compiler from source, licences, set-up | 23 USD |
+| Spec and test harness | 8 USD |
+| Rattle version without proofs | 7 USD |
+| Proof build set-up | 5 USD |
+| The five proofs (K0 2, K3 3, K1 11, K2a 5, K2b 8) | 29 USD |
+| Pull requests and notes | 3 USD |
+| Experiments and measurements | 11 USD |
+| **Total measured** | **86 USD** |
+
+The first half hour, before the first reading, and the later clean-up of this repository are not included. The readings are in [results/project-cost.csv](results/project-cost.csv) and [results/proof-cost.csv](results/proof-cost.csv).
+
+## Running it
+
+Everything runs in GitHub Actions:
+
+| Workflow | What it does |
+|---|---|
+| `compare.yml` | Builds hexyl and the Rattle version and runs the fixed and random comparisons |
+| `prove.yml` | Checks every proof, builds the optimized program and checks that no axiom is accepted |
+| `measurements.yml` | Build times, edit-to-binary times, speed, size and memory |
+| `experiments.yml` | Applies each bug patch in its own job and records what caught it |
+| `build-rattle.yml` | Builds the Rattle compiler from source (started by hand, about five hours) |
+
+Running locally needs the Rattle compiler, built as described in [docs/building-rattle.md](docs/building-rattle.md), and Bazel. The Rust version is pinned in `rust-toolchain.toml`.
 
 ## Where things are
 
 | Path | What's there |
 |---|---|
-| [`rattle/src/`](rattle/src) | The Rattle program: `render.rt` turns bytes into hexyl's text, `output.rt` collects the output, `main.rt` reads arguments and files |
+| [`rattle/src/`](rattle/src) | The Rattle program |
 | [`rattle/specs/`](rattle/specs) | The readable definitions the proofs refer to (`render`, `decode`) |
 | [`rattle/proofs/`](rattle/proofs) | Proofs, loop invariants and worked examples |
-| [`bench/`](bench) | Comparison harness, test input generator, timing script, bug patches |
+| [`bench/`](bench) | Comparison harness, test-input generator, timing script, line counter, bug patches |
 | [`tests/inputs/`](tests/inputs) | The fixed test inputs |
 | [`tools/`](tools) | Scripts that build the Rattle compiler from source |
-| [`results/`](results) | Raw output of the runs the documents quote |
-| [`docs/`](docs) | Write-ups, listed below (in Turkish) |
+| [`docs/`](docs) | The write-ups: [spec](docs/spec.md), [comparison](docs/comparison.md), [proofs](docs/proofs.md), [experiments](docs/experiments.md), [findings](docs/findings.md), [building the compiler](docs/building-rattle.md) |
+| [`results/`](results) | Raw output of every run the documents quote, with an [index](results/README.md) |
 
-The write-ups:
+## Earlier work
 
-- [docs/spec.md](docs/spec.md): exactly what the Rattle version does
-- [docs/comparison.md](docs/comparison.md): output, speed, size, memory and build times against hexyl
-- [docs/proofs.md](docs/proofs.md): what is proved and what it cost
-- [docs/experiments.md](docs/experiments.md): injected bugs, harmless edits and weakened contracts
-- [docs/findings.md](docs/findings.md): things noticed in hexyl, in Rattle and in this code
-- [docs/building-rattle.md](docs/building-rattle.md): how the compiler was built
-
-## Running it
-
-Everything runs in GitHub Actions, on every pull request that touches the relevant files:
-
-| Workflow | What it does |
-|---|---|
-| `compare.yml` | Builds hexyl and the Rattle version, runs the fixed and random comparisons |
-| `prove.yml` | Checks every proof and builds the optimized program |
-| `measurements.yml` | Build times, edit-to-binary times, speed, size and memory |
-| `experiments.yml` | Applies each bug patch in its own job and records what caught it |
-| `build-rattle.yml` | Builds the Rattle compiler from source (manual, about five hours) |
-
-Running locally needs the Rattle compiler, built as described in [docs/building-rattle.md](docs/building-rattle.md), and Bazel.
+Several people have measured Rattle before. [RattleProof](https://wpnews.pro/news/rattleproof-benchmarking-anthropic-s-rattle-and-proving-a-policy-gate) proved a policy checker and saw all 11 injected bugs rejected; [weklund/rattle-bench](https://github.com/weklund/rattle-bench) caught 8 of 8 generic bug probes; [iiviie/rattle-vs-rust](https://github.com/iiviie/rattle-vs-rust) compared speed and build times over 21 programs; [johnpyp/rattle-libs](https://github.com/johnpyp/rattle-libs) ported ripgrep and Tokei without proofs; and [Rattle issue #369](https://github.com/anthropics/rattle/issues/369) showed weak AI-written contracts letting bugs through. As far as we know, this project is the first to combine a proved, byte-for-byte identical version of a popular tool, a functional "no byte is lost" proof for its output, a cost per theorem, and an experiment that weakens the contracts on purpose. How the results relate to each of these is at the end of [docs/experiments.md](docs/experiments.md).
 
 ## How it was made
 
-The Rattle code, contracts and proofs were written with Claude, through Claude Duet. Claude is listed as a contributor and authored most commits; the repository owner reviewed and merged them. Measuring what that costs was part of the point.
+The Rattle code, contracts and proofs were written by Claude, through Claude Duet. Claude is listed as a contributor and authored most commits; the repository owner reviewed and merged them. Measuring what that costs was part of the point.
 
 ## Thanks
 
-All of this rests on hexyl. Its output is the reference for every test here, and its code was read closely while writing the Rattle version. Thanks to David Peter and everyone who has contributed to hexyl. hexyl's licence texts are in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+All of this rests on hexyl. Its output is the reference for every test here, and its code was read closely while writing the Rattle version. Thanks to David Peter and everyone who has contributed to hexyl. The compiler-build workflow is adapted from [CS21B043/rattle-bench](https://github.com/CS21B043/rattle-bench).
 
-## License
+## Licence
 
 The code written for this repository is licensed like hexyl, under either of [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option. Third-party licences are listed in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).

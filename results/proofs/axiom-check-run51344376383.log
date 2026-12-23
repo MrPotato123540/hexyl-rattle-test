@@ -1,0 +1,33 @@
+AXIOM CHECK
+-- the axioms attribute in BUILD.bazel:
+(none)
+-- Prim.Axiom imports or postulates in src, specs and proofs:
+(none)
+-- a proof that uses Prim.Axiom.lem:
+diff --git a/rattle/proofs/Lib.antt b/rattle/proofs/Lib.antt
+index 82bc9a4..65c25b5 100644
+--- a/rattle/proofs/Lib.antt
++++ b/rattle/proofs/Lib.antt
+@@ -19,6 +19,7 @@ from Rattle.hexview.specs use
+ from native.List use drop, get_elem?-eq-get_or, get_or, length-drop, length-take, take
+ from native.Bool use leb-eq-false_iff, leb-eq-true_iff
+ from Prim.Native.Nat use suc, zero
++from Prim.Axiom use Lem, lem
+ from RattleGenerated.Prelude use Bool, List, [], cond, eqb, false, leb, length, refl, true, ℕ, ◌&&◌, ◌++◌, ◌*◌, ◌-◌, ◌<◌, ◌∷◌, ◌≡◌, ◌≤◌
+ from std.List use append-nil, append_assoc
+ from std.Path use ap, subst, sym, ◌∙◌
+@@ -156,4 +157,7 @@ pub output-impl-Output-code-invariant_of-self {𝓁} : output-impl-Output-code-i
+ output-impl-Output-code-invariant_of-self known =
+   let appended = equal_appends known.extend_from_slice.ensures.value in
+   let named = ap (λ piece. known.fields_of-self.bytes ++ piece) known.code_bytes-piece.ensures.value in
+-  record { clean = subst Clean (sym (appended ∙ named)) (code known.invariant_of-self.clean known.args.which) }
+\ No newline at end of file
++  record { clean = subst Clean (sym (appended ∙ named)) (code known.invariant_of-self.clean known.args.which) }
++-- Added by prove.yml to check that axioms are refused.
++pub axiom_probe : Lem {0}
++axiom_probe = lem
+9:ERROR: /home/runner/work/hexyl-rattle-test/hexyl-rattle-test/rattle/BUILD.bazel:7:14: Checking the theorem of //:hexview failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //:hexview) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name hexview --output bazel-out/k8-fastbuild/bin/hexview.theorem --threads 12 --logic-hashes ... (remaining 117 arguments skipped)
+12:error: this rests on the axiom `Prim.Axiom.lem`
+18:found 1 error
+build with the probe: exit status 1
+END AXIOM CHECK
