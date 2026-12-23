@@ -16,7 +16,7 @@ Rattle is Anthropic's research-preview language for programs that come with proo
 ## The short answer
 
 - **Same output.** On 1,196 fixed cases and 100,000 random ones, the Rattle version and hexyl v0.17.0 print the same bytes and exit with the same status.
-- **Cost.** About 29 USD of Claude Duet credit and 28 proved builds for the five theorems, and about 86 USD for the whole project, from building the Rattle compiler to the experiments. Nobody helped with the proofs by hand.
+- **Cost.** About 29 USD of Claude Duet credit and 28 proved builds for version 1's five theorems, and about 86 USD for version 1 as a whole, from building the Rattle compiler to the experiments. Proving the reading layer in version 2 (K4) took about 25 USD and 11 proved builds more. Nobody helped with the proofs by hand.
 - **What's proved.** Memory safety for the whole program, and that no file can make it send the terminal a command. Since version 2, also that what the program writes to standard output equals a readable definition of hexyl's format applied to the bytes that `--skip` and `--length` select from what it read, and that those bytes can be read back from the text. This rests on Rattle's model of the `open`, `read` and `write` system calls; see [What the proofs cover](#what-the-proofs-cover).
 - **Speed and size** (measured on version 1). On 100 MB of random bytes the Rattle version takes 2.07 s and hexyl 4.00 s; on 100 MB of zeros hexyl is faster (0.04 s against 0.19 s). The Rattle binary is a ninth of hexyl's size and uses a tenth of its memory.
 - **Bugs.** Of thirteen bug variants put into both programs, version 1's proofs stopped twelve. The one that got through was in the then unproved reading layer; version 2's proofs stop it. hexyl's own tests missed a bug that lets a file send the terminal escape codes; the proofs caught it.
@@ -82,7 +82,9 @@ The cost figures are differences between Claude Duet usage readings, rounded to 
 | The five proofs (K0 2, K3 3, K1 11, K2a 5, K2b 8) | 29 USD |
 | Pull requests and notes | 3 USD |
 | Experiments and measurements | 11 USD |
-| **Total measured** | **86 USD** |
+| **Total measured for version 1** | **86 USD** |
+| Version 2, part A: proving the reading layer (K4), with its comparison, experiments and write-up | 25 USD |
+| **Total measured** | **111 USD** |
 
 The first half hour, before the first reading, and the later clean-up of this repository are not included. The readings are in [results/project-cost.csv](results/project-cost.csv) and [results/proof-cost.csv](results/proof-cost.csv).
 
