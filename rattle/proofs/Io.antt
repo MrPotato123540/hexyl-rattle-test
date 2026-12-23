@@ -357,16 +357,16 @@ selected-all skip false count file few = refl
 -- ---- `show`'s main loop
 
 -- After the skipping loop: nothing shown yet.
-pub showing-start : {fd : ℕ} {c : Bool} {b : ℕ} {s ch : Bool} {p : ℕ} {sq : Bool} {skip : ℕ} {limited : Bool}
+pub showing-start : {fd : ℕ} {c : Bool} {b : ℕ} {s ch : Bool} {p : ℕ} {sq : Bool} {skip first : ℕ} {limited : Bool}
     {count size : ℕ} {buffer : List ℕ} {ended : Bool} {out : List ℕ} {x y z : ℕ} {calls : List Exchange}
     → ViewingOn fd calls → length buffer ≡ size → 0 < size → size % (p * 8) ≡ 0
     → (ended ≡ true → ReadToEnd fd calls)
     → (ended ≡ true) ⊎ (length (bytes_in fd calls) ≡ skip)
     → length (bytes_in fd calls) ≤ skip
     → bytes_out 1 calls ≡ []
-    → out ≡ [] ++ border_line b s ch p true → x ≡ start_state sq → y ≡ 0 → z ≡ skip
-    → Showing fd c b s ch p sq skip limited count size buffer ended count 0 false out x y z calls
-showing-start {fd} {c} {b} {s} {ch} {p} {sq} {skip} {limited} {count} {size} {buffer} {ended} {out} {x} {y} {z} {calls}
+    → out ≡ [] ++ border_line b s ch p true → x ≡ start_state sq → y ≡ 0 → z ≡ first
+    → Showing fd c b s ch p sq skip first limited count size buffer ended count 0 false out x y z calls
+showing-start {fd} {c} {b} {s} {ch} {p} {sq} {skip} {first} {limited} {count} {size} {buffer} {ended} {out} {x} {y} {z} {calls}
     view len some whole ends either short nothing header first no_byte at =
   let none : drop skip (bytes_in fd calls) ≡ [] = drop_of_length-le (bytes_in fd calls) short in
   (view, len, some, whole, some, ends,
@@ -374,16 +374,16 @@ showing-start {fd} {c} {b} {s} {ch} {p} {sq} {skip} {limited} {count} {size} {bu
    λ _. omega only (ap length none),
    sym (ap (λ l. ltb 0 (length l)) none),
    ([], none,
-    rendered-start c b s ch p sq skip (bytes_out 1 calls) out x y z nothing header first no_byte at))
+    rendered-start c b s ch p sq first (bytes_out 1 calls) out x y z nothing header first no_byte at))
 
 -- A read that gave nothing: the end of `fd`.
-pub showing-ended : {fd : ℕ} {c : Bool} {b : ℕ} {s ch : Bool} {p : ℕ} {sq : Bool} {skip : ℕ} {limited : Bool}
+pub showing-ended : {fd : ℕ} {c : Bool} {b : ℕ} {s ch : Bool} {p : ℕ} {sq : Bool} {skip first : ℕ} {limited : Bool}
     {count size : ℕ} {old new : List ℕ} {ended : Bool} {left end : ℕ} {any : Bool} {out : List ℕ} {x y z got : ℕ}
     {before after : List Exchange}
-    → Showing fd c b s ch p sq skip limited count size old ended left end any out x y z before
+    → Showing fd c b s ch p sq skip first limited count size old ended left end any out x y z before
     → ReadInto fd end old new got before after → length new ≡ length old → got ≡ 0
-    → Showing fd c b s ch p sq skip limited count size new true left end any out x y z after
-showing-ended {fd} {c} {b} {s} {ch} {p} {sq} {skip} {limited} {count} {size} {old} {new} {ended} {left} {end} {any}
+    → Showing fd c b s ch p sq skip first limited count size new true left end any out x y z after
+showing-ended {fd} {c} {b} {s} {ch} {p} {sq} {skip} {first} {limited} {count} {size} {old} {new} {ended} {left} {end} {any}
     {out} {x} {y} {z} {got} {before} {after} state read same_length none =
   let (_, len, some, whole, inside, _, _, limit, flag, (done, is_done, shown)) = state in
   let (view, ins, outs, kept, ends, _) = read in
@@ -393,21 +393,21 @@ showing-ended {fd} {c} {b} {s} {ch} {p} {sq} {skip} {limited} {count} {size} {ol
    λ l. ap (λ f. length (drop skip f) + left) same_in ∙ limit l,
    flag ∙ ap (λ f. ltb 0 (length (drop skip f))) (sym same_in),
    (done, ap (drop skip) same_in ∙ is_done ∙ ap (done ++◌) (sym kept),
-    subst (λ w. Rendered c b s ch p sq skip done w out x y z) (sym outs) shown))
+    subst (λ w. Rendered c b s ch p sq first done w out x y z) (sym outs) shown))
 
 -- A read that gave `got` bytes, and the bytes that wait now.
-pub showing-read : {fd : ℕ} {c : Bool} {b : ℕ} {s ch : Bool} {p : ℕ} {sq : Bool} {skip : ℕ} {limited : Bool}
+pub showing-read : {fd : ℕ} {c : Bool} {b : ℕ} {s ch : Bool} {p : ℕ} {sq : Bool} {skip first : ℕ} {limited : Bool}
     {count size : ℕ} {old new : List ℕ} {left left' end : ℕ} {any : Bool} {out : List ℕ} {x y z got : ℕ}
     {before after : List Exchange}
-    → Showing fd c b s ch p sq skip limited count size old false left end any out x y z before
+    → Showing fd c b s ch p sq skip first limited count size old false left end any out x y z before
     → ReadInto fd end old new got before after → length new ≡ length old → (got ≡ 0 → ⊥)
     → end + got ≤ size → (limited ≡ true → left' + got ≡ left)
     → ViewingOn fd after × (length new ≡ size) × (skip ≤ length (bytes_in fd after))
       × (limited ≡ true → length (drop skip (bytes_in fd after)) + left' ≡ count)
       × (true ≡ ltb 0 (length (drop skip (bytes_in fd after))))
       × ((done : List ℕ) × (drop skip (bytes_in fd after) ≡ done ++ take (end + got) new)
-         × Rendered c b s ch p sq skip done (bytes_out 1 after) out x y z)
-showing-read {fd} {c} {b} {s} {ch} {p} {sq} {skip} {limited} {count} {size} {old} {new} {left} {left'} {end} {any}
+         × Rendered c b s ch p sq first done (bytes_out 1 after) out x y z)
+showing-read {fd} {c} {b} {s} {ch} {p} {sq} {skip} {first} {limited} {count} {size} {old} {new} {left} {left'} {end} {any}
     {out} {x} {y} {z} {got} {before} {after} state read same_length nonzero fits cut =
   let (_, len, _, _, _, _, either, limit, _, (done, is_done, shown)) = state in
   let (view, ins, outs, kept, _, _) = read in
@@ -429,17 +429,17 @@ showing-read {fd} {c} {b} {s} {ch} {p} {sq} {skip} {limited} {count} {size} {old
    (done,
     dropped ∙ ap (◌++ read_bytes) is_done ∙ append_assoc done (take end old) read_bytes
     ∙ ap (λ t. done ++ (t ++ read_bytes)) (sym kept) ∙ ap (done ++◌) (sym (take-add end got new)),
-    subst (λ w. Rendered c b s ch p sq skip done w out x y z) (sym outs) shown))
+    subst (λ w. Rendered c b s ch p sq first done w out x y z) (sym outs) shown))
 
 -- The buffer is not full yet.
-pub showing-more : {fd : ℕ} {c : Bool} {b : ℕ} {s ch : Bool} {p : ℕ} {sq : Bool} {skip : ℕ} {limited : Bool}
+pub showing-more : {fd : ℕ} {c : Bool} {b : ℕ} {s ch : Bool} {p : ℕ} {sq : Bool} {skip first : ℕ} {limited : Bool}
     {count size : ℕ} {old new : List ℕ} {left left' end end' : ℕ} {any : Bool} {out : List ℕ} {x y z got : ℕ}
     {before after : List Exchange}
-    → Showing fd c b s ch p sq skip limited count size old false left end any out x y z before
+    → Showing fd c b s ch p sq skip first limited count size old false left end any out x y z before
     → ReadInto fd end old new got before after → length new ≡ length old → (got ≡ 0 → ⊥)
     → end' ≡ end + got → end' < size → (limited ≡ true → left' + got ≡ left)
-    → Showing fd c b s ch p sq skip limited count size new false left' end' true out x y z after
-showing-more {fd} {c} {b} {s} {ch} {p} {sq} {skip} {limited} {count} {size} {old} {new} {left} {left'} {end} {end'}
+    → Showing fd c b s ch p sq skip first limited count size new false left' end' true out x y z after
+showing-more {fd} {c} {b} {s} {ch} {p} {sq} {skip} {first} {limited} {count} {size} {old} {new} {left} {left'} {end} {end'}
     {any} {out} {x} {y} {z} {got} {before} {after} state read same_length nonzero is_end inside cut =
   let (_, _, some, whole, _, _, _, _, _, _) = state in
   let (view, len, at_least, limit, flag, (done, is_done, shown)) =
@@ -449,15 +449,15 @@ showing-more {fd} {c} {b} {s} {ch} {p} {sq} {skip} {limited} {count} {size} {old
    (done, is_done ∙ ap (λ e. done ++ take e new) (sym is_end), shown))
 
 -- The buffer is full: its lines are written to `out`.
-pub showing-full : {fd : ℕ} {c : Bool} {b : ℕ} {s ch : Bool} {p : ℕ} {sq : Bool} {skip : ℕ} {limited : Bool}
+pub showing-full : {fd : ℕ} {c : Bool} {b : ℕ} {s ch : Bool} {p : ℕ} {sq : Bool} {skip first : ℕ} {limited : Bool}
     {count size : ℕ} {old new : List ℕ} {left left' end : ℕ} {any : Bool} {out out' : List ℕ} {x y z x' y' z' got : ℕ}
     {before after : List Exchange}
-    → Showing fd c b s ch p sq skip limited count size old false left end any out x y z before
+    → Showing fd c b s ch p sq skip first limited count size old false left end any out x y z before
     → ReadInto fd end old new got before after → length new ≡ length old → (got ≡ 0 → ⊥)
     → end + got ≡ size → (limited ≡ true → left' + got ≡ left)
     → Continues c b s ch p x y z new out x' y' z' out'
-    → Showing fd c b s ch p sq skip limited count size new false left' 0 true out' x' y' z' after
-showing-full {fd} {c} {b} {s} {ch} {p} {sq} {skip} {limited} {count} {size} {old} {new} {left} {left'} {end} {any}
+    → Showing fd c b s ch p sq skip first limited count size new false left' 0 true out' x' y' z' after
+showing-full {fd} {c} {b} {s} {ch} {p} {sq} {skip} {first} {limited} {count} {size} {old} {new} {left} {left'} {end} {any}
     {out} {out'} {x} {y} {z} {x'} {y'} {z'} {got} {before} {after} state read same_length nonzero full cut goes_on =
   let (_, _, some, whole, _, _, _, _, _, _) = state in
   let (view, len, at_least, limit, flag, (done, is_done, shown)) =
@@ -466,16 +466,16 @@ showing-full {fd} {c} {b} {s} {ch} {p} {sq} {skip} {limited} {count} {size} {old
   let all : take (end + got) new ≡ new = ap (λ e. take e new) full ∙ take_of_length-le new (omega only (len)) in
   (view, len, some, whole, some, λ wrong. absurd (false≢true wrong), inr at_least, limit, flag,
    (done ++ new, is_done ∙ ap (done ++◌) all ∙ sym (append-nil (done ++ new)),
-    rendered-lines c b s ch p sq skip done new (bytes_out 1 after) out x y z out' x' y' z' shown goes_on))
+    rendered-lines c b s ch p sq first done new (bytes_out 1 after) out x y z out' x' y' z' shown goes_on))
 
 -- What waits in `out` went to standard output.
-pub showing-flush : {fd : ℕ} {c : Bool} {b : ℕ} {s ch : Bool} {p : ℕ} {sq : Bool} {skip : ℕ} {limited : Bool}
+pub showing-flush : {fd : ℕ} {c : Bool} {b : ℕ} {s ch : Bool} {p : ℕ} {sq : Bool} {skip first : ℕ} {limited : Bool}
     {count size : ℕ} {buffer : List ℕ} {ended : Bool} {left end : ℕ} {any : Bool} {out out' : List ℕ} {x y z : ℕ}
     {before after : List Exchange}
-    → Showing fd c b s ch p sq skip limited count size buffer ended left end any out x y z before
+    → Showing fd c b s ch p sq skip first limited count size buffer ended left end any out x y z before
     → WroteOut fd out true before after → out' ≡ []
-    → Showing fd c b s ch p sq skip limited count size buffer ended left end any out' x y z after
-showing-flush {fd} {c} {b} {s} {ch} {p} {sq} {skip} {limited} {count} {size} {buffer} {ended} {left} {end} {any}
+    → Showing fd c b s ch p sq skip first limited count size buffer ended left end any out' x y z after
+showing-flush {fd} {c} {b} {s} {ch} {p} {sq} {skip} {first} {limited} {count} {size} {buffer} {ended} {left} {end} {any}
     {out} {out'} {x} {y} {z} {before} {after} state wrote cleared =
   let (_, len, some, whole, inside, ends, either, limit, flag, (done, is_done, shown)) = state in
   let (view, same_in, sent, still, _) = wrote in
@@ -484,14 +484,14 @@ showing-flush {fd} {c} {b} {s} {ch} {p} {sq} {skip} {limited} {count} {size} {bu
    λ l. ap (λ f. length (drop skip f) + left) same_in ∙ limit l,
    flag ∙ ap (λ f. ltb 0 (length (drop skip f))) (sym same_in),
    (done, ap (drop skip) same_in ∙ is_done,
-    rendered-flush c b s ch p sq skip done (bytes_out 1 before) out (bytes_out 1 after) out' x y z shown (sent refl)
+    rendered-flush c b s ch p sq first done (bytes_out 1 before) out (bytes_out 1 after) out' x y z shown (sent refl)
       cleared))
 
 -- The loop is over: the last lines, the end, and the last write.
-pub showing-shown : {fd : ℕ} {c : Bool} {b : ℕ} {s ch : Bool} {p : ℕ} {sq : Bool} {skip : ℕ} {limited : Bool}
+pub showing-shown : {fd : ℕ} {c : Bool} {b : ℕ} {s ch : Bool} {p : ℕ} {sq : Bool} {skip first : ℕ} {limited : Bool}
     {count size : ℕ} {buffer : List ℕ} {ended : Bool} {left end : ℕ} {any : Bool}
     {out out1 out2 lines rest : List ℕ} {x y z x' y' z' : ℕ} {before after : List Exchange}
-    → Showing fd c b s ch p sq skip limited count size buffer ended left end any out x y z before
+    → Showing fd c b s ch p sq skip first limited count size buffer ended left end any out x y z before
     → 0 < p
     → (ended ≡ true) ⊎ ((ended ≡ false) × (limited ≡ true) × (left ≡ 0))
     → lines ≡ take (end - end % (p * 8)) (take end buffer)
@@ -499,8 +499,8 @@ pub showing-shown : {fd : ℕ} {c : Bool} {b : ℕ} {s ch : Bool} {p : ℕ} {sq 
     → Continues c b s ch p x y z lines out x' y' z' out1
     → out2 ≡ out1 ++ finish c b s ch p x' z' rest (length rest) any
     → WroteOut fd out2 true before after
-    → ShownOn fd c b s ch p sq skip limited count after
-showing-shown {fd} {c} {b} {s} {ch} {p} {sq} {skip} {limited} {count} {size} {buffer} {ended} {left} {end} {any}
+    → ShownOn fd c b s ch p sq skip first limited count after
+showing-shown {fd} {c} {b} {s} {ch} {p} {sq} {skip} {first} {limited} {count} {size} {buffer} {ended} {left} {end} {any}
     {out} {out1} {out2} {lines} {rest} {x} {y} {z} {x'} {y'} {z'} {before} {after}
     state wide stop is_lines is_rest goes_on is_out2 wrote =
   let (_, len, _, _, inside, ends, either, limit, flag, (done, is_done, shown)) = state in
@@ -521,9 +521,9 @@ showing-shown {fd} {c} {b} {s} {ch} {p} {sq} {skip} {limited} {count} {size} {bu
     flag ∙ ap (λ l. ltb 0 (length l)) (is_done ∙ ap (done ++◌) parts) in
   (view,
    sent refl
-   ∙ sym (rendered-end c b s ch p sq skip done lines rest (bytes_out 1 before) out out1 out2 x y z x' y' z' any shown
+   ∙ sym (rendered-end c b s ch p sq first done lines rest (bytes_out 1 before) out out1 out2 x y z x' y' z' any shown
             goes_on short is_out2 is_any)
-   ∙ ap (render c b s ch p sq skip) (sym chosen),
+   ∙ ap (render c b s ch p sq first) (sym chosen),
    elim stop [
      | inl e ↦ inl (still (ends e))
      | inr way ↦ let (not_ended, l, none) = way in elim either [

@@ -556,9 +556,9 @@ WroteOut fd bytes ok before after =
 
 -- `show`'s main loop: what it has read from `fd` and written so far. Of the bytes that --skip
 -- leaves, `done` are shown in full; the buffer's first `end` bytes wait for a whole buffer.
-abbrev pub Showing : ℕ → Bool → ℕ → Bool → Bool → ℕ → Bool → ℕ → Bool → ℕ → ℕ → List ℕ → Bool → ℕ → ℕ → Bool
+abbrev pub Showing : ℕ → Bool → ℕ → Bool → Bool → ℕ → Bool → ℕ → ℕ → Bool → ℕ → ℕ → List ℕ → Bool → ℕ → ℕ → Bool
     → List ℕ → ℕ → ℕ → ℕ → List Exchange → Type 0
-Showing fd color border shown characters panels squeeze skip limited count size buffer ended left end any
+Showing fd color border shown characters panels squeeze skip first limited count size buffer ended left end any
     out squeezer byte position calls =
   ViewingOn fd calls
   × (length buffer ≡ size) × (0 < size) × (size % (panels * 8) ≡ 0) × (end < size)
@@ -567,15 +567,16 @@ Showing fd color border shown characters panels squeeze skip limited count size 
   × (limited ≡ true → length (drop skip (bytes_in fd calls)) + left ≡ count)
   × (any ≡ ltb 0 (length (drop skip (bytes_in fd calls))))
   × ((done : List ℕ) × (drop skip (bytes_in fd calls) ≡ done ++ take end buffer)
-     × Rendered color border shown characters panels squeeze skip done (bytes_out 1 calls) out squeezer byte position)
+     × Rendered color border shown characters panels squeeze first done (bytes_out 1 calls) out squeezer byte position)
 
 -- What the program shows of `fd`: hexyl's output for the bytes that --skip and --length select,
+-- with the first byte shown at position `first` (--skip plus --display-offset),
 -- read to the end or as far as --length needs.
-abbrev pub ShownOn : ℕ → Bool → ℕ → Bool → Bool → ℕ → Bool → ℕ → Bool → ℕ → List Exchange → Type 0
-ShownOn fd color border shown characters panels squeeze skip limited count calls =
+abbrev pub ShownOn : ℕ → Bool → ℕ → Bool → Bool → ℕ → Bool → ℕ → ℕ → Bool → ℕ → List Exchange → Type 0
+ShownOn fd color border shown characters panels squeeze skip first limited count calls =
   ViewingOn fd calls
   × (bytes_out 1 calls
-     ≡ render color border shown characters panels squeeze skip (selected skip limited count (bytes_in fd calls)))
+     ≡ render color border shown characters panels squeeze first (selected skip limited count (bytes_in fd calls)))
   × (ReadToEnd fd calls ⊎ ((limited ≡ true) × (skip + count ≤ length (bytes_in fd calls))))
 
 -- `-` names standard input.
@@ -597,9 +598,9 @@ abbrev pub FromStart : Option (List ℕ) → ℕ → List Exchange → Type 0
 FromStart path fd calls = cond (reads_input path) (fd ≡ 0) (OpensFirst path fd calls)
 
 -- What `run` promises when it returns 0.
-abbrev pub Shown : Option (List ℕ) → Bool → ℕ → Bool → Bool → ℕ → Bool → ℕ → Bool → ℕ → List Exchange → Type 0
-Shown path color border shown characters panels squeeze skip limited count calls =
-  (fd : ℕ) × FromStart path fd calls × ShownOn fd color border shown characters panels squeeze skip limited count calls
+abbrev pub Shown : Option (List ℕ) → Bool → ℕ → Bool → Bool → ℕ → Bool → ℕ → ℕ → Bool → ℕ → List Exchange → Type 0
+Shown path color border shown characters panels squeeze skip first limited count calls =
+  (fd : ℕ) × FromStart path fd calls × ShownOn fd color border shown characters panels squeeze skip first limited count calls
 
 -- How `options_of` reads the command line: `-p` turns colour and borders off unless they are given,
 -- and hides the position and character columns.
