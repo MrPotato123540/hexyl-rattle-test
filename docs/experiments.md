@@ -70,6 +70,17 @@ The random-comparison figures are the number of the 100,000 cases with different
 
 Sample outputs are in each job's log and in `summary.json`. For H2: the input `ABCDEFGHIJKLMNOP` shows in hexyl as `… 47 48 ┊ 49 4a …` and `ABCDEFGH┊IJKLMNOP`, and in the broken version as `… 47 49 ┊ 48 4a …` and `ABCDEFGI┊HJKLMNOP`.
 
+### H10 and H10w again, with the reading layer proved
+
+Version 2 proves the reading layer (K4 in [proofs.md](proofs.md)), so H10 and H10w were put into the new code and run again (run 51377587387, logs in `results/v2/experiments/`). The new code keeps the `--length` count in `show`, so the bug is now `let mut left = count + 1` (H10) and `count.wrapping_add(1)` (H10w); the hexyl patches are unchanged.
+
+| | Version 1: Rattle proof | Where it stopped | Version 2: Rattle proof | Where it stopped |
+|---|---|---|---|---|
+| H10 | Stopped, only by the overflow obligation | `run`: `length + 1` can overflow | Stopped | `show`: `count + 1` can overflow, and the main loop's invariant fails at its start |
+| H10w | **Passed** | — | Stopped | `show`: the main loop's invariant fails at its start |
+
+The invariant that fails is the part of `Showing` that ties `--length` to what has been read: the bytes read after the skipped ones, plus the bytes still allowed, equal `count`. With one byte more allowed, it is false before the loop runs, so no proof of it can exist, and the proof text written for the correct code no longer type-checks there. This time the catch comes from what the bug means, not from an overflow. The other results didn't change: hexyl's 11 integration tests failed, and 19,600 random and 122 fixed cases differed from unchanged hexyl, for both variants and both programs.
+
 ## Edits that don't change the output
 
 Can proved code break under an ordinary edit? Three edits were made, and none changed the output (no difference in either comparison).

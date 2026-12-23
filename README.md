@@ -17,9 +17,9 @@ Rattle is Anthropic's research-preview language for programs that come with proo
 
 - **Same output.** On 1,196 fixed cases and 100,000 random ones, the Rattle version and hexyl v0.17.0 print the same bytes and exit with the same status.
 - **Cost.** About 29 USD of Claude Duet credit and 28 proved builds for the five theorems, and about 86 USD for the whole project, from building the Rattle compiler to the experiments. Nobody helped with the proofs by hand.
-- **What's proved.** Memory safety for the whole program, and that no file can make it send the terminal a command. That the text it produces for the input equals a readable definition of hexyl's format, and that the input can be read back from that text, are proved for the core function `render_bytes`. The loop the program actually runs, which reads input in pieces, is not proved; see [What the proofs cover](#what-the-proofs-cover).
-- **Speed and size.** On 100 MB of random bytes the Rattle version takes 2.07 s and hexyl 4.00 s; on 100 MB of zeros hexyl is faster (0.04 s against 0.19 s). The Rattle binary is a ninth of hexyl's size and uses a tenth of its memory.
-- **Bugs.** Of thirteen bug variants put into both programs, the proofs stopped twelve. The one that got through was in the unproved reading layer. hexyl's own tests missed a bug that lets a file send the terminal escape codes; the proofs caught it.
+- **What's proved.** Memory safety for the whole program, and that no file can make it send the terminal a command. Since version 2, also that what the program writes to standard output equals a readable definition of hexyl's format applied to the bytes that `--skip` and `--length` select from what it read, and that those bytes can be read back from the text. This rests on Rattle's model of the `open`, `read` and `write` system calls; see [What the proofs cover](#what-the-proofs-cover).
+- **Speed and size** (measured on version 1). On 100 MB of random bytes the Rattle version takes 2.07 s and hexyl 4.00 s; on 100 MB of zeros hexyl is faster (0.04 s against 0.19 s). The Rattle binary is a ninth of hexyl's size and uses a tenth of its memory.
+- **Bugs.** Of thirteen bug variants put into both programs, version 1's proofs stopped twelve. The one that got through was in the then unproved reading layer; version 2's proofs stop it. hexyl's own tests missed a bug that lets a file send the terminal escape codes; the proofs caught it.
 
 ## What it does
 
@@ -35,16 +35,19 @@ Other character tables, bases, grouping, byte order, `--display-offset` and the 
 
 ## What the proofs cover
 
-The program has three parts. `rattle/src/render.rt` turns lines of bytes into hexyl's text and does no input or output. `rattle/src/output.rt` holds the text waiting to be written. `rattle/src/main.rt` parses the arguments, reads the input through an 8 KiB buffer, applies `--skip` and `--length`, cuts the input into lines, calls `render.rt` on each line and writes the result.
+The program has three parts. `rattle/src/render.rt` turns lines of bytes into hexyl's text and does no input or output. `rattle/src/output.rt` holds the text waiting to be written. `rattle/src/main.rt` parses the arguments, opens the file, reads the input into a buffer of whole lines, applies `--skip` and `--length`, hands each full buffer to `render.rt` and writes the result.
 
 | Theorem | What it says | Where it holds |
 |---|---|---|
 | K0 | No out-of-bounds access, no arithmetic overflow, no division by zero | The whole program |
 | K3 | Apart from hexyl's colour codes, no control byte but the newline is ever written | Everything the program writes |
-| K1 | The text equals `render`, a short, readable definition of hexyl's format | `render_bytes` |
-| K2a, K2b | The input can be recovered from `render`'s text, with folding off, and with folding on while positions are shown | The definition, so as far as K1 reaches |
+| K1 | The text equals `render`, a short, readable definition of hexyl's format | `render_bytes`, and through K4 the program's output |
+| K4 | If the program exits with status 0, the bytes it wrote to standard output are `render` of the bytes `--skip` and `--length` select from what its `read` calls returned; it opened only the named file, then only read that and wrote to standard output | `run`, the function the program actually runs |
+| K2a, K2b | The input can be recovered from `render`'s text, with folding off, and with folding on while positions are shown | The definition, so as far as K1 and K4 reach |
 
-The gap a careful reader should know about: `render_bytes` takes the whole input as one slice, and the program doesn't call it. The program's `run` function reads the input in pieces and calls the same three line functions (`push_header`, `push_full_line`, `push_end`) in its own loop. Each of those functions is proved to match its part of the definition, and K1 proves that putting them together the way `render_bytes` does gives exactly `render`. That `run`'s loop puts them together the same way, that it picks the right bytes for `--skip` and `--length`, and that what reaches standard output is what it collected, are not proved. They are covered by the comparison with hexyl. Closing that gap is the next piece of work in this repository.
+K4 is a statement about the log of system calls as Rattle's standard library describes them: `read` hands back at most a buffer's worth, `write` says how much it took, and so on. That the bytes `read` returns are really the file's contents is up to the operating system, and the compiler and the library's system-call wrappers are trusted. One behaviour is worth knowing: a `read` that fails is treated like the end of the input, so the program shows what it has and exits with status 0. hexyl ignores such an error and reads again (`if let Ok(n) = buf.read(…)` in `print_all`), so the two programs can differ there; no test reaches that case. [docs/proofs.md](docs/proofs.md#what-k4-assumes-about-the-system) lists every assumption.
+
+Version 1 (commit `9a3e154`) proved K1 only for `render_bytes`, which the program doesn't call, and left the reading loop to testing. Version 2 replaced that loop with one written to be proved and proved it.
 
 No proof uses an axiom; the proved build refuses one, and `prove.yml` checks that on every run. The full account, including what each theorem cost, is in [docs/proofs.md](docs/proofs.md).
 
