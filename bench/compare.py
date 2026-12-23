@@ -153,6 +153,13 @@ def random_case(rng, tmpdir, i):
         groups.append(opt_value(rng, "--skip", "-s", str(rng.randrange(0, len(data) + 24))))
     if rng.random() < 0.4:
         groups.append(opt_value(rng, "--length", "-n", str(rng.randrange(0, len(data) + 24))))
+    if rng.random() < 0.25:
+        offset = rng.choice([0, 1, 7, 16, 255, 4096, 2**32 - 3, rng.randrange(0, 2**40), 2**63 - 1])
+        groups.append(opt_value(rng, "--display-offset", "-o", str(offset)))
+    if rng.random() < 0.25:
+        groups.append(opt_value(rng, "--character-table", None, rng.choice(["ascii", "ascii", "default"])))
+    if rng.random() < 0.3:
+        groups.append(opt_value(rng, rng.choice(["--group-size", "--groupsize"]), "-g", rng.choice(["1", "2", "4", "8"])))
     use_stdin = rng.random() < 0.5
     path = os.path.join(tmpdir, f"in{i}.bin")
     with open(path, "wb") as f:

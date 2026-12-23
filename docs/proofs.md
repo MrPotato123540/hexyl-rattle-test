@@ -32,7 +32,7 @@ Every byte the program writes goes through the `Output` type in `output.rt`. Its
 
 `render` in `specs/Lib.antt` is an unoptimized, line-by-line readable definition of what hexyl writes for a sequence of bytes: the top border, the full lines (with the state of line folding), the line of remaining bytes or "No content", and the bottom border. For the function `render_bytes` in `render.rt` it is proved that:
 
-> `out.new ≡ out.old ++ specs.render options.color options.border options.position options.characters options.panels options.squeeze position input.now`
+> `out.new ≡ out.old ++ specs.render options.color options.border options.group options.ascii_table options.position options.characters options.panels options.squeeze position input.now`
 
 **What this covers.** `render_bytes` takes the whole input as one slice in memory and calls `push_header`, then `push_full_line` for each full line, then `push_end`. The program reads its input in pieces instead, and calls the same functions in its own loop; K4 proves that this loop, too, gives exactly `render`.
 
@@ -48,7 +48,7 @@ The examples in `rattle/proofs/Examples.antt` check that the definition really d
 
 1. **Where the bytes come from.** It read standard input (no file, or `-`), or its very first system call was an `open` of the named path, and the descriptor that call returned is the one it read.
 2. **Which calls it made.** At most that one `open`, then only `read` calls on that descriptor and `write` calls to standard output. This part is also proved whatever the exit status: it is the `always` clause of `main`, which the proof has to establish after every system call the program makes, including the calls inside the standard library.
-3. **What it wrote.** The bytes written to standard output, in order, equal `render` (K1's definition) of `selected skip limited count input`, where `input` is everything the `read` calls returned, in order, and `selected` drops the first `skip` bytes and, with `--length`, keeps at most `count` of the rest. The options are the ones the command line asked for: `OptionsOf` in `rattle/specs/Lib.antt` says how `-p`, the colour, border and column options turn into `render`'s arguments.
+3. **What it wrote.** The bytes written to standard output, in order, equal `render` (K1's definition), starting at the position `--skip` plus `--display-offset`, of `selected skip limited count input`, where `input` is everything the `read` calls returned, in order, and `selected` drops the first `skip` bytes and, with `--length`, keeps at most `count` of the rest. The options are the ones the command line asked for: `OptionsOf` in `rattle/specs/Lib.antt` says how `-p`, the colour, border and column options, the character table and the group size turn into `render`'s arguments.
 4. **Why it stopped reading.** Either the last `read` gave no bytes (end of input, or a failed read) and none came after it, or `--length` was given and at least `skip + count` bytes had been read.
 
 The proof follows the program's two loops. While skipping, the loop invariant says how many bytes are left to drop. In the main loop, the invariant `Showing` says that the bytes read so far after the skipped ones are `done ++ waiting`, where `waiting` is the start of the buffer and `done` has gone to `push_lines`, and that what has been written, then what waits in `Output`, then the lines that the rest of the input will make, equals `render` of the whole input (`Rendered` in `rattle/specs/Lib.antt`). Each `read` and each `write` keeps that true. The lemmas are in `rattle/proofs/Io.antt` and the answers to the compiler's goals at the end of `rattle/proofs/Lib.antt`.
@@ -67,17 +67,27 @@ K4 is a statement about the log of system calls, as Rattle's standard library de
 
 Version 2, part B, rewrote `is_filled_with`, the check for a line that repeats one byte, to compare eight bytes at a time as one 64-bit word, as hexyl does. Its contract didn't change: `result ≡ specs.filled_with bytes.now value`. So nothing that uses it had to be proved again, and K0 to K4 still hold. The new proof (`rattle/proofs/Words.antt`, 52 lines, and two answers in `Lib.antt`) rests on the standard library's contract for `u64::from_ne_bytes`: the word's eight little-endian bytes are the eight bytes it was made from. So two words are equal exactly when their bytes are. It took 3 proved builds.
 
+### Three more options
+
+Version 2, part C, added `--display-offset`, `--character-table ascii` and `--group-size`, one at a time, each with the same checks: the proofs, and the comparison with hexyl on the 1,196 fixed cases and 100,000 random ones, with no difference. None of the theorems was weakened. Each option became one more argument of `render` and of the definitions under it, so every lemma that mentions them had to carry it; a script added those arguments, and the proofs that needed more were changed by hand.
+
+- **`--display-offset`** only moves the starting position, which `render` already took. `Shown`, `ShownOn` and the loop invariant `Showing` got the position as a separate argument from the number of bytes skipped, and `run`'s proof shows that the position is the sum of the two. 3 proved builds.
+- **`--character-table ascii`** changes one definition, `char_of`, which now takes the table. 44 lemmas carry the new argument; none of them looks at the characters, so none needed more than that. 2 proved builds.
+- **`--group-size`** changes the hex cells, which K2 reads back: only the first cell of a group has a space before it. `hex_cell` takes whether the cell starts a group (`leads group index`), and the reader `decode` uses the same test to know where each cell starts. Three lemmas about reading one cell back are now proved for both kinds of cell. The panel width, which the borders and the "No content" line use, became `panel_width group`. 3 proved builds.
+
+`results/v2/options.csv` has each option's line counts, the lines of proof it changed and its proof and comparison runs.
+
 ### K2: no byte is lost
 
 `specs/Lib.antt` defines two readers, `decode` and `decode_squeezed`. They exist only for the proofs; the program has no such command. Both read the text of the output from the left and recover the bytes: they skip borders and the position column by their lengths, read the hex cells and recognise the colour codes.
 
-**K2a**, with folding off (`-v`), for every colour, border, position-column, character-panel, panel-count and starting-position setting:
+**K2a**, with folding off (`-v`), for every colour, border, group size, character table, position-column, character-panel, panel-count and starting-position setting:
 
-> `decode color border shown characters panels position (render color border shown characters panels false position input) ≡ input`
+> `decode color border group ascii_table shown characters panels position (render color border group ascii_table shown characters panels false position input) ≡ input`
 
 **K2b**, with folding on and the position column shown, for positions and input lengths below 2^64:
 
-> `decode_squeezed color border characters panels position (render color border true characters panels true position input) ≡ input`
+> `decode_squeezed color border group ascii_table characters panels position (render color border group ascii_table true characters panels true position input) ≡ input`
 
 `decode_squeezed` works out how many bytes a `*` line stands for from the position on the next line. Positions wrap at 2^64, so the difference is taken modulo 2^64. With the position column hidden and folding on, the output doesn't carry this information: hexyl gives the same output for 16 and for 24 zero bytes. That case is therefore outside the theorem; experiment S5 in [experiments.md](experiments.md) shows it.
 
@@ -109,6 +119,9 @@ All the proofs were written by Claude, through Claude Duet, with no help from th
 | K2b | 8 USD | 5 | Only the language's rules: name visibility and unfolding definitions |
 | **Total, version 1** | **about 29 USD** | **28** | |
 | Word compare (version 2, part B) | not measured | 3 | Only `unfolding replicate`, which the compiler named itself |
+| `--display-offset` (version 2, part C) | not measured | 3 | `run`'s proof needs the position as the sum of `--skip` and `--display-offset` |
+| `--character-table ascii` (part C) | not measured | 2 | Only carrying the new argument through 44 lemmas, which a script did |
+| `--group-size` (part C) | not measured | 3 | Reading back a cell that doesn't start a group; the first cell had to start one without a division |
 | K4 (version 2) | 25 USD | 11 | Learning the names the compiler gives each fact in a goal, and three facts the first contract lacked: that the log only grows, the exact name of the `open` call, and flags `open` accepts |
 
 Setting up the proved build (the Bazel workflow and its cache) took about 4 USD more. The whole project, from building the compiler to the bug-injection experiments, came to about 86 USD; [results/project-cost.csv](../results/project-cost.csv) breaks that down.
@@ -117,13 +130,13 @@ To make sure the proof files are really checked, mistakes were added on purpose 
 
 ## Line counts
 
-Blank lines and comments are not counted. The counts come from `bench/count_lines.py`, whose output is in `results/line-counts.txt` (version 1), `results/v2/line-counts.txt` (version 2, part A) and `results/v2/line-counts-b.txt` (part B).
+Blank lines and comments are not counted. The counts come from `bench/count_lines.py`, whose output is in `results/line-counts.txt` (version 1), `results/v2/line-counts.txt` (version 2, part A), `results/v2/line-counts-b.txt` (part B) and `results/v2/line-counts-c1.txt` to `-c3.txt` (part C, after each option).
 
-| | Version 1 | Version 2, part A | Part B |
-|---|---|---|---|
-| Code (`rattle/src/`, without contracts) | 997 | 988 | 1,005 |
-| Contracts (`requires`, `ensures`, type invariants) | 107 | 143 | 143 |
-| Definitions (`rattle/specs/Lib.antt`) | 289 | 416 | 416 |
-| Proofs and examples (`rattle/proofs/`) | 1,220 | 2,065 | 2,225 |
+| | Version 1 | Version 2, part A | Part B | Part C |
+|---|---|---|---|---|
+| Code (`rattle/src/`, without contracts) | 997 | 988 | 1,005 | 1,083 |
+| Contracts (`requires`, `ensures`, type invariants) | 107 | 143 | 143 | 148 |
+| Definitions (`rattle/specs/Lib.antt`) | 289 | 416 | 416 | 424 |
+| Proofs and examples (`rattle/proofs/`) | 1,220 | 2,065 | 2,225 | 2,236 |
 
 The largest proof is K2b's `Squeezed.antt` (641 lines). K4 added `Io.antt` (483 lines of lemmas) and 344 lines of answers in `Lib.antt`. In version 1 most of the long chains of equalities were generated by small Python scripts; K4's proofs were written by hand, with the compiler's goal listings as the guide.

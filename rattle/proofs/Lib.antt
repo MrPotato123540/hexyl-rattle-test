@@ -41,7 +41,7 @@ from Rattle.std.specs.System.Io use bytes_in, count_of
 from RattleDenotation.Platform use Exchange
 from RattleGenerated.Prelude use None, Some
 from Rattle.hexview.specs use
-    Clean, byte_at, cell_state, char_cell, char_from, code, empty, end_after, filled_from, hex, hex_cell, hex_from,
+    Clean, leads, byte_at, cell_state, char_cell, char_from, code, empty, end_after, filled_from, hex, hex_cell, hex_from,
     hex_of_from, kind_at, finish, finish_body, full_line, no_zero, border_line, Extends, FromStart, count_for, is_given, lines_body, next_byte, next_position, next_state, Reaches, repeat,
     safe_text, text
 from native.List use
@@ -64,41 +64,41 @@ pub repeat-none : (piece : List ℕ) (count : ℕ) → repeat piece (count - cou
 repeat-none piece count = let fuel : count - count ≡ 0 = omega in ap (repeat piece) fuel
 
 
-pub hex_from-step : (color : Bool) (border : ℕ) (shown : Bool) (bytes : List ℕ) (count : ℕ) (star : Bool)
+pub hex_from-step : (color : Bool) (border : ℕ) (group : ℕ) (shown : Bool) (bytes : List ℕ) (count : ℕ) (star : Bool)
     (width index state : ℕ) → index < width
-    → hex_from color border shown bytes count star width (width - index) index state
-      ≡ hex_cell color border (kind_at shown bytes count star index) (byte_at shown bytes count star index)
+    → hex_from color border group shown bytes count star width (width - index) index state
+      ≡ hex_cell color border (leads group index) (kind_at shown bytes count star index) (byte_at shown bytes count star index)
           (end_after index width) state
-        ++ hex_from color border shown bytes count star width (width - suc index) (suc index)
+        ++ hex_from color border group shown bytes count star width (width - suc index) (suc index)
              (cell_state color (kind_at shown bytes count star index) (byte_at shown bytes count star index)
                 (end_after index width) state)
-hex_from-step color border shown bytes count star width index state less =
+hex_from-step color border group shown bytes count star width index state less =
   let fuel : width - index ≡ suc (width - suc index) = omega less in
-  ap (λ f. hex_from color border shown bytes count star width f index state) fuel
+  ap (λ f. hex_from color border group shown bytes count star width f index state) fuel
 
-pub hex_from-end : (color : Bool) (border : ℕ) (shown : Bool) (bytes : List ℕ) (count : ℕ) (star : Bool)
+pub hex_from-end : (color : Bool) (border : ℕ) (group : ℕ) (shown : Bool) (bytes : List ℕ) (count : ℕ) (star : Bool)
     (width index state : ℕ) → width ≤ index
-    → hex_from color border shown bytes count star width (width - index) index state ≡ []
-hex_from-end color border shown bytes count star width index state done =
+    → hex_from color border group shown bytes count star width (width - index) index state ≡ []
+hex_from-end color border group shown bytes count star width index state done =
   let fuel : width - index ≡ 0 = omega done in
-  ap (λ f. hex_from color border shown bytes count star width f index state) fuel
+  ap (λ f. hex_from color border group shown bytes count star width f index state) fuel
 
-pub char_from-step : (color : Bool) (border : ℕ) (bytes : List ℕ) (count width index state : ℕ) → index < width
-    → char_from color border bytes count width (width - index) index state
-      ≡ char_cell color border (kind_at true bytes count false index) (byte_at true bytes count false index)
+pub char_from-step : (color : Bool) (border : ℕ) (group : ℕ) (ascii_table : Bool) (bytes : List ℕ) (count width index state : ℕ) → index < width
+    → char_from color border group ascii_table bytes count width (width - index) index state
+      ≡ char_cell color border group ascii_table (kind_at true bytes count false index) (byte_at true bytes count false index)
           (end_after index width) state
-        ++ char_from color border bytes count width (width - suc index) (suc index)
+        ++ char_from color border group ascii_table bytes count width (width - suc index) (suc index)
              (cell_state color (kind_at true bytes count false index) (byte_at true bytes count false index)
                 (end_after index width) state)
-char_from-step color border bytes count width index state less =
+char_from-step color border group ascii_table bytes count width index state less =
   let fuel : width - index ≡ suc (width - suc index) = omega less in
-  ap (λ f. char_from color border bytes count width f index state) fuel
+  ap (λ f. char_from color border group ascii_table bytes count width f index state) fuel
 
-pub char_from-end : (color : Bool) (border : ℕ) (bytes : List ℕ) (count width index state : ℕ) → width ≤ index
-    → char_from color border bytes count width (width - index) index state ≡ []
-char_from-end color border bytes count width index state done =
+pub char_from-end : (color : Bool) (border : ℕ) (group : ℕ) (ascii_table : Bool) (bytes : List ℕ) (count width index state : ℕ) → width ≤ index
+    → char_from color border group ascii_table bytes count width (width - index) index state ≡ []
+char_from-end color border group ascii_table bytes count width index state done =
   let fuel : width - index ≡ 0 = omega done in
-  ap (λ f. char_from color border bytes count width f index state) fuel
+  ap (λ f. char_from color border group ascii_table bytes count width f index state) fuel
 
 pub hex_of_from-step : (digits : List ℕ) (index : ℕ) → index < 8
     → hex_of_from digits (8 - index) index ≡ hex (get_or digits index 0) ++ hex_of_from digits (8 - suc index) (suc index)
@@ -122,40 +122,40 @@ filled_from-end bytes value index done =
   let fuel : length bytes - index ≡ 0 = omega done in ap (λ f. filled_from bytes value f index) fuel
 
 -- One step of `lines_body`: with fuel and a full line left, the line, then the lines after it.
-pub lines_body-step : (color : Bool) (border : ℕ) (shown characters : Bool) (panels fuel state byte position : ℕ)
+pub lines_body-step : (color : Bool) (border : ℕ) (group : ℕ) (ascii_table : Bool) (shown characters : Bool) (panels fuel state byte position : ℕ)
     (input : List ℕ) (any : Bool) → 0 < fuel → panels * 8 ≤ length input
-    → lines_body color border shown characters panels fuel state byte position input any
-      ≡ full_line color border shown characters panels state byte position (take (panels * 8) input)
-        ++ lines_body color border shown characters panels (fuel - 1)
+    → lines_body color border group ascii_table shown characters panels fuel state byte position input any
+      ≡ full_line color border group ascii_table shown characters panels state byte position (take (panels * 8) input)
+        ++ lines_body color border group ascii_table shown characters panels (fuel - 1)
              (next_state state byte (take (panels * 8) input))
              (next_byte state byte (take (panels * 8) input))
              (next_position panels position) (drop (panels * 8) input) any
-lines_body-step color border shown characters panels fuel state byte position input any some fits =
+lines_body-step color border group ascii_table shown characters panels fuel state byte position input any some fits =
   let more : fuel ≡ suc (fuel - 1) = omega some in
   let full : leb (panels * 8) (length input) ≡ true = (leb-eq-true_iff (panels * 8) (length input)).1 fits in
-  ap (λ f. lines_body color border shown characters panels f state byte position input any) more
+  ap (λ f. lines_body color border group ascii_table shown characters panels f state byte position input any) more
   ∙ ap (λ test. cond test
-         (full_line color border shown characters panels state byte position (take (panels * 8) input)
-          ++ lines_body color border shown characters panels (fuel - 1)
+         (full_line color border group ascii_table shown characters panels state byte position (take (panels * 8) input)
+          ++ lines_body color border group ascii_table shown characters panels (fuel - 1)
                (next_state state byte (take (panels * 8) input))
                (next_byte state byte (take (panels * 8) input))
                (next_position panels position) (drop (panels * 8) input) any)
-         (finish_body color border shown characters panels state position input (length input) any)) full
+         (finish_body color border group ascii_table shown characters panels state position input (length input) any)) full
 
 -- With less than a full line left, `lines_body` is the end, whatever the fuel.
-pub lines_body-end : (color : Bool) (border : ℕ) (shown characters : Bool) (panels fuel state byte position : ℕ)
+pub lines_body-end : (color : Bool) (border : ℕ) (group : ℕ) (ascii_table : Bool) (shown characters : Bool) (panels fuel state byte position : ℕ)
     (input : List ℕ) (any : Bool) → length input < panels * 8
-    → lines_body color border shown characters panels fuel state byte position input any
-      ≡ finish_body color border shown characters panels state position input (length input) any
-lines_body-end color border shown characters panels zero state byte position input any short = refl
-lines_body-end color border shown characters panels (suc fuel) state byte position input any short =
+    → lines_body color border group ascii_table shown characters panels fuel state byte position input any
+      ≡ finish_body color border group ascii_table shown characters panels state position input (length input) any
+lines_body-end color border group ascii_table shown characters panels zero state byte position input any short = refl
+lines_body-end color border group ascii_table shown characters panels (suc fuel) state byte position input any short =
   ap (λ test. cond test
-       (full_line color border shown characters panels state byte position (take (panels * 8) input)
-        ++ lines_body color border shown characters panels fuel
+       (full_line color border group ascii_table shown characters panels state byte position (take (panels * 8) input)
+        ++ lines_body color border group ascii_table shown characters panels fuel
              (next_state state byte (take (panels * 8) input))
              (next_byte state byte (take (panels * 8) input))
              (next_position panels position) (drop (panels * 8) input) any)
-       (finish_body color border shown characters panels state position input (length input) any))
+       (finish_body color border group ascii_table shown characters panels state position input (length input) any))
     ((leb-eq-false_iff (panels * 8) (length input)).1 short)
 
 pub ruleset default_tactic = (auto, append-nil, append_assoc, repeat-step, repeat-none, get_elem?-eq-get_or,
@@ -208,7 +208,7 @@ render-push_lines-loop-rest-preserved known =
    ap (λ r. length r % (options.panels * 8)) is_rest
      ∙ ap (◌% (options.panels * 8)) (length-drop (options.panels * 8) rest)
      ∙ mod-step (length rest) (options.panels * 8) fits whole,
-   reaches-step options.color options.border options.position options.characters options.panels
+   reaches-step options.color options.border options.group options.ascii_table options.position options.characters options.panels
      known.args.state.squeezer known.args.state.squeeze_byte known.args.state.position known.args.bytes.now
      known.args.out.old known.loop-rest.state.squeezer known.loop-rest.state.squeeze_byte
      known.loop-rest.state.position rest known.loop-rest.out known.push_full_line-state.result.squeezer
@@ -225,12 +225,12 @@ render-push_lines-returns-clause-text known =
   let short : length rest < options.panels * 8 =
     omega only (known.loop-rest-test.is, known.len.ensures.value, is_width) in
   let empty : rest ≡ [] = (length-eq-zero_iff rest).0 (mod-short (length rest) (options.panels * 8) short whole) in
-  subst (λ after. Reaches options.color options.border options.position options.characters options.panels
+  subst (λ after. Reaches options.color options.border options.group options.ascii_table options.position options.characters options.panels
            known.args.state.squeezer known.args.state.squeeze_byte known.args.state.position known.args.bytes.now
            known.args.out.old known.loop-rest.state.squeezer known.loop-rest.state.squeeze_byte
            known.loop-rest.state.position [] after)
     (sym known.end-out)
-    (subst (λ r. Reaches options.color options.border options.position options.characters options.panels
+    (subst (λ r. Reaches options.color options.border options.group options.ascii_table options.position options.characters options.panels
               known.args.state.squeezer known.args.state.squeeze_byte known.args.state.position known.args.bytes.now
               known.args.out.old known.loop-rest.state.squeezer known.loop-rest.state.squeeze_byte
               known.loop-rest.state.position r known.loop-rest.out)
@@ -328,7 +328,7 @@ show-loop-ended-init known =
   let o = known.args.options in
   let (view, len, some, whole, is_width, nothing, skipped, ends, longer) = known.loop-skipping.invariant in
   (is_width,
-   showing-start {c = o.color} {b = o.border} {sq = o.squeeze}
+   showing-start {c = o.color} {b = o.border} {gb = o.group} {tb = o.ascii_table} {sq = o.squeeze}
      {x = known.start-state.result.squeezer} {y = known.start-state.result.squeeze_byte}
      {z = known.start-state.result.position}
      view len some (subst (λ w. known.buffer_size-size.result % w ≡ 0) is_width whole) ends
@@ -338,7 +338,7 @@ show-loop-ended-init known =
      ])
      (omega only (skipped)) nothing
      (known.push_header.ensures.value
-      ∙ ap (◌++ border_line o.border o.position o.characters o.panels true) known.new-out.ensures.value)
+      ∙ ap (◌++ border_line o.border o.group o.position o.characters o.panels true) known.new-out.ensures.value)
      known.start-state.ensures.squeezer known.start-state.ensures.byte known.start-state.ensures.at,
    longer)
 
@@ -369,7 +369,7 @@ show-loop-ended-preserved known =
   rw vec_new
     (elim known.if-got-eq0-2.branch [
       | inl way ↦ rw (way.ended-is, way.out-is, way.state-is, way.left-is, way.end-is, way.any-is, way.io-is)
-          (is_width, showing-ended {c = o.color} {b = o.border} {sq = o.squeeze} {x = known.loop-ended.state.squeezer} {y = known.loop-ended.state.squeeze_byte} {z = known.loop-ended.state.position}
+          (is_width, showing-ended {c = o.color} {b = o.border} {gb = o.group} {tb = o.ascii_table} {sq = o.squeeze} {x = known.loop-ended.state.squeezer} {y = known.loop-ended.state.squeeze_byte} {z = known.loop-ended.state.position}
             state read same_length way.if-got-eq0-2.is, longer')
       | inr way ↦
           let cut : known.args.limited ≡ true → way.if-limited-else-got-eq0.left + known.read_into-got-2.result
@@ -385,7 +385,7 @@ show-loop-ended-preserved known =
                   let full_size : known.loop-ended.end + known.read_into-got-2.result ≡ known.buffer_size-size.result =
                     omega only (full.if-end-size.is, way.end.is) in
                   let lines = rw (full.as_slice.ensures.value, vec_new) at full.push_lines-state.ensures.text in
-                  let filled = showing-full {c = o.color} {b = o.border} {sq = o.squeeze} {x = known.loop-ended.state.squeezer} {y = known.loop-ended.state.squeeze_byte} {z = known.loop-ended.state.position}
+                  let filled = showing-full {c = o.color} {b = o.border} {gb = o.group} {tb = o.ascii_table} {sq = o.squeeze} {x = known.loop-ended.state.squeezer} {y = known.loop-ended.state.squeeze_byte} {z = known.loop-ended.state.position}
                     {x' = full.push_lines-state.result.squeezer} {y' = full.push_lines-state.result.squeeze_byte}
                     {z' = full.push_lines-state.result.position} state read same_length way.if-got-eq0-2.is full_size cut lines in
                   rw (full.out-is, full.state-is, full.end-is, full.io-is)
@@ -394,7 +394,7 @@ show-loop-ended-preserved known =
                           let wrote = rw (big.as_slice-then-len-ge8192.ensures.value, big.if-not-write_out.is)
                                         at big.write_out.ensures.io in
                           rw (big.out-is, big.io-is)
-                            (is_width, showing-flush {c = o.color} {b = o.border} {sq = o.squeeze}
+                            (is_width, showing-flush {c = o.color} {b = o.border} {gb = o.group} {tb = o.ascii_table} {sq = o.squeeze}
                                {x = full.push_lines-state.result.squeezer} {y = full.push_lines-state.result.squeeze_byte}
                                {z = full.push_lines-state.result.position} filled wrote big.clear.ensures.value,
                              extends-trans longer' wrote.4)
@@ -404,7 +404,7 @@ show-loop-ended-preserved known =
                   let inside : way.end.result < known.buffer_size-size.result =
                     omega only (part.if-end-size.is, way.end.is, few, room, state.4) in
                   rw (part.out-is, part.state-is, part.end-is, part.io-is)
-                    (is_width, showing-more {c = o.color} {b = o.border} {sq = o.squeeze} {x = known.loop-ended.state.squeezer} {y = known.loop-ended.state.squeeze_byte} {z = known.loop-ended.state.position}
+                    (is_width, showing-more {c = o.color} {b = o.border} {gb = o.group} {tb = o.ascii_table} {sq = o.squeeze} {x = known.loop-ended.state.squeezer} {y = known.loop-ended.state.squeeze_byte} {z = known.loop-ended.state.position}
                        state read same_length way.if-got-eq0-2.is way.end.is inside cut, longer')
             ])
     ])
@@ -459,7 +459,7 @@ show-returns known =
   let wrote = rw (known.as_slice-3.ensures.value, known.if-not-write_out-2.is) at known.write_out-2.ensures.io in
   record {
     plain = tt;
-    io = λ _. (showing-shown {c = o.color} {b = o.border} {sq = o.squeeze} {x = known.loop-ended.state.squeezer} {y = known.loop-ended.state.squeeze_byte} {z = known.loop-ended.state.position}
+    io = λ _. (showing-shown {c = o.color} {b = o.border} {gb = o.group} {tb = o.ascii_table} {sq = o.squeeze} {x = known.loop-ended.state.squeezer} {y = known.loop-ended.state.squeeze_byte} {z = known.loop-ended.state.position}
                  {x' = known.push_lines-state-2.result.squeezer} {y' = known.push_lines-state-2.result.squeeze_byte}
                  {z' = known.push_lines-state-2.result.position} state wide stop is_lines is_rest known.push_lines-state-2.ensures.text ends wrote,
                extends-trans longer wrote.4);
@@ -492,12 +492,19 @@ run-show-in-None-requires known =
 pub run-returns {𝓁} : run-returns-goal {𝓁}
 run-returns known =
   let request = known.args.request in
-  let (is_panels, is_color, is_border, is_position, is_characters, is_squeeze) =
+  let (is_panels, is_color, is_border, is_position, is_characters, is_squeeze, is_table, is_group) =
     rw known.in-Some.is at known.options_of-options.ensures.value in
   let is_skip : known.match-skip.skip ≡ count_for request.skip = elim known.match-skip.branch [
     | inl w ↦ w.skip-is ∙ ap count_for (sym w.in-Some-skip.is)
     | inr w ↦ w.skip-is ∙ ap count_for (sym w.in-None-skip.is)
   ] in
+  let is_offset : known.match-display_offset.offset ≡ count_for request.display_offset = elim known.match-display_offset.branch [
+    | inl w ↦ w.offset-is ∙ ap count_for (sym w.in-Some-display_offset.is)
+    | inr w ↦ w.offset-is ∙ ap count_for (sym w.in-None-display_offset.is)
+  ] in
+  let is_first : known.wrapping_add-position.result
+      ≡ (count_for request.skip + count_for request.display_offset) % 18446744073709551616 =
+    grind_qf only (known.wrapping_add-position.ensures, is_skip, is_offset) in
   let starts : (calls : List Exchange) → Extends known.match-file.io calls
       → FromStart request.file known.match-file.fd calls = λ calls longer.
     elim known.match-file.branch [
@@ -523,14 +530,14 @@ run-returns known =
           let counted : way.in-Some-length.field-0 ≡ count_for request.length = ap count_for (sym way.in-Some-length.is) in
           rw (way.io-is, sym given, sym counted)
             (known.match-file.fd, starts way.show.io longer,
-             rw (is_panels, is_color, is_border, is_position, is_characters, is_squeeze, is_skip) at shown)
+             rw (is_panels, is_color, is_border, is_group, is_table, is_position, is_characters, is_squeeze, is_skip, is_first) at shown)
       | inr way ↦
           let (shown, longer) = way.show-in-None.ensures.io (sym way.value-is ∙ ok) in
           let given : false ≡ is_given request.length = ap is_given (sym way.in-None-length.is) in
           let counted : 0 ≡ count_for request.length = ap count_for (sym way.in-None-length.is) in
           rw (way.io-is, sym given, sym counted)
             (known.match-file.fd, starts way.show-in-None.io longer,
-             rw (is_panels, is_color, is_border, is_position, is_characters, is_squeeze, is_skip) at shown)
+             rw (is_panels, is_color, is_border, is_group, is_table, is_position, is_characters, is_squeeze, is_skip, is_first) at shown)
     ];
   }
 

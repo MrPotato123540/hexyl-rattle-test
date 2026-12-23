@@ -66,10 +66,12 @@ color_of b = cond (eqb b 0) 0 (cond (leb 33 b && leb b 126) 1 (cond (ltb b 128) 
 abbrev pub unset : ℕ
 unset = 5
 
--- The default character table: ⋄ for NULL, the byte for printable ASCII and the space, _ for
--- other ASCII whitespace, • for other ASCII and × for the rest, in UTF-8.
-abbrev pub char_of : ℕ → List ℕ
-char_of b =
+-- The character a byte shows as. hexyl's default table: ⋄ for NULL, the byte for printable ASCII
+-- and the space, _ for other ASCII whitespace, • for other ASCII and × for the rest, in UTF-8. Its
+-- ascii table (`ascii_table`): the byte for printable ASCII and the space, and . for the rest.
+abbrev pub char_of : Bool → ℕ → List ℕ
+char_of true b = cond (leb 32 b && leb b 126) [ b ] [ 46 ]
+char_of false b =
   cond (eqb b 0) [ 226, 139, 132 ]
     (cond (leb 32 b && leb b 126) [ b ]
       (cond (eqb b 9 || eqb b 10 || eqb b 12 || eqb b 13) [ 95 ]
@@ -106,16 +108,23 @@ panel_end color border end is_hex =
 abbrev pub after_end : Bool → ℕ → ℕ → ℕ
 after_end color end state = cond (eqb end 0) state (cond color unset state)
 
--- What a cell shows: 0 a byte, 1 nothing, 2 the `*` of a folded line.
-abbrev pub hex_cell : Bool → ℕ → ℕ → ℕ → ℕ → ℕ → List ℕ
-hex_cell color border kind b end state =
-  cond (eqb kind 0) ([ 32 ] ++ paint color state b ++ hex b)
-    (cond (eqb kind 2) (cond color (color_code 0) [] ++ [ 42 ] ++ cond color (color_code 4) [] ++ [ 32, 32 ]) [ 32, 32, 32 ])
+-- Whether the cell at `index` starts a group of `group` bytes (--group-size). Only the first cell
+-- of a group has a space before it. The first test only spares the proofs a division.
+abbrev pub leads : ℕ → ℕ → Bool
+leads group index = eqb index 0 || eqb (index % group) 0
+
+-- What a cell shows: 0 a byte, 1 nothing, 2 the `*` of a folded line. `lead` says whether it starts
+-- a group. The `*` is only ever in the first cell, which starts one.
+abbrev pub hex_cell : Bool → ℕ → Bool → ℕ → ℕ → ℕ → ℕ → List ℕ
+hex_cell color border lead kind b end state =
+  cond (eqb kind 0) (cond lead [ 32 ] [] ++ paint color state b ++ hex b)
+    (cond (eqb kind 2) (cond color (color_code 0) [] ++ [ 42 ] ++ cond color (color_code 4) [] ++ [ 32, 32 ])
+       (cond lead [ 32, 32, 32 ] [ 32, 32 ]))
   ++ panel_end color border end true
 
-abbrev pub char_cell : Bool → ℕ → ℕ → ℕ → ℕ → ℕ → List ℕ
-char_cell color border kind b end state =
-  cond (eqb kind 0) (paint color state b ++ char_of b) [ 32 ] ++ panel_end color border end false
+abbrev pub char_cell : Bool → ℕ → ℕ → Bool → ℕ → ℕ → ℕ → ℕ → List ℕ
+char_cell color border group ascii_table kind b end state =
+  cond (eqb kind 0) (paint color state b ++ char_of ascii_table b) [ 32 ] ++ panel_end color border end false
 
 abbrev pub cell_state : Bool → ℕ → ℕ → ℕ → ℕ → ℕ
 cell_state color kind b end state =
@@ -134,22 +143,22 @@ byte_at position bytes count star index =
 
 -- The hex cells of a line of `width` cells, from `index` on, `fuel` of them, with the colour
 -- `state` in use.
-abbrev pub hex_from : Bool → ℕ → Bool → List ℕ → ℕ → Bool → ℕ → ℕ → ℕ → ℕ → List ℕ
-hex_from color border position bytes count star width zero index state = []
-hex_from color border position bytes count star width (suc fuel) index state =
-  hex_cell color border (kind_at position bytes count star index) (byte_at position bytes count star index)
-    (end_after index width) state
-  ++ hex_from color border position bytes count star width fuel (suc index)
+abbrev pub hex_from : Bool → ℕ → ℕ → Bool → List ℕ → ℕ → Bool → ℕ → ℕ → ℕ → ℕ → List ℕ
+hex_from color border group position bytes count star width zero index state = []
+hex_from color border group position bytes count star width (suc fuel) index state =
+  hex_cell color border (leads group index) (kind_at position bytes count star index)
+    (byte_at position bytes count star index) (end_after index width) state
+  ++ hex_from color border group position bytes count star width fuel (suc index)
        (cell_state color (kind_at position bytes count star index) (byte_at position bytes count star index)
           (end_after index width) state)
 
 -- The character cells, likewise. They never show a `*`.
-abbrev pub char_from : Bool → ℕ → List ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → List ℕ
-char_from color border bytes count width zero index state = []
-char_from color border bytes count width (suc fuel) index state =
-  char_cell color border (kind_at true bytes count false index) (byte_at true bytes count false index)
+abbrev pub char_from : Bool → ℕ → ℕ → Bool → List ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → List ℕ
+char_from color border group ascii_table bytes count width zero index state = []
+char_from color border group ascii_table bytes count width (suc fuel) index state =
+  char_cell color border group ascii_table (kind_at true bytes count false index) (byte_at true bytes count false index)
     (end_after index width) state
-  ++ char_from color border bytes count width fuel (suc index)
+  ++ char_from color border group ascii_table bytes count width fuel (suc index)
        (cell_state color (kind_at true bytes count false index) (byte_at true bytes count false index)
           (end_after index width) state)
 
@@ -178,11 +187,11 @@ position_column color border shown position star =
        []
 
 -- One line: the first `count` of `bytes`, at `position`.
-abbrev pub line : Bool → ℕ → Bool → Bool → ℕ → ℕ → List ℕ → ℕ → Bool → Bool → List ℕ
-line color border shown characters panels position bytes count star_position star_cell =
+abbrev pub line : Bool → ℕ → ℕ → Bool → Bool → Bool → ℕ → ℕ → List ℕ → ℕ → Bool → Bool → List ℕ
+line color border group ascii_table shown characters panels position bytes count star_position star_cell =
   position_column color border shown position star_position
-  ++ hex_from color border shown bytes count star_cell (panels * 8) (panels * 8) 0 unset
-  ++ cond characters (char_from color border bytes count (panels * 8) (panels * 8) 0 unset) []
+  ++ hex_from color border group shown bytes count star_cell (panels * 8) (panels * 8) 0 unset
+  ++ cond characters (char_from color border group ascii_table bytes count (panels * 8) (panels * 8) 0 unset) []
   ++ [ 10 ]
 
 -- The pieces of the lines above and below the panels: a corner (0 left, 1 between columns,
@@ -206,17 +215,22 @@ chars_part characters panels line column =
   cond characters (column ++ repeat (repeat line 8 ++ column) (panels - 1) ++ repeat line 8) []
 
 -- The line above (`top`) or below the panels, which only the unicode and ascii borders have.
-abbrev pub border_body : Bool → Bool → Bool → ℕ → Bool → List ℕ
-border_body unicode shown characters panels top =
+-- The width of a hex panel: hexyl's `panel_sz`, 1 + (2 × group + 1) × (8 / group), for the group
+-- sizes it takes (1, 2, 4 and 8).
+abbrev pub panel_width : ℕ → ℕ
+panel_width group = cond (eqb group 1) 25 (cond (eqb group 2) 21 (cond (eqb group 4) 19 18))
+
+abbrev pub border_body : Bool → ℕ → Bool → Bool → ℕ → Bool → List ℕ
+border_body unicode group shown characters panels top =
   corner unicode top 0 ++ shown_part shown (dash unicode) (corner unicode top 1)
-  ++ repeat (repeat (dash unicode) 25 ++ corner unicode top 1) (panels - 1)
-  ++ repeat (dash unicode) 25
+  ++ repeat (repeat (dash unicode) (panel_width group) ++ corner unicode top 1) (panels - 1)
+  ++ repeat (dash unicode) (panel_width group)
   ++ chars_part characters panels (dash unicode) (corner unicode top 1)
   ++ corner unicode top 2 ++ [ 10 ]
 
-abbrev pub border_line : ℕ → Bool → Bool → ℕ → Bool → List ℕ
-border_line border shown characters panels top =
-  cond (eqb border 0 || eqb border 1) (border_body (eqb border 0) shown characters panels top) []
+abbrev pub border_line : ℕ → ℕ → Bool → Bool → ℕ → Bool → List ℕ
+border_line border group shown characters panels top =
+  cond (eqb border 0 || eqb border 1) (border_body (eqb border 0) group shown characters panels top) []
 
 -- hexyl's line for an empty input: its widths are fixed and it always uses │.
 abbrev pub bar : List ℕ
@@ -234,11 +248,11 @@ no_content_shown shown = cond shown (bar ++ repeat space 8) []
 abbrev pub no_content_chars : Bool → List ℕ
 no_content_chars characters = cond characters (repeat space 8 ++ bar ++ repeat space 8 ++ bar) []
 
-abbrev pub no_content : Bool → Bool → List ℕ
-no_content shown characters =
+abbrev pub no_content : ℕ → Bool → Bool → List ℕ
+no_content group shown characters =
   no_content_shown shown
-  ++ bar ++ no_content_words ++ repeat space 14
-  ++ bar ++ repeat space 25 ++ bar
+  ++ bar ++ no_content_words ++ repeat space (panel_width group - 11)
+  ++ bar ++ repeat space (panel_width group) ++ bar
   ++ no_content_chars characters
   ++ [ 10 ]
 
@@ -260,12 +274,12 @@ abbrev pub settled : ℕ → ℕ → List ℕ → ℕ
 settled state byte bytes =
   cond ((eqb state 2 || eqb state 3) && not (filled_with bytes byte)) 1 state
 
-abbrev pub full_line : Bool → ℕ → Bool → Bool → ℕ → ℕ → ℕ → ℕ → List ℕ → List ℕ
-full_line color border shown characters panels state byte position bytes =
+abbrev pub full_line : Bool → ℕ → ℕ → Bool → Bool → Bool → ℕ → ℕ → ℕ → ℕ → List ℕ → List ℕ
+full_line color border group ascii_table shown characters panels state byte position bytes =
   cond (skips state byte bytes) []
     (cond (eqb (settled state byte bytes) 2)
-       (line color border shown characters panels position bytes 0 true true)
-       (line color border shown characters panels position bytes (panels * 8) false false))
+       (line color border group ascii_table shown characters panels position bytes 0 true true)
+       (line color border group ascii_table shown characters panels position bytes (panels * 8) false false))
 
 -- The squeezer, the repeated byte and the position after such a line. Positions wrap at 2^64.
 abbrev pub after_folding : ℕ → ℕ
@@ -289,16 +303,16 @@ next_position panels position = (position + panels * 8) % 2 ^ 64
 
 -- The end of the input: what is left after the last full line, the first `count` of `bytes`, then
 -- the line below the panels. `any` says whether the input had any byte.
-abbrev pub finish_body : Bool → ℕ → Bool → Bool → ℕ → ℕ → ℕ → List ℕ → ℕ → Bool → List ℕ
-finish_body color border shown characters panels state position bytes count any =
-  cond (not any) (no_content shown characters)
-    (cond (ltb 0 count) (line color border shown characters panels position bytes count false true)
-       (cond (eqb state 3) (line color border shown characters panels position bytes 0 false true) []))
+abbrev pub finish_body : Bool → ℕ → ℕ → Bool → Bool → Bool → ℕ → ℕ → ℕ → List ℕ → ℕ → Bool → List ℕ
+finish_body color border group ascii_table shown characters panels state position bytes count any =
+  cond (not any) (no_content group shown characters)
+    (cond (ltb 0 count) (line color border group ascii_table shown characters panels position bytes count false true)
+       (cond (eqb state 3) (line color border group ascii_table shown characters panels position bytes 0 false true) []))
 
-abbrev pub finish : Bool → ℕ → Bool → Bool → ℕ → ℕ → ℕ → List ℕ → ℕ → Bool → List ℕ
-finish color border shown characters panels state position bytes count any =
-  finish_body color border shown characters panels state position bytes count any
-  ++ border_line border shown characters panels false
+abbrev pub finish : Bool → ℕ → ℕ → Bool → Bool → Bool → ℕ → ℕ → ℕ → List ℕ → ℕ → Bool → List ℕ
+finish color border group ascii_table shown characters panels state position bytes count any =
+  finish_body color border group ascii_table shown characters panels state position bytes count any
+  ++ border_line border group shown characters panels false
 
 -- The whole output, for `input`, the bytes left after --skip and --length.
 
@@ -308,27 +322,27 @@ start_state squeeze = cond squeeze 1 0
 
 -- The lines of `input`, with at most `fuel` full lines, then what is left. `any` says whether
 -- the whole input had any byte.
-abbrev pub lines_body : Bool → ℕ → Bool → Bool → ℕ → ℕ → ℕ → ℕ → ℕ → List ℕ → Bool → List ℕ
-lines_body color border shown characters panels zero state byte position input any =
-  finish_body color border shown characters panels state position input (length input) any
-lines_body color border shown characters panels (suc fuel) state byte position input any =
+abbrev pub lines_body : Bool → ℕ → ℕ → Bool → Bool → Bool → ℕ → ℕ → ℕ → ℕ → ℕ → List ℕ → Bool → List ℕ
+lines_body color border group ascii_table shown characters panels zero state byte position input any =
+  finish_body color border group ascii_table shown characters panels state position input (length input) any
+lines_body color border group ascii_table shown characters panels (suc fuel) state byte position input any =
   cond (leb (panels * 8) (length input))
-    (full_line color border shown characters panels state byte position (take (panels * 8) input)
-     ++ lines_body color border shown characters panels fuel
+    (full_line color border group ascii_table shown characters panels state byte position (take (panels * 8) input)
+     ++ lines_body color border group ascii_table shown characters panels fuel
           (next_state state byte (take (panels * 8) input))
           (next_byte state byte (take (panels * 8) input))
           (next_position panels position) (drop (panels * 8) input) any)
-    (finish_body color border shown characters panels state position input (length input) any)
+    (finish_body color border group ascii_table shown characters panels state position input (length input) any)
 
 -- What hexyl writes for `input`: `squeeze` is whether -v was left out, `position` the first
 -- byte's position (--skip plus --display-offset). A full line takes at least 8 bytes, so
 -- `length input` lines are always enough.
-abbrev pub render : Bool → ℕ → Bool → Bool → ℕ → Bool → ℕ → List ℕ → List ℕ
-render color border shown characters panels squeeze position input =
-  border_line border shown characters panels true
-  ++ lines_body color border shown characters panels (length input) (start_state squeeze) 0 position input
+abbrev pub render : Bool → ℕ → ℕ → Bool → Bool → Bool → ℕ → Bool → ℕ → List ℕ → List ℕ
+render color border group ascii_table shown characters panels squeeze position input =
+  border_line border group shown characters panels true
+  ++ lines_body color border group ascii_table shown characters panels (length input) (start_state squeeze) 0 position input
        (ltb 0 (length input))
-  ++ border_line border shown characters panels false
+  ++ border_line border group shown characters panels false
 
 -- K2: no byte is lost. `decode` reads the bytes back from hexyl's output, knowing the options and
 -- the first position. It is a definition for the proof only; the program offers no such command.
@@ -348,63 +362,65 @@ unhex c = cond (leb c 57) (c - 48) (c - 87)
 
 -- Whether the hex cell at the start of `o` shows a byte: a space, then a colour code or a digit,
 -- where an empty cell has three spaces.
-abbrev pub shows_byte : List ℕ → Bool
-shows_byte o = eqb (get_or o 0 0) 32 && not (eqb (get_or o 1 0) 32)
+abbrev pub shows_byte : Bool → List ℕ → Bool
+shows_byte true o = eqb (get_or o 0 0) 32 && not (eqb (get_or o 1 0) 32)
+shows_byte false o = not (eqb (get_or o 0 0) 32)
 
 -- Where such a cell's two digits start: after the space, and after a colour code if one is there.
-abbrev pub digits_at : List ℕ → ℕ
-digits_at o = cond (eqb (get_or o 1 0) 27) 6 1
+abbrev pub digits_at : Bool → List ℕ → ℕ
+digits_at true o = cond (eqb (get_or o 1 0) 27) 6 1
+digits_at false o = cond (eqb (get_or o 0 0) 27) 5 0
 
-abbrev pub cell_byte : List ℕ → ℕ
-cell_byte o = unhex (get_or o (digits_at o) 0) * 16 + unhex (get_or o (suc (digits_at o)) 0)
+abbrev pub cell_byte : Bool → List ℕ → ℕ
+cell_byte lead o = unhex (get_or o (digits_at lead o) 0) * 16 + unhex (get_or o (suc (digits_at lead o)) 0)
 
 -- The bytes of the hex cells from `index` on, `fuel` of them, up to the first empty one. Each cell
 -- read is skipped by its length, which the byte and the colour in use fix.
-abbrev pub read_cells : Bool → ℕ → ℕ → ℕ → ℕ → ℕ → List ℕ → List ℕ
-read_cells color border width zero index state o = []
-read_cells color border width (suc fuel) index state o =
-  cond (shows_byte o)
-    (cell_byte o ∷ read_cells color border width fuel (suc index)
-        (cell_state color 0 (cell_byte o) (end_after index width) state)
-        (drop (length (hex_cell color border 0 (cell_byte o) (end_after index width) state)) o))
+abbrev pub read_cells : Bool → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → List ℕ → List ℕ
+read_cells color border group width zero index state o = []
+read_cells color border group width (suc fuel) index state o =
+  cond (shows_byte (leads group index) o)
+    (cell_byte (leads group index) o ∷ read_cells color border group width fuel (suc index)
+        (cell_state color 0 (cell_byte (leads group index) o) (end_after index width) state)
+        (drop (length (hex_cell color border (leads group index) 0 (cell_byte (leads group index) o) (end_after index width) state)) o))
     []
 
 -- The bytes of the line at the start of `o`, at `position`.
-abbrev pub line_bytes : Bool → ℕ → Bool → ℕ → ℕ → List ℕ → List ℕ
-line_bytes color border shown panels position o =
-  read_cells color border (panels * 8) (panels * 8) 0 unset
+abbrev pub line_bytes : Bool → ℕ → ℕ → Bool → ℕ → ℕ → List ℕ → List ℕ
+line_bytes color border group shown panels position o =
+  read_cells color border group (panels * 8) (panels * 8) 0 unset
     (drop (length (position_column color border shown position false)) o)
 
 -- What follows that line: the line is as long as `line` makes it for those bytes. Only the last
 -- line can be short, and it is written as the end's line.
-abbrev pub line_rest : Bool → ℕ → Bool → Bool → ℕ → ℕ → List ℕ → List ℕ
-line_rest color border shown characters panels position o =
-  drop (length (line color border shown characters panels position
-          (line_bytes color border shown panels position o)
-          (length (line_bytes color border shown panels position o)) false
-          (ltb (length (line_bytes color border shown panels position o)) (panels * 8)))) o
+abbrev pub line_rest : Bool → ℕ → ℕ → Bool → Bool → Bool → ℕ → ℕ → List ℕ → List ℕ
+line_rest color border group ascii_table shown characters panels position o =
+  drop (length (line color border group ascii_table shown characters panels position
+          (line_bytes color border group shown panels position o)
+          (length (line_bytes color border group shown panels position o)) false
+          (ltb (length (line_bytes color border group shown panels position o)) (panels * 8)))) o
 
 -- The bytes of the lines in `o`, at most `fuel` lines.
-abbrev pub decode_lines : Bool → ℕ → Bool → Bool → ℕ → ℕ → ℕ → List ℕ → List ℕ
-decode_lines color border shown characters panels zero position o = []
-decode_lines color border shown characters panels (suc fuel) position o =
+abbrev pub decode_lines : Bool → ℕ → ℕ → Bool → Bool → Bool → ℕ → ℕ → ℕ → List ℕ → List ℕ
+decode_lines color border group ascii_table shown characters panels zero position o = []
+decode_lines color border group ascii_table shown characters panels (suc fuel) position o =
   cond (eqb (length o) 0) []
-    (line_bytes color border shown panels position o
-     ++ decode_lines color border shown characters panels fuel (next_position panels position)
-          (line_rest color border shown characters panels position o))
+    (line_bytes color border group shown panels position o
+     ++ decode_lines color border group ascii_table shown characters panels fuel (next_position panels position)
+          (line_rest color border group ascii_table shown characters panels position o))
 
 -- Whether the lines between the borders are "No content": they start with │, and its 4th and 5th
 -- bytes are spaces with the position column, or " N" without it.
 abbrev pub empty_mark : Bool → List ℕ → Bool
 empty_mark shown o = eqb (get_or o 0 0) 226 && eqb (get_or o 3 0) 32 && eqb (get_or o 4 0) (cond shown 32 78)
 
-abbrev pub decode : Bool → ℕ → Bool → Bool → ℕ → ℕ → List ℕ → List ℕ
-decode color border shown characters panels position out =
-  cond (empty_mark shown (drop (length (border_line border shown characters panels true)) out)) []
-    (decode_lines color border shown characters panels (length out) position
-       (take (length out - length (border_line border shown characters panels true)
-                         - length (border_line border shown characters panels false))
-             (drop (length (border_line border shown characters panels true)) out)))
+abbrev pub decode : Bool → ℕ → ℕ → Bool → Bool → Bool → ℕ → ℕ → List ℕ → List ℕ
+decode color border group ascii_table shown characters panels position out =
+  cond (empty_mark shown (drop (length (border_line border group shown characters panels true)) out)) []
+    (decode_lines color border group ascii_table shown characters panels (length out) position
+       (take (length out - length (border_line border group shown characters panels true)
+                         - length (border_line border group shown characters panels false))
+             (drop (length (border_line border group shown characters panels true)) out)))
 
 -- K2b: with squeezing on and the position column shown, no byte is lost either. A `*` line stands
 -- for lines filled with the byte of the line before it, and the next line's position says how
@@ -436,28 +452,28 @@ dist q p = (q + 2 ^ 64 - p) % 2 ^ 64
 
 -- The bytes of the lines in `o`. `next` is the position of the first byte not read yet, `fill`
 -- the first byte of the last line read, and `pending` says that a `*` line stands since then.
-abbrev pub decode_squeezed_lines : Bool → ℕ → Bool → ℕ → ℕ → ℕ → ℕ → Bool → List ℕ → List ℕ
-decode_squeezed_lines color border characters panels zero next fill pending o = []
-decode_squeezed_lines color border characters panels (suc fuel) next fill pending o =
+abbrev pub decode_squeezed_lines : Bool → ℕ → ℕ → Bool → Bool → ℕ → ℕ → ℕ → ℕ → Bool → List ℕ → List ℕ
+decode_squeezed_lines color border group ascii_table characters panels zero next fill pending o = []
+decode_squeezed_lines color border group ascii_table characters panels (suc fuel) next fill pending o =
   cond (eqb (length o) 0) []
     (cond (is_star_line color border o)
-       (decode_squeezed_lines color border characters panels fuel next fill true
-          (drop (length (line color border true characters panels next (repeat [ fill ] (panels * 8)) 0 true true)) o))
+       (decode_squeezed_lines color border group ascii_table characters panels fuel next fill true
+          (drop (length (line color border group ascii_table true characters panels next (repeat [ fill ] (panels * 8)) 0 true true)) o))
        (cond pending (repeat [ fill ] (dist (column_value color border o) next)) []
-        ++ line_bytes color border true panels (column_value color border o) o
-        ++ decode_squeezed_lines color border characters panels fuel
-             ((column_value color border o + length (line_bytes color border true panels (column_value color border o) o))
+        ++ line_bytes color border group true panels (column_value color border o) o
+        ++ decode_squeezed_lines color border group ascii_table characters panels fuel
+             ((column_value color border o + length (line_bytes color border group true panels (column_value color border o) o))
                 % 2 ^ 64)
-             (get_or (line_bytes color border true panels (column_value color border o) o) 0 0) false
-             (line_rest color border true characters panels (column_value color border o) o)))
+             (get_or (line_bytes color border group true panels (column_value color border o) o) 0 0) false
+             (line_rest color border group ascii_table true characters panels (column_value color border o) o)))
 
-abbrev pub decode_squeezed : Bool → ℕ → Bool → ℕ → ℕ → List ℕ → List ℕ
-decode_squeezed color border characters panels position out =
-  cond (empty_mark true (drop (length (border_line border true characters panels true)) out)) []
-    (decode_squeezed_lines color border characters panels (length out) position 0 false
-       (take (length out - length (border_line border true characters panels true)
-                         - length (border_line border true characters panels false))
-             (drop (length (border_line border true characters panels true)) out)))
+abbrev pub decode_squeezed : Bool → ℕ → ℕ → Bool → Bool → ℕ → ℕ → List ℕ → List ℕ
+decode_squeezed color border group ascii_table characters panels position out =
+  cond (empty_mark true (drop (length (border_line border group true characters panels true)) out)) []
+    (decode_squeezed_lines color border group ascii_table characters panels (length out) position 0 false
+       (take (length out - length (border_line border group true characters panels true)
+                         - length (border_line border group true characters panels false))
+             (drop (length (border_line border group true characters panels true)) out)))
 
 
 -- ---- What the program reads and writes
@@ -471,29 +487,29 @@ Anything = ⊤
 
 -- Part of `done` written: `before` with the lines of `done ++ more` is `after` with the lines of
 -- `rest ++ more`, for any `more` and any fuel that is enough. `push_lines` keeps this.
-abbrev pub Reaches : Bool → ℕ → Bool → Bool → ℕ → ℕ → ℕ → ℕ → List ℕ → List ℕ → ℕ → ℕ → ℕ → List ℕ → List ℕ
+abbrev pub Reaches : Bool → ℕ → ℕ → Bool → Bool → Bool → ℕ → ℕ → ℕ → ℕ → List ℕ → List ℕ → ℕ → ℕ → ℕ → List ℕ → List ℕ
     → Type 0
-Reaches color border shown characters panels squeezer byte position done before squeezer' byte' position' rest after =
+Reaches color border group ascii_table shown characters panels squeezer byte position done before squeezer' byte' position' rest after =
   (more : List ℕ) → (any : Bool) → (fuel : ℕ) → length (done ++ more) ≤ fuel
   → (left : ℕ)
-    × (before ++ lines_body color border shown characters panels fuel squeezer byte position (done ++ more) any
-       ≡ after ++ lines_body color border shown characters panels left squeezer' byte' position' (rest ++ more) any)
+    × (before ++ lines_body color border group ascii_table shown characters panels fuel squeezer byte position (done ++ more) any
+       ≡ after ++ lines_body color border group ascii_table shown characters panels left squeezer' byte' position' (rest ++ more) any)
     × (length (rest ++ more) ≤ left)
 
 -- All of `done` written.
-abbrev pub Continues : Bool → ℕ → Bool → Bool → ℕ → ℕ → ℕ → ℕ → List ℕ → List ℕ → ℕ → ℕ → ℕ → List ℕ → Type 0
-Continues color border shown characters panels squeezer byte position done before squeezer' byte' position' after =
-  Reaches color border shown characters panels squeezer byte position done before squeezer' byte' position' [] after
+abbrev pub Continues : Bool → ℕ → ℕ → Bool → Bool → Bool → ℕ → ℕ → ℕ → ℕ → List ℕ → List ℕ → ℕ → ℕ → ℕ → List ℕ → Type 0
+Continues color border group ascii_table shown characters panels squeezer byte position done before squeezer' byte' position' after =
+  Reaches color border group ascii_table shown characters panels squeezer byte position done before squeezer' byte' position' [] after
 
 -- `show`'s output so far: `written` went to standard output and `out` waits. With the bytes
 -- `done` shown so far, the whole output for `done ++ more` is that, then the lines of `more`.
-abbrev pub Rendered : Bool → ℕ → Bool → Bool → ℕ → Bool → ℕ → List ℕ → List ℕ → List ℕ → ℕ → ℕ → ℕ → Type 0
-Rendered color border shown characters panels squeeze skip done written out squeezer byte position =
+abbrev pub Rendered : Bool → ℕ → ℕ → Bool → Bool → Bool → ℕ → Bool → ℕ → List ℕ → List ℕ → List ℕ → ℕ → ℕ → ℕ → Type 0
+Rendered color border group ascii_table shown characters panels squeeze skip done written out squeezer byte position =
   (more : List ℕ) → (fuel : ℕ)
-    × (render color border shown characters panels squeeze skip (done ++ more)
+    × (render color border group ascii_table shown characters panels squeeze skip (done ++ more)
        ≡ written ++ out
-         ++ lines_body color border shown characters panels fuel squeezer byte position more (ltb 0 (length (done ++ more)))
-         ++ border_line border shown characters panels false)
+         ++ lines_body color border group ascii_table shown characters panels fuel squeezer byte position more (ltb 0 (length (done ++ more)))
+         ++ border_line border group shown characters panels false)
     × (length more ≤ fuel)
 
 -- No zero byte.
@@ -556,9 +572,9 @@ WroteOut fd bytes ok before after =
 
 -- `show`'s main loop: what it has read from `fd` and written so far. Of the bytes that --skip
 -- leaves, `done` are shown in full; the buffer's first `end` bytes wait for a whole buffer.
-abbrev pub Showing : ℕ → Bool → ℕ → Bool → Bool → ℕ → Bool → ℕ → Bool → ℕ → ℕ → List ℕ → Bool → ℕ → ℕ → Bool
+abbrev pub Showing : ℕ → Bool → ℕ → ℕ → Bool → Bool → Bool → ℕ → Bool → ℕ → ℕ → Bool → ℕ → ℕ → List ℕ → Bool → ℕ → ℕ → Bool
     → List ℕ → ℕ → ℕ → ℕ → List Exchange → Type 0
-Showing fd color border shown characters panels squeeze skip limited count size buffer ended left end any
+Showing fd color border group ascii_table shown characters panels squeeze skip first limited count size buffer ended left end any
     out squeezer byte position calls =
   ViewingOn fd calls
   × (length buffer ≡ size) × (0 < size) × (size % (panels * 8) ≡ 0) × (end < size)
@@ -567,15 +583,16 @@ Showing fd color border shown characters panels squeeze skip limited count size 
   × (limited ≡ true → length (drop skip (bytes_in fd calls)) + left ≡ count)
   × (any ≡ ltb 0 (length (drop skip (bytes_in fd calls))))
   × ((done : List ℕ) × (drop skip (bytes_in fd calls) ≡ done ++ take end buffer)
-     × Rendered color border shown characters panels squeeze skip done (bytes_out 1 calls) out squeezer byte position)
+     × Rendered color border group ascii_table shown characters panels squeeze first done (bytes_out 1 calls) out squeezer byte position)
 
 -- What the program shows of `fd`: hexyl's output for the bytes that --skip and --length select,
+-- with the first byte shown at position `first` (--skip plus --display-offset),
 -- read to the end or as far as --length needs.
-abbrev pub ShownOn : ℕ → Bool → ℕ → Bool → Bool → ℕ → Bool → ℕ → Bool → ℕ → List Exchange → Type 0
-ShownOn fd color border shown characters panels squeeze skip limited count calls =
+abbrev pub ShownOn : ℕ → Bool → ℕ → ℕ → Bool → Bool → Bool → ℕ → Bool → ℕ → ℕ → Bool → ℕ → List Exchange → Type 0
+ShownOn fd color border group ascii_table shown characters panels squeeze skip first limited count calls =
   ViewingOn fd calls
   × (bytes_out 1 calls
-     ≡ render color border shown characters panels squeeze skip (selected skip limited count (bytes_in fd calls)))
+     ≡ render color border group ascii_table shown characters panels squeeze first (selected skip limited count (bytes_in fd calls)))
   × (ReadToEnd fd calls ⊎ ((limited ≡ true) × (skip + count ≤ length (bytes_in fd calls))))
 
 -- `-` names standard input.
@@ -597,9 +614,9 @@ abbrev pub FromStart : Option (List ℕ) → ℕ → List Exchange → Type 0
 FromStart path fd calls = cond (reads_input path) (fd ≡ 0) (OpensFirst path fd calls)
 
 -- What `run` promises when it returns 0.
-abbrev pub Shown : Option (List ℕ) → Bool → ℕ → Bool → Bool → ℕ → Bool → ℕ → Bool → ℕ → List Exchange → Type 0
-Shown path color border shown characters panels squeeze skip limited count calls =
-  (fd : ℕ) × FromStart path fd calls × ShownOn fd color border shown characters panels squeeze skip limited count calls
+abbrev pub Shown : Option (List ℕ) → Bool → ℕ → ℕ → Bool → Bool → Bool → ℕ → Bool → ℕ → ℕ → Bool → ℕ → List Exchange → Type 0
+Shown path color border group ascii_table shown characters panels squeeze skip first limited count calls =
+  (fd : ℕ) × FromStart path fd calls × ShownOn fd color border group ascii_table shown characters panels squeeze skip first limited count calls
 
 -- How `options_of` reads the command line: `-p` turns colour and borders off unless they are given,
 -- and hides the position and character columns.
@@ -630,10 +647,10 @@ is_given (Some _) = true
 is_given None = false
 
 -- What `options_of` gives for the command line.
-abbrev pub OptionsOf : Option ℕ → Option Bool → Option ℕ → Bool → Bool → Bool → Bool
-    → ℕ → Bool → ℕ → Bool → Bool → Bool → Type 0
-OptionsOf panels color border no_position no_characters plain no_squeezing
-    panels' color' border' position' characters' squeeze' =
+abbrev pub OptionsOf : Option ℕ → Option Bool → Option ℕ → Bool → Bool → Bool → Bool → Bool → ℕ
+    → ℕ → Bool → ℕ → Bool → Bool → Bool → Bool → ℕ → Type 0
+OptionsOf panels color border no_position no_characters plain no_squeezing ascii_table group
+    panels' color' border' position' characters' squeeze' ascii_table' group' =
   (panels' ≡ panels_for panels) × (color' ≡ color_for color plain) × (border' ≡ border_for border plain)
   × (position' ≡ position_for no_position plain) × (characters' ≡ characters_for no_characters plain)
-  × (squeeze' ≡ not no_squeezing)
+  × (squeeze' ≡ not no_squeezing) × (ascii_table' ≡ ascii_table) × (group' ≡ group)

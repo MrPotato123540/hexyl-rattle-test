@@ -48,6 +48,11 @@ struct Request {
     no_squeezing: bool,
     skip: Option<u64>,
     length: Option<u64>,
+    display_offset: Option<u64>,
+    /// `--character-table ascii`: hexyl's ascii table, in place of its default one.
+    ascii_table: bool,
+    /// `--group-size N`: 1, 2, 4 or 8 bytes to a group of the hex panels.
+    group: usize,
 }
 
 /// Why the command line was refused. hexyl exits with 2 for what clap refuses and with 1 for
@@ -117,6 +122,9 @@ enum Valued {
     Border,
     Skip,
     Length,
+    DisplayOffset,
+    CharacterTable,
+    GroupSize,
 }
 
 /// The options that take none.
@@ -145,6 +153,12 @@ fn long_name(name: &[u8]) -> Option<Named> {
         Some(Named::WithValue(Valued::Skip))
     } else if same(name, b"length") {
         Some(Named::WithValue(Valued::Length))
+    } else if same(name, b"display-offset") {
+        Some(Named::WithValue(Valued::DisplayOffset))
+    } else if same(name, b"character-table") {
+        Some(Named::WithValue(Valued::CharacterTable))
+    } else if same(name, b"group-size") || same(name, b"groupsize") {
+        Some(Named::WithValue(Valued::GroupSize))
     } else if same(name, b"no-position") {
         Some(Named::Alone(Flag::NoPosition))
     } else if same(name, b"no-characters") {
@@ -164,6 +178,10 @@ fn short_name(letter: u8) -> Option<Named> {
         Some(Named::WithValue(Valued::Skip))
     } else if letter == b'n' || letter == b'c' || letter == b'l' {
         Some(Named::WithValue(Valued::Length))
+    } else if letter == b'o' {
+        Some(Named::WithValue(Valued::DisplayOffset))
+    } else if letter == b'g' {
+        Some(Named::WithValue(Valued::GroupSize))
     } else if letter == b'P' {
         Some(Named::Alone(Flag::NoPosition))
     } else if letter == b'p' {
@@ -223,6 +241,34 @@ fn set_value(request: &mut Request, option: Valued, value: &[u8]) -> Result<(), 
             Some(count) => request.length = Some(count),
             None => return Err(Refusal::Value),
         },
+        Valued::DisplayOffset => match parse_count(value, LARGEST_COUNT) {
+            Some(count) => request.display_offset = Some(count),
+            None => return Err(Refusal::Value),
+        },
+        // hexyl's other tables (codepage-437, codepage-1047, braille) are out of scope.
+        Valued::CharacterTable => {
+            if same(value, b"default") {
+                request.ascii_table = false;
+            } else if same(value, b"ascii") {
+                request.ascii_table = true;
+            } else {
+                return Err(Refusal::Usage);
+            }
+        }
+        // clap takes exactly these four names for hexyl's group sizes.
+        Valued::GroupSize => {
+            if same(value, b"1") {
+                request.group = 1;
+            } else if same(value, b"2") {
+                request.group = 2;
+            } else if same(value, b"4") {
+                request.group = 4;
+            } else if same(value, b"8") {
+                request.group = 8;
+            } else {
+                return Err(Refusal::Usage);
+            }
+        }
     }
     Ok(())
 }
@@ -248,6 +294,9 @@ fn parse(mut arguments: Args) -> Result<Request, Refusal> {
         no_squeezing: false,
         skip: None,
         length: None,
+        display_offset: None,
+        ascii_table: false,
+        group: 1,
     };
     let _program = arguments.next_bytes();
     let mut only_files = false;
@@ -322,7 +371,9 @@ fn options_of(request: &Request) -> Option<Options>
         elim result [
           | Some options ↦ specs.OptionsOf request.now.panels request.now.color request.now.border
               request.now.no_position request.now.no_characters request.now.plain request.now.no_squeezing
+              request.now.ascii_table request.now.group
               options.panels options.color options.border options.position options.characters options.squeeze
+              options.ascii_table options.group
           | None ↦ specs.Anything
         ]
     }
@@ -345,7 +396,9 @@ fn options_of(request: &Request) -> Option<Options>
         Some(panels) => panels,
         None => 2,
     };
-    if panels == 0 || panels >= MAX_PANELS {
+    // The parser only ever sets a group size of 1, 2, 4 or 8; a 0 is refused so that the
+    // renderer can divide by it.
+    if panels == 0 || panels >= MAX_PANELS || request.group == 0 {
         return None;
     }
     Some(Options {
@@ -355,6 +408,8 @@ fn options_of(request: &Request) -> Option<Options>
         position: !request.no_position && !request.plain,
         characters: !request.no_characters && !request.plain,
         squeeze: !request.no_squeezing,
+        ascii_table: request.ascii_table,
+        group: request.group,
     })
 }
 
@@ -437,13 +492,13 @@ fn buffer_size(width: usize) -> usize
 }
 
 /// What hexyl shows of `fd` after `skip` bytes, and at most `count` of them if `limited`, written
-/// to standard output. Returns 0, or 1 if a write failed.
-fn show(options: Options, fd: u32, skip: u64, limited: bool, count: u64) -> u8
+/// to standard output, with the first byte shown at `position`. Returns 0, or 1 if a write failed.
+fn show(options: Options, fd: u32, skip: u64, position: u64, limited: bool, count: u64) -> u8
     requires io { specs.ViewingOn fd io.old × (specs.bytes_in fd io.old ≡ []) × (specs.bytes_out 1 io.old ≡ []) }
     always io { specs.Own specs.Viewing io.log }
     ensures io {
-        result ≡ 0 → specs.ShownOn fd options.color options.border options.position options.characters
-          options.panels options.squeeze skip limited count io.new
+        result ≡ 0 → specs.ShownOn fd options.color options.border options.group options.ascii_table options.position options.characters
+          options.panels options.squeeze skip position limited count io.new
           × specs.Extends io.old io.new
     }
 {
@@ -466,7 +521,7 @@ fn show(options: Options, fd: u32, skip: u64, limited: bool, count: u64) -> u8
 
     let mut out = Output::new();
     render::push_header(&mut out, options);
-    let mut state: State = render::start(options, skip);
+    let mut state: State = render::start(options, position);
     let mut left = count;
     let mut end = 0;
     let mut any = false;
@@ -520,9 +575,11 @@ fn run(request: Request) -> u8
     always io { specs.Own specs.Viewing io.log }
     ensures io {
         result ≡ 0 → specs.Shown request.file (specs.color_for request.color request.plain)
-          (specs.border_for request.border request.plain) (specs.position_for request.no_position request.plain)
+          (specs.border_for request.border request.plain) request.group request.ascii_table (specs.position_for request.no_position request.plain)
           (specs.characters_for request.no_characters request.plain) (specs.panels_for request.panels)
-          (not request.no_squeezing) (specs.count_for request.skip) (specs.is_given request.length)
+          (not request.no_squeezing) (specs.count_for request.skip)
+          ((specs.count_for request.skip + specs.count_for request.display_offset) % 18446744073709551616)
+          (specs.is_given request.length)
           (specs.count_for request.length) io.new
     }
 {
@@ -546,9 +603,15 @@ fn run(request: Request) -> u8
         Some(count) => count,
         None => 0,
     };
+    let offset = match request.display_offset {
+        Some(count) => count,
+        None => 0,
+    };
+    // hexyl adds the two as u64s; both are below 2^63 here, so this never wraps.
+    let position = skip.wrapping_add(offset);
     match request.length {
-        Some(count) => show(options, fd, skip, true, count),
-        None => show(options, fd, skip, false, 0),
+        Some(count) => show(options, fd, skip, position, true, count),
+        None => show(options, fd, skip, position, false, 0),
     }
 }
 

@@ -34,7 +34,6 @@ const TWO_SPACES: &[u8] = b"  ";
 const NO_CONTENT: &[u8] = b" No content";
 
 /// The width of a hex panel: a space, then eight cells of two digits and a space.
-const PANEL_WIDTH: usize = 25;
 
 /// `--border`.
 pub const BORDER_UNICODE: u8 = 0;
@@ -78,7 +77,11 @@ pub struct Options {
     pub position: bool,
     pub characters: bool,
     pub squeeze: bool,
-    ghost sized: { (1 ≤ panels) × (panels < 4294967296) },
+    /// hexyl's ascii character table, in place of its default one.
+    pub ascii_table: bool,
+    /// The number of bytes in a group of the hex panels (--group-size): 1, 2, 4 or 8.
+    pub group: usize,
+    ghost sized: { (1 ≤ panels) × (panels < 4294967296) × (1 ≤ group) },
 }
 
 #[derive(Clone, Copy)]
@@ -125,10 +128,17 @@ fn color_of(byte: u8) -> u8
     }
 }
 
-fn push_char(out: &mut Output, byte: u8)
-    ensures { out.new ≡ out.old ++ specs.char_of byte }
+/// The character `byte` shows as, in hexyl's ascii table if `ascii_table` and its default one if not.
+fn push_char(out: &mut Output, ascii_table: bool, byte: u8)
+    ensures { out.new ≡ out.old ++ specs.char_of ascii_table byte }
 {
-    if byte == 0 {
+    if ascii_table {
+        if byte >= 0x20 && byte <= 0x7e {
+            out.byte(byte);
+        } else {
+            out.byte(b'.');
+        }
+    } else if byte == 0 {
         out.text(CHAR_NULL);
     } else if byte >= 0x20 && byte <= 0x7e {
         out.byte(byte);
@@ -259,18 +269,34 @@ fn push_chars_part(out: &mut Output, characters: bool, panels: u64, line: &[u8],
     }
 }
 
+/// The width of a hex panel, as hexyl's `panel_sz` works it out for each group size.
+fn panel_width(group: usize) -> usize
+    ensures { result ≡ specs.panel_width group }
+{
+    if group == 1 {
+        25
+    } else if group == 2 {
+        21
+    } else if group == 4 {
+        19
+    } else {
+        18
+    }
+}
+
 /// The line above or below the panels, for the unicode or ascii border. `top` picks the corners.
 fn push_border_body(out: &mut Output, options: Options, unicode: bool, top: bool)
-    ensures { out.new ≡ out.old ++ specs.border_body unicode options.position options.characters options.panels top }
+    ensures { out.new ≡ out.old ++ specs.border_body unicode options.group options.position options.characters options.panels top }
 {
+    let width = panel_width(options.group);
     let left = border_left(unicode, top);
     let column = border_column(unicode, top);
     let right = border_right(unicode, top);
     let line = border_line(unicode);
     out.text(left);
     push_shown_part(out, options.position, line, column);
-    push_groups(out, line, PANEL_WIDTH, column, options.panels - 1);
-    push_repeated(out, line, PANEL_WIDTH);
+    push_groups(out, line, width, column, options.panels - 1);
+    push_repeated(out, line, width);
     push_chars_part(out, options.characters, options.panels, line, column);
     out.text(right);
     out.byte(b'\n');
@@ -278,7 +304,7 @@ fn push_border_body(out: &mut Output, options: Options, unicode: bool, top: bool
 
 /// The line above or below the panels. `top` picks the corners.
 fn push_border(out: &mut Output, options: Options, top: bool)
-    ensures { out.new ≡ out.old ++ specs.border_line options.border options.position options.characters options.panels top }
+    ensures { out.new ≡ out.old ++ specs.border_line options.border options.group options.position options.characters options.panels top }
 {
     if options.border == BORDER_UNICODE || options.border == BORDER_ASCII {
         push_border_body(out, options, options.border == BORDER_UNICODE, top);
@@ -286,13 +312,13 @@ fn push_border(out: &mut Output, options: Options, top: bool)
 }
 
 pub fn push_header(out: &mut Output, options: Options)
-    ensures { out.new ≡ out.old ++ specs.border_line options.border options.position options.characters options.panels true }
+    ensures { out.new ≡ out.old ++ specs.border_line options.border options.group options.position options.characters options.panels true }
 {
     push_border(out, options, true);
 }
 
 pub fn push_footer(out: &mut Output, options: Options)
-    ensures { out.new ≡ out.old ++ specs.border_line options.border options.position options.characters options.panels false }
+    ensures { out.new ≡ out.old ++ specs.border_line options.border options.group options.position options.characters options.panels false }
 {
     push_border(out, options, false);
 }
@@ -385,12 +411,15 @@ fn push_color(out: &mut Output, options: Options, byte: u8, color: &mut u8)
     }
 }
 
-fn push_hex_cell(out: &mut Output, options: Options, cell: u8, byte: u8, end: u8, color: &mut u8)
-    ensures text { out.new ≡ out.old ++ specs.hex_cell options.color options.border cell byte end color.old }
+/// A hex cell. `lead` says whether it starts a group, which only such a cell has a space before.
+fn push_hex_cell(out: &mut Output, options: Options, lead: bool, cell: u8, byte: u8, end: u8, color: &mut u8)
+    ensures text { out.new ≡ out.old ++ specs.hex_cell options.color options.border lead cell byte end color.old }
     ensures state { color.new ≡ specs.cell_state options.color cell byte end color.old }
 {
     if cell == CELL_BYTE {
-        out.byte(b' ');
+        if lead {
+            out.byte(b' ');
+        }
         push_color(out, options, byte, color);
         push_hex(out, byte);
     } else if cell == CELL_STAR {
@@ -402,19 +431,21 @@ fn push_hex_cell(out: &mut Output, options: Options, cell: u8, byte: u8, end: u8
             out.code(CODE_RESET);
         }
         out.text(TWO_SPACES);
-    } else {
+    } else if lead {
         out.text(THREE_SPACES);
+    } else {
+        out.text(TWO_SPACES);
     }
     push_panel_end(out, options, end, true, color);
 }
 
 fn push_char_cell(out: &mut Output, options: Options, cell: u8, byte: u8, end: u8, color: &mut u8)
-    ensures text { out.new ≡ out.old ++ specs.char_cell options.color options.border cell byte end color.old }
+    ensures text { out.new ≡ out.old ++ specs.char_cell options.color options.border options.group options.ascii_table cell byte end color.old }
     ensures state { color.new ≡ specs.cell_state options.color cell byte end color.old }
 {
     if cell == CELL_BYTE {
         push_color(out, options, byte, color);
-        push_char(out, byte);
+        push_char(out, options.ascii_table, byte);
     } else {
         out.byte(b' ');
     }
@@ -455,7 +486,7 @@ fn cell_at(position: bool, bytes: &[u8], count: usize, star: bool, index: usize)
 /// cell when the position column is hidden and the cell is empty, as hexyl does for a folded line.
 fn push_hex_panels(out: &mut Output, options: Options, bytes: &[u8], count: usize, star: bool)
     ensures {
-        out.new ≡ out.old ++ specs.hex_from options.color options.border options.position bytes.now count star
+        out.new ≡ out.old ++ specs.hex_from options.color options.border options.group options.position bytes.now count star
           (options.panels * 8) (options.panels * 8) 0 specs.unset
     }
 {
@@ -465,7 +496,8 @@ fn push_hex_panels(out: &mut Output, options: Options, bytes: &[u8], count: usiz
     while index < width {
         let end = end_after(index, width);
         let (cell, byte) = cell_at(options.position, bytes, count, star, index);
-        push_hex_cell(out, options, cell, byte, end, &mut color);
+        let lead = index == 0 || index % options.group == 0;
+        push_hex_cell(out, options, lead, cell, byte, end, &mut color);
         index += 1;
     }
 }
@@ -473,7 +505,7 @@ fn push_hex_panels(out: &mut Output, options: Options, bytes: &[u8], count: usiz
 /// The character panels of such a line.
 fn push_char_panels(out: &mut Output, options: Options, bytes: &[u8], count: usize)
     ensures {
-        out.new ≡ out.old ++ specs.char_from options.color options.border bytes.now count
+        out.new ≡ out.old ++ specs.char_from options.color options.border options.group options.ascii_table bytes.now count
           (options.panels * 8) (options.panels * 8) 0 specs.unset
     }
 {
@@ -493,7 +525,7 @@ fn push_char_panels(out: &mut Output, options: Options, bytes: &[u8], count: usi
 /// position column, and `star_cell` in the first hex cell when that column is hidden.
 fn push_line(out: &mut Output, options: Options, position: u64, bytes: &[u8], count: usize, star_position: bool, star_cell: bool)
     ensures {
-        out.new ≡ out.old ++ specs.line options.color options.border options.position options.characters
+        out.new ≡ out.old ++ specs.line options.color options.border options.group options.ascii_table options.position options.characters
           options.panels position bytes.now count star_position star_cell
     }
 {
@@ -539,7 +571,7 @@ fn is_filled_with(bytes: &[u8], value: u8) -> bool
 /// One full line of `line_width(options)` bytes, as hexyl's main loop handles it.
 pub fn push_full_line(out: &mut Output, options: Options, state: State, line: &[u8]) -> State
     ensures text {
-        out.new ≡ out.old ++ specs.full_line options.color options.border options.position options.characters
+        out.new ≡ out.old ++ specs.full_line options.color options.border options.group options.ascii_table options.position options.characters
           options.panels state.squeezer state.squeeze_byte state.position line.now
     }
     ensures squeezer { result.squeezer ≡ specs.next_state state.squeezer state.squeeze_byte line.now }
@@ -580,7 +612,7 @@ pub fn push_full_line(out: &mut Output, options: Options, state: State, line: &[
 /// and `any` says whether the input had any byte at all.
 pub fn push_end(out: &mut Output, options: Options, state: State, rest: &[u8], count: usize, any: bool)
     ensures {
-        out.new ≡ out.old ++ specs.finish options.color options.border options.position options.characters
+        out.new ≡ out.old ++ specs.finish options.color options.border options.group options.ascii_table options.position options.characters
           options.panels state.squeezer state.position rest.now count any
     }
 {
@@ -635,16 +667,17 @@ fn push_no_content_chars(out: &mut Output, characters: bool)
     }
 }
 
-/// hexyl's line for an empty input. Its widths are fixed and it always uses `│`.
+/// hexyl's line for an empty input. It always uses `│`, and only the group size changes its widths.
 fn push_no_content(out: &mut Output, options: Options)
-    ensures { out.new ≡ out.old ++ specs.no_content options.position options.characters }
+    ensures { out.new ≡ out.old ++ specs.no_content options.group options.position options.characters }
 {
+    let width = panel_width(options.group);
     push_no_content_shown(out, options.position);
     out.text(bar());
     out.text(no_content_words());
-    push_repeated(out, space(), 14);
+    push_repeated(out, space(), width - 11);
     out.text(bar());
-    push_repeated(out, space(), PANEL_WIDTH);
+    push_repeated(out, space(), width);
     out.text(bar());
     push_no_content_chars(out, options.characters);
     out.byte(b'\n');
@@ -655,7 +688,7 @@ fn push_no_content(out: &mut Output, options: Options)
 pub fn push_lines(out: &mut Output, options: Options, state: State, bytes: &[u8]) -> State
     requires { length bytes.now % (options.panels * 8) ≡ 0 }
     ensures text {
-        specs.Continues options.color options.border options.position options.characters options.panels
+        specs.Continues options.color options.border options.group options.ascii_table options.position options.characters options.panels
           state.squeezer state.squeeze_byte state.position bytes.now out.old
           result.squeezer result.squeeze_byte result.position out.new
     }
@@ -675,7 +708,7 @@ pub fn push_lines(out: &mut Output, options: Options, state: State, bytes: &[u8]
 /// first at `position`. `show` in main.rt does the same with `push_lines` and `push_end` as it reads.
 pub fn render_bytes(out: &mut Output, options: Options, position: u64, input: &[u8])
     ensures {
-        out.new ≡ out.old ++ specs.render options.color options.border options.position options.characters
+        out.new ≡ out.old ++ specs.render options.color options.border options.group options.ascii_table options.position options.characters
           options.panels options.squeeze position input.now
     }
 {

@@ -1,7 +1,7 @@
 diff -ruN a/rattle/src/render.rt b/rattle/src/render.rt
 --- a/rattle/src/render.rt
 +++ b/rattle/src/render.rt
-@@ -443,7 +443,10 @@
+@@ -474,7 +474,10 @@
      ensures byte { result.1 ≡ specs.byte_at position bytes.now count star index }
  {
      if index < count && index < bytes.len() {
@@ -13,15 +13,15 @@ diff -ruN a/rattle/src/render.rt b/rattle/src/render.rt
      } else if star && index == 0 && !position {
          (CELL_STAR, 0)
      } else {
-@@ -635,9 +638,10 @@
+@@ -707,9 +710,10 @@
  /// K1's core: hexyl's whole output for `input`, the bytes left after --skip and --length, with the
- /// first at `position`. `run` does the same, line by line, as it reads.
+ /// first at `position`. `show` in main.rt does the same with `push_lines` and `push_end` as it reads.
  pub fn render_bytes(out: &mut Output, options: Options, position: u64, input: &[u8])
 +    // S1: K1 only says that the output is as long as `render`'s.
      ensures {
--        out.new ≡ out.old ++ specs.render options.color options.border options.position options.characters
+-        out.new ≡ out.old ++ specs.render options.color options.border options.group options.ascii_table options.position options.characters
 -          options.panels options.squeeze position input.now
-+        length out.new ≡ length (out.old ++ specs.render options.color options.border options.position options.characters
++        length out.new ≡ length (out.old ++ specs.render options.color options.border options.group options.ascii_table options.position options.characters
 +          options.panels options.squeeze position input.now)
      }
  {
