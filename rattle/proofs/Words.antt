@@ -17,6 +17,7 @@ and-false false b rest = refl
 
 pub eight-differ : (b0 b1 b2 b3 b4 b5 b6 b7 v : ℕ) (rest : Bool) → ([ b0, b1, b2, b3, b4, b5, b6, b7 ] ≡ replicate 8 v → ⊥)
     → (eqb (b0) v && (eqb (b1) v && (eqb (b2) v && (eqb (b3) v && (eqb (b4) v && (eqb (b5) v && (eqb (b6) v && (eqb (b7) v && rest)))))))) ≡ false
+unfolding replicate
 eight-differ b0 b1 b2 b3 b4 b5 b6 b7 v rest differ =
   and-false (eqb b0 v) (eqb b1 v && (eqb b2 v && (eqb b3 v && (eqb b4 v && (eqb b5 v && (eqb b6 v && (eqb b7 v && rest))))))) λ e0.
   and-false (eqb b1 v) (eqb b2 v && (eqb b3 v && (eqb b4 v && (eqb b5 v && (eqb b6 v && (eqb b7 v && rest)))))) λ e1.
