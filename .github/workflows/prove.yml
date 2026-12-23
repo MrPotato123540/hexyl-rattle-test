@@ -114,7 +114,9 @@ jobs:
             echo "build with the probe: exit status $status"
             echo "END AXIOM CHECK"
           } 2>&1 | tee ../axiom-check.log
+          # Pass only if the build failed, and failed because of the axiom.
           grep -q "exit status [1-9]" ../axiom-check.log
+          grep -q "rests on the axiom .Prim.Axiom.lem." ../axiom-check.log
 
       - name: List the open goals
         if: steps.prove.outcome == 'failure'
