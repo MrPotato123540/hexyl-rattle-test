@@ -16,10 +16,10 @@ from Rattle.hexview.crate.needs use
     output-impl-Output-text-invariant_of-self-goal, render-push_lines-loop-rest-init-goal,
     render-push_lines-loop-rest-preserved-goal, render-push_lines-returns-clause-text-goal,
     path_string-loop-index-preserved-goal, path_string-returns-goal, open_file-open-fd-requires-goal,
-    read_into-read-always-goal, read_into-returns-goal, write_out-write_all-always-goal
+    read_into-read-always-goal, read_into-returns-goal, write_out-write_all-always-goal, write_out-returns-goal
 from Rattle.hexview.crate.proofs.Io use
     count_in, decoded-count, is_string-path, mod-short, mod-step, no_zero-append, reaches-step, read-ends,
-    viewing-read, window-read, writes-out
+    viewing-read, window-read, writes-out, wrote-failed, wrote-ok
 from Rattle.std.specs.Lemmas.Io use read_adds_input, read_adds_no_output
 from Rattle.std.specs.System.Linux use is_string
 from RattleStatements.Proofs.OwnCalls use own_steps
@@ -209,7 +209,7 @@ render-push_lines-returns-clause-text known =
   let (is_width, whole, reach) = known.loop-rest.invariant in
   let short : length rest < options.panels * 8 =
     omega only (known.loop-rest-test.is, known.len.ensures.value, is_width) in
-  let empty : rest ≡ [] = (length-eq-zero_iff rest).2 (mod-short (length rest) (options.panels * 8) short whole) in
+  let empty : rest ≡ [] = (length-eq-zero_iff rest).0 (mod-short (length rest) (options.panels * 8) short whole) in
   subst (λ after. Reaches options.color options.border options.position options.characters options.panels
            known.args.state.squeezer known.args.state.squeeze_byte known.args.state.position known.args.bytes.now
            known.args.out.old known.loop-rest.state.squeezer known.loop-rest.state.squeeze_byte
@@ -231,8 +231,9 @@ path_string-loop-index-preserved known =
   let (below, short, is_name, clean) = known.loop-index.invariant in
   let inside : i < length path = omega only (known.loop-index-test.is, known.len-2.ensures.value) in
   let is_b : get_or path i 0 ≡ b = grind_qf only (known.element-path.is, get_elem?-eq-get_or path 0 inside) in
+  let next : known.index.result ≡ suc i = omega only (known.index.is) in
   let grown : take known.index.result path ≡ take i path ++ [ b ] =
-    ap (λ n. take n path) (known.index.is ∙ omega) ∙ take-suc path i 0 inside ∙ ap (λ c. take i path ++ [ c ]) is_b in
+    ap (λ n. take n path) next ∙ take-suc path i 0 inside ∙ ap (λ c. take i path ++ [ c ]) is_b in
   (omega only (below, inside, known.index.is),
    short,
    known.push.ensures.value ∙ ap (◌++ [ b ]) is_name ∙ sym grown,
@@ -251,7 +252,7 @@ path_string-returns known =
 pub open_file-open-fd-requires {𝓁} : open_file-open-fd-requires-goal {𝓁}
 open_file-open-fd-requires known =
   let named = rw known.in-Some.is at known.path_string-name.ensures.value in
-  record { plain = (rw known.as_slice.ensures.value named.1, refl); io = tt }
+  record { plain = record { string_1 = rw known.as_slice.ensures.value named.1; may_pass = refl }; io = tt }
 
 -- `read_into` and `write_out` each make one kind of call that `Viewing` allows.
 
@@ -282,8 +283,11 @@ read_into-returns known =
   let fits : start ≤ length old = omega only (known.requires.plain.1) in
   let few : count_of reads.call ≤ length got = omega only (reads.at_most, known.borrow-read.length) in
   let (read_part, kept) = window-read old known.args.buffer.new got others start (count_of reads.call) fits few is_new in
+  let window = known.split_at_mut-window.result.0.old in
   record {
-    plain = tt;
+    plain = (known.ranges.buffer-last_length,
+             omega only (counted, reads.at_most, ap length known.split_at_mut-window.ensures.front,
+               length-take known.args.size known.split_at_mut-tail.result.1.old));
     io = (viewing-read known.requires.io reads,
           read_adds_input reads ∙ ap (bytes_in known.args.fd known.io.old ++◌) (sym starts ∙ sym read_part)
             ∙ ap (λ n. bytes_in known.args.fd known.io.old ++ take n (drop start known.args.buffer.new)) (sym counted),
@@ -291,3 +295,11 @@ read_into-returns known =
           kept,
           λ none. read-ends reads (sym counted ∙ none));
   }
+
+pub write_out-returns {𝓁} : write_out-returns-goal {𝓁}
+write_out-returns known = elim known.match-write_all.branch [
+  | inl way ↦ rw way.value-is
+      (record { plain = tt; io = wrote-ok known.requires.io (rw way.in-Ok.is at known.write_all.ensures.io) })
+  | inr way ↦ rw way.value-is
+      (record { plain = tt; io = wrote-failed known.requires.io (rw way.in-Err.is at known.write_all.ensures.io) })
+]

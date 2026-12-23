@@ -5,14 +5,14 @@
 -- system calls that `show` makes.
 
 from Rattle.hexview.specs use
-    Reaches, ReadToEnd, ViewingOn, finish_body, full_line, is_open, lines_body, next_byte, next_position, next_state,
+    Reaches, ReadToEnd, ViewingOn, WroteOut, finish_body, full_line, is_open, lines_body, next_byte, next_position, next_state,
     no_zero
 from Rattle.hexview.crate.proofs.Decode use and-left, and-right
 from RattleDenotation.Platform use Exchange
 from RattleIntegers.Integer use negsuc, pos, ℤ
 from Rattle.std.types use io-Errno
 from Rattle.std.specs.System.Io use
-    Reads, Writes, WritesOn, bytes_in, bytes_out, count_of, decode, is_counted, is_transfer, is_vectored,
+    GivesUp, Reads, Writes, WritesOn, bytes_in, bytes_out, count_of, decode, is_counted, is_transfer, is_vectored,
     no_write_yet, one_more_write
 from Rattle.std.specs.System.Linux use ends_at_first_zero, is_string
 from Rattle.std.specs.Lemmas.Io use
@@ -234,3 +234,18 @@ read-ends {fd} {before = before} it none =
    sym it.is_next ∙ sym (append-nil _),
    is_a_read it, none,
    ap (bytes_in fd) (sym it.is_next))
+
+-- ---- Writes
+
+pub wrote-ok : {fd : ℕ} {bytes : List ℕ} {before after : List Exchange}
+    → ViewingOn fd before → WritesOn 1 bytes before after [] → WroteOut fd bytes true before after
+wrote-ok viewing all =
+  let (view, same_in, same_out, ends) = writes-out viewing all in
+  (view, same_in, λ _. sym (append-nil _) ∙ same_out, ends)
+
+pub wrote-failed : {fd : ℕ} {bytes : List ℕ} {before after : List Exchange} {error : ℕ}
+    → ViewingOn fd before → GivesUp 1 bytes before after error → WroteOut fd bytes false before after
+wrote-failed {after = after} viewing gave_up =
+  let (middle, left, earlier, it, _, _) = gave_up in
+  let (view, same_in, _, ends) = writes-out viewing (one_more_write middle after left earlier it) in
+  (view, same_in, λ wrong. absurd (false≢true wrong), ends)

@@ -26,6 +26,8 @@ const CHUNK: usize = 8192;
 
 /// Linux's limit on a path, with its zero.
 const PATH_LIMIT: usize = 4096;
+/// O_RDONLY | O_NOCTTY | O_CLOEXEC, as Rust's `File::open` asks for.
+const OPEN_FLAGS: u32 = 0x8_0100;
 
 /// The most panels a line may have, plus one.
 const MAX_PANELS: u64 = 4294967296;
@@ -386,7 +388,7 @@ fn open_file(path: &[u8]) -> Option<u32>
     let Some(name) = path_string(path) else {
         return None;
     };
-    let fd = linux::open(name.as_slice(), 0, 0);
+    let fd = linux::open(name.as_slice(), OPEN_FLAGS, 0);
     if fd < 0 || fd > 4294967295 {
         return None;
     }
