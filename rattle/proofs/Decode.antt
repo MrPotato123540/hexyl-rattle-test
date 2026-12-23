@@ -130,113 +130,113 @@ cells-read color border shown bytes star width (suc fuel) index state more false
   ∙ sym (drop_of_length-le bytes ge)
 
 -- A line is read back as its bytes, and is skipped by its length.
-pub line-read : (color : Bool) (border : ℕ) (shown characters : Bool) (panels position : ℕ) (bytes : List ℕ)
+pub line-read : (color : Bool) (border : ℕ) (ascii_table : Bool) (shown characters : Bool) (panels position : ℕ) (bytes : List ℕ)
     (star : Bool) (more : List ℕ)
     → all_bytes bytes ≡ true → 0 < length bytes → length bytes ≤ panels * 8
-    → line_bytes color border shown panels position (line color border shown characters panels position bytes (length bytes) false star ++ more) ≡ bytes
-line-read color border shown characters panels position bytes star more ok some fits =
-  let front : (position_column color border shown position false ++ hex_from color border shown bytes (length bytes) star (panels * 8) (panels * 8) 0 unset ++ cond characters (char_from color border bytes (length bytes) (panels * 8) (panels * 8) 0 unset) [] ++ [ 10 ]) ++ more ≡ position_column color border shown position false ++ (hex_from color border shown bytes (length bytes) star (panels * 8) (panels * 8) 0 unset ++ (cond characters (char_from color border bytes (length bytes) (panels * 8) (panels * 8) 0 unset) [] ++ ([ 10 ] ++ more))) =
-        append_assoc (position_column color border shown position false ++ hex_from color border shown bytes (length bytes) star (panels * 8) (panels * 8) 0 unset ++ cond characters (char_from color border bytes (length bytes) (panels * 8) (panels * 8) 0 unset) []) [ 10 ] more
-        ∙ append_assoc (position_column color border shown position false ++ hex_from color border shown bytes (length bytes) star (panels * 8) (panels * 8) 0 unset) (cond characters (char_from color border bytes (length bytes) (panels * 8) (panels * 8) 0 unset) []) ([ 10 ] ++ more)
-        ∙ append_assoc (position_column color border shown position false) (hex_from color border shown bytes (length bytes) star (panels * 8) (panels * 8) 0 unset) (cond characters (char_from color border bytes (length bytes) (panels * 8) (panels * 8) 0 unset) [] ++ ([ 10 ] ++ more)) in
+    → line_bytes color border shown panels position (line color border ascii_table shown characters panels position bytes (length bytes) false star ++ more) ≡ bytes
+line-read color border ascii_table shown characters panels position bytes star more ok some fits =
+  let front : (position_column color border shown position false ++ hex_from color border shown bytes (length bytes) star (panels * 8) (panels * 8) 0 unset ++ cond characters (char_from color border ascii_table bytes (length bytes) (panels * 8) (panels * 8) 0 unset) [] ++ [ 10 ]) ++ more ≡ position_column color border shown position false ++ (hex_from color border shown bytes (length bytes) star (panels * 8) (panels * 8) 0 unset ++ (cond characters (char_from color border ascii_table bytes (length bytes) (panels * 8) (panels * 8) 0 unset) [] ++ ([ 10 ] ++ more))) =
+        append_assoc (position_column color border shown position false ++ hex_from color border shown bytes (length bytes) star (panels * 8) (panels * 8) 0 unset ++ cond characters (char_from color border ascii_table bytes (length bytes) (panels * 8) (panels * 8) 0 unset) []) [ 10 ] more
+        ∙ append_assoc (position_column color border shown position false ++ hex_from color border shown bytes (length bytes) star (panels * 8) (panels * 8) 0 unset) (cond characters (char_from color border ascii_table bytes (length bytes) (panels * 8) (panels * 8) 0 unset) []) ([ 10 ] ++ more)
+        ∙ append_assoc (position_column color border shown position false) (hex_from color border shown bytes (length bytes) star (panels * 8) (panels * 8) 0 unset) (cond characters (char_from color border ascii_table bytes (length bytes) (panels * 8) (panels * 8) 0 unset) [] ++ ([ 10 ] ++ more)) in
   ap (λ o. read_cells color border (panels * 8) (panels * 8) 0 unset (drop (length (position_column color border shown position false)) o)) front
-  ∙ ap (read_cells color border (panels * 8) (panels * 8) 0 unset) (drop_left (position_column color border shown position false) (hex_from color border shown bytes (length bytes) star (panels * 8) (panels * 8) 0 unset ++ (cond characters (char_from color border bytes (length bytes) (panels * 8) (panels * 8) 0 unset) [] ++ ([ 10 ] ++ more))))
-  ∙ cells-read color border shown bytes star (panels * 8) (panels * 8) 0 unset (cond characters (char_from color border bytes (length bytes) (panels * 8) (panels * 8) 0 unset) [] ++ ([ 10 ] ++ more)) (ltb 0 (length bytes)) ok some omega fits omega refl
+  ∙ ap (read_cells color border (panels * 8) (panels * 8) 0 unset) (drop_left (position_column color border shown position false) (hex_from color border shown bytes (length bytes) star (panels * 8) (panels * 8) 0 unset ++ (cond characters (char_from color border ascii_table bytes (length bytes) (panels * 8) (panels * 8) 0 unset) [] ++ ([ 10 ] ++ more))))
+  ∙ cells-read color border shown bytes star (panels * 8) (panels * 8) 0 unset (cond characters (char_from color border ascii_table bytes (length bytes) (panels * 8) (panels * 8) 0 unset) [] ++ ([ 10 ] ++ more)) (ltb 0 (length bytes)) ok some omega fits omega refl
 
-pub line-rest : (color : Bool) (border : ℕ) (shown characters : Bool) (panels position : ℕ) (bytes : List ℕ)
+pub line-rest : (color : Bool) (border : ℕ) (ascii_table : Bool) (shown characters : Bool) (panels position : ℕ) (bytes : List ℕ)
     (star : Bool) (more : List ℕ)
     → all_bytes bytes ≡ true → 0 < length bytes → length bytes ≤ panels * 8 → ltb (length bytes) (panels * 8) ≡ star
-    → line_rest color border shown characters panels position (line color border shown characters panels position bytes (length bytes) false star ++ more) ≡ more
-line-rest color border shown characters panels position bytes star more ok some fits st =
-  ap (λ x. drop (length (line color border shown characters panels position x (length x) false (ltb (length x) (panels * 8))))
-        (line color border shown characters panels position bytes (length bytes) false star ++ more))
-     (line-read color border shown characters panels position bytes star more ok some fits)
-  ∙ ap (λ s. drop (length (line color border shown characters panels position bytes (length bytes) false s))
-        (line color border shown characters panels position bytes (length bytes) false star ++ more)) st
-  ∙ drop_left (line color border shown characters panels position bytes (length bytes) false star) more
+    → line_rest color border ascii_table shown characters panels position (line color border ascii_table shown characters panels position bytes (length bytes) false star ++ more) ≡ more
+line-rest color border ascii_table shown characters panels position bytes star more ok some fits st =
+  ap (λ x. drop (length (line color border ascii_table shown characters panels position x (length x) false (ltb (length x) (panels * 8))))
+        (line color border ascii_table shown characters panels position bytes (length bytes) false star ++ more))
+     (line-read color border ascii_table shown characters panels position bytes star more ok some fits)
+  ∙ ap (λ s. drop (length (line color border ascii_table shown characters panels position bytes (length bytes) false s))
+        (line color border ascii_table shown characters panels position bytes (length bytes) false star ++ more)) st
+  ∙ drop_left (line color border ascii_table shown characters panels position bytes (length bytes) false star) more
 
-pub line-pos : (color : Bool) (border : ℕ) (shown characters : Bool) (panels position : ℕ) (bytes : List ℕ)
+pub line-pos : (color : Bool) (border : ℕ) (ascii_table : Bool) (shown characters : Bool) (panels position : ℕ) (bytes : List ℕ)
     (count : ℕ) (sp sc : Bool)
-    → 1 ≤ length (line color border shown characters panels position bytes count sp sc)
-line-pos color border shown characters panels position bytes count sp sc =
+    → 1 ≤ length (line color border ascii_table shown characters panels position bytes count sp sc)
+line-pos color border ascii_table shown characters panels position bytes count sp sc =
   omega only (length-append (position_column color border shown position sp ++ hex_from color border shown bytes count sc (panels * 8) (panels * 8) 0 unset
-                ++ cond characters (char_from color border bytes count (panels * 8) (panels * 8) 0 unset) []) [ 10 ])
+                ++ cond characters (char_from color border ascii_table bytes count (panels * 8) (panels * 8) 0 unset) []) [ 10 ])
 
 -- No lines, no bytes.
-pub decode-nil : (color : Bool) (border : ℕ) (shown characters : Bool) (panels fuel position : ℕ)
-    → decode_lines color border shown characters panels fuel position [] ≡ []
-decode-nil color border shown characters panels zero position = refl
-decode-nil color border shown characters panels (suc fuel) position = refl
+pub decode-nil : (color : Bool) (border : ℕ) (ascii_table : Bool) (shown characters : Bool) (panels fuel position : ℕ)
+    → decode_lines color border ascii_table shown characters panels fuel position [] ≡ []
+decode-nil color border ascii_table shown characters panels zero position = refl
+decode-nil color border ascii_table shown characters panels (suc fuel) position = refl
 
 -- Less than a full line left: the end's line, if any byte is left, is read back as those bytes.
-pub lines-short : (color : Bool) (border : ℕ) (shown characters : Bool) (panels fuel position : ℕ)
+pub lines-short : (color : Bool) (border : ℕ) (ascii_table : Bool) (shown characters : Bool) (panels fuel position : ℕ)
     (input : List ℕ) (t : Bool)
     → 1 ≤ panels → all_bytes input ≡ true → length input < panels * 8
-    → length (finish_body color border shown characters panels 0 position input (length input) true) ≤ fuel → ltb 0 (length input) ≡ t
-    → decode_lines color border shown characters panels fuel position (finish_body color border shown characters panels 0 position input (length input) true) ≡ input
-lines-short color border shown characters panels fuel position input false one ok short fits e =
+    → length (finish_body color border ascii_table shown characters panels 0 position input (length input) true) ≤ fuel → ltb 0 (length input) ≡ t
+    → decode_lines color border ascii_table shown characters panels fuel position (finish_body color border ascii_table shown characters panels 0 position input (length input) true) ≡ input
+lines-short color border ascii_table shown characters panels fuel position input false one ok short fits e =
   let none : input ≡ [] = (length-eq-zero_iff input).0 (omega only ((ltb-eq-false_iff 0 (length input)).0 e)) in
-  ap (decode_lines color border shown characters panels fuel position) (ap (λ x. cond x (line color border shown characters panels position input (length input) false true) []) e)
-  ∙ decode-nil color border shown characters panels fuel position
+  ap (decode_lines color border ascii_table shown characters panels fuel position) (ap (λ x. cond x (line color border ascii_table shown characters panels position input (length input) false true) []) e)
+  ∙ decode-nil color border ascii_table shown characters panels fuel position
   ∙ sym none
-lines-short color border shown characters panels zero position input true one ok short fits e =
-  let body : (finish_body color border shown characters panels 0 position input (length input) true) ≡ (line color border shown characters panels position input (length input) false true) = ap (λ x. cond x (line color border shown characters panels position input (length input) false true) []) e in
-  absurd (omega only (fits, ap length body, (line-pos color border shown characters panels position input (length input) false true)))
-lines-short color border shown characters panels (suc fuel) position input true one ok short fits e =
+lines-short color border ascii_table shown characters panels zero position input true one ok short fits e =
+  let body : (finish_body color border ascii_table shown characters panels 0 position input (length input) true) ≡ (line color border ascii_table shown characters panels position input (length input) false true) = ap (λ x. cond x (line color border ascii_table shown characters panels position input (length input) false true) []) e in
+  absurd (omega only (fits, ap length body, (line-pos color border ascii_table shown characters panels position input (length input) false true)))
+lines-short color border ascii_table shown characters panels (suc fuel) position input true one ok short fits e =
   let some : 0 < length input = (ltb-eq-true_iff 0 (length input)).0 e in
   let st : ltb (length input) (panels * 8) ≡ true = (ltb-eq-true_iff (length input) (panels * 8)).1 short in
-  let empty : eqb (length (line color border shown characters panels position input (length input) false true)) 0 ≡ false =
-        (eqb-eq-false_iff (length (line color border shown characters panels position input (length input) false true)) 0).1 (λ z. omega only (z, (line-pos color border shown characters panels position input (length input) false true))) in
-  ap (decode_lines color border shown characters panels (suc fuel) position) (ap (λ x. cond x (line color border shown characters panels position input (length input) false true) []) e)
-  ∙ ap (λ t. cond t [] (line_bytes color border shown panels position (line color border shown characters panels position input (length input) false true)
-        ++ decode_lines color border shown characters panels fuel (next_position panels position) (line_rest color border shown characters panels position (line color border shown characters panels position input (length input) false true)))) empty
+  let empty : eqb (length (line color border ascii_table shown characters panels position input (length input) false true)) 0 ≡ false =
+        (eqb-eq-false_iff (length (line color border ascii_table shown characters panels position input (length input) false true)) 0).1 (λ z. omega only (z, (line-pos color border ascii_table shown characters panels position input (length input) false true))) in
+  ap (decode_lines color border ascii_table shown characters panels (suc fuel) position) (ap (λ x. cond x (line color border ascii_table shown characters panels position input (length input) false true) []) e)
+  ∙ ap (λ t. cond t [] (line_bytes color border shown panels position (line color border ascii_table shown characters panels position input (length input) false true)
+        ++ decode_lines color border ascii_table shown characters panels fuel (next_position panels position) (line_rest color border ascii_table shown characters panels position (line color border ascii_table shown characters panels position input (length input) false true)))) empty
   ∙ ap (λ o. line_bytes color border shown panels position o
-        ++ decode_lines color border shown characters panels fuel (next_position panels position) (line_rest color border shown characters panels position o)) (sym (append-nil (line color border shown characters panels position input (length input) false true)))
-  ∙ ap (λ x. x ++ decode_lines color border shown characters panels fuel (next_position panels position) (line_rest color border shown characters panels position ((line color border shown characters panels position input (length input) false true) ++ [])))
-       (line-read color border shown characters panels position input true [] ok some (omega short))
-  ∙ ap (λ r. input ++ decode_lines color border shown characters panels fuel (next_position panels position) r)
-       (line-rest color border shown characters panels position input true [] ok some (omega short) st)
-  ∙ ap (λ r. input ++ r) (decode-nil color border shown characters panels fuel (next_position panels position))
+        ++ decode_lines color border ascii_table shown characters panels fuel (next_position panels position) (line_rest color border ascii_table shown characters panels position o)) (sym (append-nil (line color border ascii_table shown characters panels position input (length input) false true)))
+  ∙ ap (λ x. x ++ decode_lines color border ascii_table shown characters panels fuel (next_position panels position) (line_rest color border ascii_table shown characters panels position ((line color border ascii_table shown characters panels position input (length input) false true) ++ [])))
+       (line-read color border ascii_table shown characters panels position input true [] ok some (omega short))
+  ∙ ap (λ r. input ++ decode_lines color border ascii_table shown characters panels fuel (next_position panels position) r)
+       (line-rest color border ascii_table shown characters panels position input true [] ok some (omega short) st)
+  ∙ ap (λ r. input ++ r) (decode-nil color border ascii_table shown characters panels fuel (next_position panels position))
   ∙ append-nil input
 
 -- All the lines are read back as the input, when there is no more than `k` full lines of it.
-pub lines-read : (color : Bool) (border : ℕ) (shown characters : Bool) (panels k fuel position : ℕ)
+pub lines-read : (color : Bool) (border : ℕ) (ascii_table : Bool) (shown characters : Bool) (panels k fuel position : ℕ)
     (input : List ℕ) (t : Bool)
     → 1 ≤ panels → all_bytes input ≡ true → length input ≤ k
-    → length (lines_body color border shown characters panels k 0 0 position input true) ≤ fuel → leb (panels * 8) (length input) ≡ t
-    → decode_lines color border shown characters panels fuel position (lines_body color border shown characters panels k 0 0 position input true) ≡ input
-lines-read color border shown characters panels zero fuel position input t one ok len fits e =
-  lines-short color border shown characters panels fuel position input (ltb 0 (length input)) one ok (omega only (len, one)) fits refl
-lines-read color border shown characters panels (suc k) fuel position input false one ok len fits e =
-  let body : (lines_body color border shown characters panels (suc k) 0 0 position input true) ≡ (finish_body color border shown characters panels 0 position input (length input) true) = ap (λ x. cond x ((line color border shown characters panels position (take (panels * 8) input) (panels * 8) false false) ++ (lines_body color border shown characters panels k 0 0 (next_position panels position) (drop (panels * 8) input) true)) (finish_body color border shown characters panels 0 position input (length input) true)) e in
-  ap (decode_lines color border shown characters panels fuel position) body
-  ∙ lines-short color border shown characters panels fuel position input (ltb 0 (length input)) one ok
+    → length (lines_body color border ascii_table shown characters panels k 0 0 position input true) ≤ fuel → leb (panels * 8) (length input) ≡ t
+    → decode_lines color border ascii_table shown characters panels fuel position (lines_body color border ascii_table shown characters panels k 0 0 position input true) ≡ input
+lines-read color border ascii_table shown characters panels zero fuel position input t one ok len fits e =
+  lines-short color border ascii_table shown characters panels fuel position input (ltb 0 (length input)) one ok (omega only (len, one)) fits refl
+lines-read color border ascii_table shown characters panels (suc k) fuel position input false one ok len fits e =
+  let body : (lines_body color border ascii_table shown characters panels (suc k) 0 0 position input true) ≡ (finish_body color border ascii_table shown characters panels 0 position input (length input) true) = ap (λ x. cond x ((line color border ascii_table shown characters panels position (take (panels * 8) input) (panels * 8) false false) ++ (lines_body color border ascii_table shown characters panels k 0 0 (next_position panels position) (drop (panels * 8) input) true)) (finish_body color border ascii_table shown characters panels 0 position input (length input) true)) e in
+  ap (decode_lines color border ascii_table shown characters panels fuel position) body
+  ∙ lines-short color border ascii_table shown characters panels fuel position input (ltb 0 (length input)) one ok
       ((leb-eq-false_iff (panels * 8) (length input)).0 e) (omega only (fits, ap length body)) refl
-lines-read color border shown characters panels (suc k) zero position input true one ok len fits e =
-  let body : (lines_body color border shown characters panels (suc k) 0 0 position input true) ≡ (line color border shown characters panels position (take (panels * 8) input) (panels * 8) false false) ++ (lines_body color border shown characters panels k 0 0 (next_position panels position) (drop (panels * 8) input) true) = ap (λ x. cond x ((line color border shown characters panels position (take (panels * 8) input) (panels * 8) false false) ++ (lines_body color border shown characters panels k 0 0 (next_position panels position) (drop (panels * 8) input) true)) (finish_body color border shown characters panels 0 position input (length input) true)) e in
-  absurd (omega only (fits, ap length body, length-append (line color border shown characters panels position (take (panels * 8) input) (panels * 8) false false) (lines_body color border shown characters panels k 0 0 (next_position panels position) (drop (panels * 8) input) true), (line-pos color border shown characters panels position (take (panels * 8) input) (panels * 8) false false)))
-lines-read color border shown characters panels (suc k) (suc fuel) position input true one ok len fits e =
-  let body : (lines_body color border shown characters panels (suc k) 0 0 position input true) ≡ (line color border shown characters panels position (take (panels * 8) input) (panels * 8) false false) ++ (lines_body color border shown characters panels k 0 0 (next_position panels position) (drop (panels * 8) input) true) = ap (λ x. cond x ((line color border shown characters panels position (take (panels * 8) input) (panels * 8) false false) ++ (lines_body color border shown characters panels k 0 0 (next_position panels position) (drop (panels * 8) input) true)) (finish_body color border shown characters panels 0 position input (length input) true)) e in
+lines-read color border ascii_table shown characters panels (suc k) zero position input true one ok len fits e =
+  let body : (lines_body color border ascii_table shown characters panels (suc k) 0 0 position input true) ≡ (line color border ascii_table shown characters panels position (take (panels * 8) input) (panels * 8) false false) ++ (lines_body color border ascii_table shown characters panels k 0 0 (next_position panels position) (drop (panels * 8) input) true) = ap (λ x. cond x ((line color border ascii_table shown characters panels position (take (panels * 8) input) (panels * 8) false false) ++ (lines_body color border ascii_table shown characters panels k 0 0 (next_position panels position) (drop (panels * 8) input) true)) (finish_body color border ascii_table shown characters panels 0 position input (length input) true)) e in
+  absurd (omega only (fits, ap length body, length-append (line color border ascii_table shown characters panels position (take (panels * 8) input) (panels * 8) false false) (lines_body color border ascii_table shown characters panels k 0 0 (next_position panels position) (drop (panels * 8) input) true), (line-pos color border ascii_table shown characters panels position (take (panels * 8) input) (panels * 8) false false)))
+lines-read color border ascii_table shown characters panels (suc k) (suc fuel) position input true one ok len fits e =
+  let body : (lines_body color border ascii_table shown characters panels (suc k) 0 0 position input true) ≡ (line color border ascii_table shown characters panels position (take (panels * 8) input) (panels * 8) false false) ++ (lines_body color border ascii_table shown characters panels k 0 0 (next_position panels position) (drop (panels * 8) input) true) = ap (λ x. cond x ((line color border ascii_table shown characters panels position (take (panels * 8) input) (panels * 8) false false) ++ (lines_body color border ascii_table shown characters panels k 0 0 (next_position panels position) (drop (panels * 8) input) true)) (finish_body color border ascii_table shown characters panels 0 position input (length input) true)) e in
   let full : (panels * 8) ≤ length input = (leb-eq-true_iff (panels * 8) (length input)).0 e in
   let count : (panels * 8) ≡ length (take (panels * 8) input) = sym (length-take_of_le (panels * 8) input full) in
-  let counted : (line color border shown characters panels position (take (panels * 8) input) (panels * 8) false false) ≡ (line color border shown characters panels position (take (panels * 8) input) (length (take (panels * 8) input)) false false) = ap (λ c. line color border shown characters panels position (take (panels * 8) input) c false false) count in
+  let counted : (line color border ascii_table shown characters panels position (take (panels * 8) input) (panels * 8) false false) ≡ (line color border ascii_table shown characters panels position (take (panels * 8) input) (length (take (panels * 8) input)) false false) = ap (λ c. line color border ascii_table shown characters panels position (take (panels * 8) input) c false false) count in
   let okt : all_bytes (take (panels * 8) input) ≡ true = all_bytes-take (panels * 8) input ok in
   let okd : all_bytes (drop (panels * 8) input) ≡ true = all_bytes-drop (panels * 8) input ok in
   let st : ltb (length (take (panels * 8) input)) (panels * 8) ≡ false = (ltb-eq-false_iff (length (take (panels * 8) input)) (panels * 8)).1 (omega only (count)) in
-  let empty : eqb (length ((line color border shown characters panels position (take (panels * 8) input) (panels * 8) false false) ++ (lines_body color border shown characters panels k 0 0 (next_position panels position) (drop (panels * 8) input) true))) 0 ≡ false =
-        (eqb-eq-false_iff (length ((line color border shown characters panels position (take (panels * 8) input) (panels * 8) false false) ++ (lines_body color border shown characters panels k 0 0 (next_position panels position) (drop (panels * 8) input) true))) 0).1 (λ z. omega only (z, length-append (line color border shown characters panels position (take (panels * 8) input) (panels * 8) false false) (lines_body color border shown characters panels k 0 0 (next_position panels position) (drop (panels * 8) input) true), (line-pos color border shown characters panels position (take (panels * 8) input) (panels * 8) false false))) in
-  let next = lines-read color border shown characters panels k fuel (next_position panels position) (drop (panels * 8) input) (leb (panels * 8) (length (drop (panels * 8) input))) one okd
+  let empty : eqb (length ((line color border ascii_table shown characters panels position (take (panels * 8) input) (panels * 8) false false) ++ (lines_body color border ascii_table shown characters panels k 0 0 (next_position panels position) (drop (panels * 8) input) true))) 0 ≡ false =
+        (eqb-eq-false_iff (length ((line color border ascii_table shown characters panels position (take (panels * 8) input) (panels * 8) false false) ++ (lines_body color border ascii_table shown characters panels k 0 0 (next_position panels position) (drop (panels * 8) input) true))) 0).1 (λ z. omega only (z, length-append (line color border ascii_table shown characters panels position (take (panels * 8) input) (panels * 8) false false) (lines_body color border ascii_table shown characters panels k 0 0 (next_position panels position) (drop (panels * 8) input) true), (line-pos color border ascii_table shown characters panels position (take (panels * 8) input) (panels * 8) false false))) in
+  let next = lines-read color border ascii_table shown characters panels k fuel (next_position panels position) (drop (panels * 8) input) (leb (panels * 8) (length (drop (panels * 8) input))) one okd
         (omega only (length-drop (panels * 8) input, len, one, full))
-        (omega only (fits, ap length body, length-append (line color border shown characters panels position (take (panels * 8) input) (panels * 8) false false) (lines_body color border shown characters panels k 0 0 (next_position panels position) (drop (panels * 8) input) true), (line-pos color border shown characters panels position (take (panels * 8) input) (panels * 8) false false))) refl in
-  ap (decode_lines color border shown characters panels (suc fuel) position) body
-  ∙ ap (λ t. cond t [] (line_bytes color border shown panels position ((line color border shown characters panels position (take (panels * 8) input) (panels * 8) false false) ++ (lines_body color border shown characters panels k 0 0 (next_position panels position) (drop (panels * 8) input) true))
-        ++ decode_lines color border shown characters panels fuel (next_position panels position) (line_rest color border shown characters panels position ((line color border shown characters panels position (take (panels * 8) input) (panels * 8) false false) ++ (lines_body color border shown characters panels k 0 0 (next_position panels position) (drop (panels * 8) input) true))))) empty
-  ∙ ap (λ o. line_bytes color border shown panels position (o ++ (lines_body color border shown characters panels k 0 0 (next_position panels position) (drop (panels * 8) input) true))
-        ++ decode_lines color border shown characters panels fuel (next_position panels position) (line_rest color border shown characters panels position (o ++ (lines_body color border shown characters panels k 0 0 (next_position panels position) (drop (panels * 8) input) true)))) counted
-  ∙ ap (λ x. x ++ decode_lines color border shown characters panels fuel (next_position panels position) (line_rest color border shown characters panels position ((line color border shown characters panels position (take (panels * 8) input) (length (take (panels * 8) input)) false false) ++ (lines_body color border shown characters panels k 0 0 (next_position panels position) (drop (panels * 8) input) true))))
-       (line-read color border shown characters panels position (take (panels * 8) input) false (lines_body color border shown characters panels k 0 0 (next_position panels position) (drop (panels * 8) input) true) okt (omega only (count, one)) (omega only (count)))
-  ∙ ap (λ r. (take (panels * 8) input) ++ decode_lines color border shown characters panels fuel (next_position panels position) r)
-       (line-rest color border shown characters panels position (take (panels * 8) input) false (lines_body color border shown characters panels k 0 0 (next_position panels position) (drop (panels * 8) input) true) okt (omega only (count, one)) (omega only (count)) st)
+        (omega only (fits, ap length body, length-append (line color border ascii_table shown characters panels position (take (panels * 8) input) (panels * 8) false false) (lines_body color border ascii_table shown characters panels k 0 0 (next_position panels position) (drop (panels * 8) input) true), (line-pos color border ascii_table shown characters panels position (take (panels * 8) input) (panels * 8) false false))) refl in
+  ap (decode_lines color border ascii_table shown characters panels (suc fuel) position) body
+  ∙ ap (λ t. cond t [] (line_bytes color border shown panels position ((line color border ascii_table shown characters panels position (take (panels * 8) input) (panels * 8) false false) ++ (lines_body color border ascii_table shown characters panels k 0 0 (next_position panels position) (drop (panels * 8) input) true))
+        ++ decode_lines color border ascii_table shown characters panels fuel (next_position panels position) (line_rest color border ascii_table shown characters panels position ((line color border ascii_table shown characters panels position (take (panels * 8) input) (panels * 8) false false) ++ (lines_body color border ascii_table shown characters panels k 0 0 (next_position panels position) (drop (panels * 8) input) true))))) empty
+  ∙ ap (λ o. line_bytes color border shown panels position (o ++ (lines_body color border ascii_table shown characters panels k 0 0 (next_position panels position) (drop (panels * 8) input) true))
+        ++ decode_lines color border ascii_table shown characters panels fuel (next_position panels position) (line_rest color border ascii_table shown characters panels position (o ++ (lines_body color border ascii_table shown characters panels k 0 0 (next_position panels position) (drop (panels * 8) input) true)))) counted
+  ∙ ap (λ x. x ++ decode_lines color border ascii_table shown characters panels fuel (next_position panels position) (line_rest color border ascii_table shown characters panels position ((line color border ascii_table shown characters panels position (take (panels * 8) input) (length (take (panels * 8) input)) false false) ++ (lines_body color border ascii_table shown characters panels k 0 0 (next_position panels position) (drop (panels * 8) input) true))))
+       (line-read color border ascii_table shown characters panels position (take (panels * 8) input) false (lines_body color border ascii_table shown characters panels k 0 0 (next_position panels position) (drop (panels * 8) input) true) okt (omega only (count, one)) (omega only (count)))
+  ∙ ap (λ r. (take (panels * 8) input) ++ decode_lines color border ascii_table shown characters panels fuel (next_position panels position) r)
+       (line-rest color border ascii_table shown characters panels position (take (panels * 8) input) false (lines_body color border ascii_table shown characters panels k 0 0 (next_position panels position) (drop (panels * 8) input) true) okt (omega only (count, one)) (omega only (count)) st)
   ∙ ap (λ r. (take (panels * 8) input) ++ r) next
   ∙ take-append-drop (panels * 8) input
 
@@ -254,58 +254,58 @@ first-le digits (suc fuel) index false e =
 
 -- A line of data never looks like "No content": with the │ border, its 4th byte is a colour code or a
 -- position digit, or else its 5th byte is a digit, where "No content" has spaces or " N".
-pub line-unmarked : (color : Bool) (border : ℕ) (shown characters : Bool) (panels position : ℕ) (bytes : List ℕ)
+pub line-unmarked : (color : Bool) (border : ℕ) (ascii_table : Bool) (shown characters : Bool) (panels position : ℕ) (bytes : List ℕ)
     (count : ℕ) (star : Bool) (rest : List ℕ) (zero_border one_border : Bool)
     → 1 ≤ panels → 0 < count → 0 < length bytes → eqb border 0 ≡ zero_border → eqb border 1 ≡ one_border
-    → empty_mark shown (line color border shown characters panels position bytes count false star ++ rest) ≡ false
-line-unmarked color border shown characters panels position bytes count star rest false false one c n e0 e1 =
-  ap (λ x. empty_mark shown (x ++ cond color (color_code 0) [] ++ cond shown (cond false ([ 42 ] ++ cond color (color_code 4) [] ++ repeat [ 32 ] 7) (position_digits position ++ cond color (color_code 4) []) ++ outer_sep border) [] ++ hex_from color border shown bytes count star (panels * 8) (panels * 8) 0 unset ++ cond characters (char_from color border bytes count (panels * 8) (panels * 8) 0 unset) [] ++ [ 10 ] ++ rest))
+    → empty_mark shown (line color border ascii_table shown characters panels position bytes count false star ++ rest) ≡ false
+line-unmarked color border ascii_table shown characters panels position bytes count star rest false false one c n e0 e1 =
+  ap (λ x. empty_mark shown (x ++ cond color (color_code 0) [] ++ cond shown (cond false ([ 42 ] ++ cond color (color_code 4) [] ++ repeat [ 32 ] 7) (position_digits position ++ cond color (color_code 4) []) ++ outer_sep border) [] ++ hex_from color border shown bytes count star (panels * 8) (panels * 8) 0 unset ++ cond characters (char_from color border ascii_table bytes count (panels * 8) (panels * 8) 0 unset) [] ++ [ 10 ] ++ rest))
      (ap (λ a. cond a [ 226, 148, 130 ] (cond (eqb border 1) [ 124 ] [ 32 ])) e0 ∙ ap (λ a. cond a [ 124 ] [ 32 ]) e1)
-line-unmarked color border shown characters panels position bytes count star rest false true one c n e0 e1 =
-  ap (λ x. empty_mark shown (x ++ cond color (color_code 0) [] ++ cond shown (cond false ([ 42 ] ++ cond color (color_code 4) [] ++ repeat [ 32 ] 7) (position_digits position ++ cond color (color_code 4) []) ++ outer_sep border) [] ++ hex_from color border shown bytes count star (panels * 8) (panels * 8) 0 unset ++ cond characters (char_from color border bytes count (panels * 8) (panels * 8) 0 unset) [] ++ [ 10 ] ++ rest))
+line-unmarked color border ascii_table shown characters panels position bytes count star rest false true one c n e0 e1 =
+  ap (λ x. empty_mark shown (x ++ cond color (color_code 0) [] ++ cond shown (cond false ([ 42 ] ++ cond color (color_code 4) [] ++ repeat [ 32 ] 7) (position_digits position ++ cond color (color_code 4) []) ++ outer_sep border) [] ++ hex_from color border shown bytes count star (panels * 8) (panels * 8) 0 unset ++ cond characters (char_from color border ascii_table bytes count (panels * 8) (panels * 8) 0 unset) [] ++ [ 10 ] ++ rest))
      (ap (λ a. cond a [ 226, 148, 130 ] (cond (eqb border 1) [ 124 ] [ 32 ])) e0 ∙ ap (λ a. cond a [ 124 ] [ 32 ]) e1)
-line-unmarked true border shown characters panels position bytes count star rest true t one c n e0 e1 =
-  ap (λ x. empty_mark shown (x ++ cond true (color_code 0) [] ++ cond shown (cond false ([ 42 ] ++ cond true (color_code 4) [] ++ repeat [ 32 ] 7) (position_digits position ++ cond true (color_code 4) []) ++ outer_sep border) [] ++ hex_from true border shown bytes count star (panels * 8) (panels * 8) 0 unset ++ cond characters (char_from true border bytes count (panels * 8) (panels * 8) 0 unset) [] ++ [ 10 ] ++ rest))
+line-unmarked true border ascii_table shown characters panels position bytes count star rest true t one c n e0 e1 =
+  ap (λ x. empty_mark shown (x ++ cond true (color_code 0) [] ++ cond shown (cond false ([ 42 ] ++ cond true (color_code 4) [] ++ repeat [ 32 ] 7) (position_digits position ++ cond true (color_code 4) []) ++ outer_sep border) [] ++ hex_from true border shown bytes count star (panels * 8) (panels * 8) 0 unset ++ cond characters (char_from true border ascii_table bytes count (panels * 8) (panels * 8) 0 unset) [] ++ [ 10 ] ++ rest))
      (ap (λ a. cond a [ 226, 148, 130 ] (cond (eqb border 1) [ 124 ] [ 32 ])) e0)
-line-unmarked false border true characters panels position bytes count star rest true t one c n e0 e1 =
+line-unmarked false border ascii_table true characters panels position bytes count star rest true t one c n e0 e1 =
   let fuel : 8 - (first_from (big_endian 8 position) 4 0) ≡ suc (7 - (first_from (big_endian 8 position) 4 0)) = omega only (first-le (big_endian 8 position) 4 0 (eqb (get_or (big_endian 8 position) 0 1) 0) refl) in
-  ap (λ x. empty_mark true (x ++ cond false (color_code 0) [] ++ cond true (cond false ([ 42 ] ++ cond false (color_code 4) [] ++ repeat [ 32 ] 7) (position_digits position ++ cond false (color_code 4) []) ++ outer_sep border) [] ++ hex_from false border true bytes count star (panels * 8) (panels * 8) 0 unset ++ cond characters (char_from false border bytes count (panels * 8) (panels * 8) 0 unset) [] ++ [ 10 ] ++ rest))
+  ap (λ x. empty_mark true (x ++ cond false (color_code 0) [] ++ cond true (cond false ([ 42 ] ++ cond false (color_code 4) [] ++ repeat [ 32 ] 7) (position_digits position ++ cond false (color_code 4) []) ++ outer_sep border) [] ++ hex_from false border true bytes count star (panels * 8) (panels * 8) 0 unset ++ cond characters (char_from false border ascii_table bytes count (panels * 8) (panels * 8) 0 unset) [] ++ [ 10 ] ++ rest))
      (ap (λ a. cond a [ 226, 148, 130 ] (cond (eqb border 1) [ 124 ] [ 32 ])) e0)
-  ∙ ap (λ f. empty_mark true ([ 226, 148, 130 ] ++ cond false (color_code 0) [] ++ cond true (cond false ([ 42 ] ++ cond false (color_code 4) [] ++ repeat [ 32 ] 7) (hex_of_from (big_endian 8 position) f (first_from (big_endian 8 position) 4 0) ++ cond false (color_code 4) []) ++ outer_sep border) [] ++ hex_from false border true bytes count star (panels * 8) (panels * 8) 0 unset ++ cond characters (char_from false border bytes count (panels * 8) (panels * 8) 0 unset) [] ++ [ 10 ] ++ rest)) fuel
+  ∙ ap (λ f. empty_mark true ([ 226, 148, 130 ] ++ cond false (color_code 0) [] ++ cond true (cond false ([ 42 ] ++ cond false (color_code 4) [] ++ repeat [ 32 ] 7) (hex_of_from (big_endian 8 position) f (first_from (big_endian 8 position) 4 0) ++ cond false (color_code 4) []) ++ outer_sep border) [] ++ hex_from false border true bytes count star (panels * 8) (panels * 8) 0 unset ++ cond characters (char_from false border ascii_table bytes count (panels * 8) (panels * 8) 0 unset) [] ++ [ 10 ] ++ rest)) fuel
   ∙ ap (λ z. z && eqb (hex_digit (get_or (big_endian 8 position) (first_from (big_endian 8 position) 4 0) 0 % 16)) 32) (digit-not-space (get_or (big_endian 8 position) (first_from (big_endian 8 position) 4 0) 0 / 16))
-line-unmarked false border false characters panels position bytes count star rest true t one c n e0 e1 =
+line-unmarked false border ascii_table false characters panels position bytes count star rest true t one c n e0 e1 =
   let fuel : (panels * 8) ≡ suc ((panels * 8) - 1) = omega one in
   let c1 : ltb 0 count ≡ true = (ltb-eq-true_iff 0 count).1 c in
   let c2 : ltb 0 (length bytes) ≡ true = (ltb-eq-true_iff 0 (length bytes)).1 n in
   let kind : (kind_at false bytes count star 0) ≡ 0 =
         ap (λ x. cond (x && ltb 0 (length bytes)) 0 (cond (star && eqb 0 0 && not false) 2 1)) c1
         ∙ ap (λ y. cond (true && y) 0 (cond (star && eqb 0 0 && not false) 2 1)) c2 in
-  ap (λ x. empty_mark false (x ++ cond false (color_code 0) [] ++ cond false (cond false ([ 42 ] ++ cond false (color_code 4) [] ++ repeat [ 32 ] 7) (position_digits position ++ cond false (color_code 4) []) ++ outer_sep border) [] ++ hex_from false border false bytes count star (panels * 8) (panels * 8) 0 unset ++ cond characters (char_from false border bytes count (panels * 8) (panels * 8) 0 unset) [] ++ [ 10 ] ++ rest))
+  ap (λ x. empty_mark false (x ++ cond false (color_code 0) [] ++ cond false (cond false ([ 42 ] ++ cond false (color_code 4) [] ++ repeat [ 32 ] 7) (position_digits position ++ cond false (color_code 4) []) ++ outer_sep border) [] ++ hex_from false border false bytes count star (panels * 8) (panels * 8) 0 unset ++ cond characters (char_from false border ascii_table bytes count (panels * 8) (panels * 8) 0 unset) [] ++ [ 10 ] ++ rest))
      (ap (λ a. cond a [ 226, 148, 130 ] (cond (eqb border 1) [ 124 ] [ 32 ])) e0)
-  ∙ ap (λ f. empty_mark false ([ 226, 148, 130 ] ++ cond false (color_code 0) [] ++ cond false (cond false ([ 42 ] ++ cond false (color_code 4) [] ++ repeat [ 32 ] 7) (position_digits position ++ cond false (color_code 4) []) ++ outer_sep border) [] ++ hex_from false border false bytes count star (panels * 8) f 0 unset ++ cond characters (char_from false border bytes count (panels * 8) (panels * 8) 0 unset) [] ++ [ 10 ] ++ rest)) fuel
-  ∙ ap (λ k. empty_mark false ([ 226, 148, 130 ] ++ cond false (color_code 0) [] ++ cond false (cond false ([ 42 ] ++ cond false (color_code 4) [] ++ repeat [ 32 ] 7) (position_digits position ++ cond false (color_code 4) []) ++ outer_sep border) [] ++ (hex_cell false border k (byte_at false bytes count star 0) (end_after 0 (panels * 8)) unset ++ hex_from false border false bytes count star (panels * 8) ((panels * 8) - 1) (suc 0) (cell_state false k (byte_at false bytes count star 0) (end_after 0 (panels * 8)) unset)) ++ cond characters (char_from false border bytes count (panels * 8) (panels * 8) 0 unset) [] ++ [ 10 ] ++ rest)) kind
+  ∙ ap (λ f. empty_mark false ([ 226, 148, 130 ] ++ cond false (color_code 0) [] ++ cond false (cond false ([ 42 ] ++ cond false (color_code 4) [] ++ repeat [ 32 ] 7) (position_digits position ++ cond false (color_code 4) []) ++ outer_sep border) [] ++ hex_from false border false bytes count star (panels * 8) f 0 unset ++ cond characters (char_from false border ascii_table bytes count (panels * 8) (panels * 8) 0 unset) [] ++ [ 10 ] ++ rest)) fuel
+  ∙ ap (λ k. empty_mark false ([ 226, 148, 130 ] ++ cond false (color_code 0) [] ++ cond false (cond false ([ 42 ] ++ cond false (color_code 4) [] ++ repeat [ 32 ] 7) (position_digits position ++ cond false (color_code 4) []) ++ outer_sep border) [] ++ (hex_cell false border k (byte_at false bytes count star 0) (end_after 0 (panels * 8)) unset ++ hex_from false border false bytes count star (panels * 8) ((panels * 8) - 1) (suc 0) (cell_state false k (byte_at false bytes count star 0) (end_after 0 (panels * 8)) unset)) ++ cond characters (char_from false border ascii_table bytes count (panels * 8) (panels * 8) 0 unset) [] ++ [ 10 ] ++ rest)) kind
   ∙ digit-not-N ((byte_at false bytes count star 0) / 16)
 
 -- Nor do the lines of a non-empty input, which start with a line of data.
-pub body-unmarked : (color : Bool) (border : ℕ) (shown characters : Bool) (panels position : ℕ) (input : List ℕ)
+pub body-unmarked : (color : Bool) (border : ℕ) (ascii_table : Bool) (shown characters : Bool) (panels position : ℕ) (input : List ℕ)
     (k : ℕ) (t : Bool)
     → 1 ≤ panels → 0 < length input → length input ≡ suc k → leb (panels * 8) (length input) ≡ t
-    → empty_mark shown ((lines_body color border shown characters panels (length input) 0 0 position input true) ++ (border_line border shown characters panels false)) ≡ false
-body-unmarked color border shown characters panels position input k true one some len e =
+    → empty_mark shown ((lines_body color border ascii_table shown characters panels (length input) 0 0 position input true) ++ (border_line border shown characters panels false)) ≡ false
+body-unmarked color border ascii_table shown characters panels position input k true one some len e =
   let full : (panels * 8) ≤ length input = (leb-eq-true_iff (panels * 8) (length input)).0 e in
-  let body : lines_body color border shown characters panels (length input) 0 0 position input true ≡ (line color border shown characters panels position (take (panels * 8) input) (panels * 8) false false) ++ (lines_body color border shown characters panels k 0 0 (next_position panels position) (drop (panels * 8) input) true) =
-        ap (λ f. lines_body color border shown characters panels f 0 0 position input true) len ∙ ap (λ x. cond x ((line color border shown characters panels position (take (panels * 8) input) (panels * 8) false false) ++ (lines_body color border shown characters panels k 0 0 (next_position panels position) (drop (panels * 8) input) true)) (finish_body color border shown characters panels 0 position input (length input) true)) e in
+  let body : lines_body color border ascii_table shown characters panels (length input) 0 0 position input true ≡ (line color border ascii_table shown characters panels position (take (panels * 8) input) (panels * 8) false false) ++ (lines_body color border ascii_table shown characters panels k 0 0 (next_position panels position) (drop (panels * 8) input) true) =
+        ap (λ f. lines_body color border ascii_table shown characters panels f 0 0 position input true) len ∙ ap (λ x. cond x ((line color border ascii_table shown characters panels position (take (panels * 8) input) (panels * 8) false false) ++ (lines_body color border ascii_table shown characters panels k 0 0 (next_position panels position) (drop (panels * 8) input) true)) (finish_body color border ascii_table shown characters panels 0 position input (length input) true)) e in
   ap (λ x. empty_mark shown (x ++ (border_line border shown characters panels false))) body
-  ∙ ap (empty_mark shown) (append_assoc (line color border shown characters panels position (take (panels * 8) input) (panels * 8) false false) (lines_body color border shown characters panels k 0 0 (next_position panels position) (drop (panels * 8) input) true) (border_line border shown characters panels false))
-  ∙ line-unmarked color border shown characters panels position (take (panels * 8) input) (panels * 8) false ((lines_body color border shown characters panels k 0 0 (next_position panels position) (drop (panels * 8) input) true) ++ (border_line border shown characters panels false)) (eqb border 0) (eqb border 1) one (omega one)
+  ∙ ap (empty_mark shown) (append_assoc (line color border ascii_table shown characters panels position (take (panels * 8) input) (panels * 8) false false) (lines_body color border ascii_table shown characters panels k 0 0 (next_position panels position) (drop (panels * 8) input) true) (border_line border shown characters panels false))
+  ∙ line-unmarked color border ascii_table shown characters panels position (take (panels * 8) input) (panels * 8) false ((lines_body color border ascii_table shown characters panels k 0 0 (next_position panels position) (drop (panels * 8) input) true) ++ (border_line border shown characters panels false)) (eqb border 0) (eqb border 1) one (omega one)
       (omega only (length-take_of_le (panels * 8) input full, one)) refl refl
-body-unmarked color border shown characters panels position input k false one some len e =
+body-unmarked color border ascii_table shown characters panels position input k false one some len e =
   let c0 : ltb 0 (length input) ≡ true = (ltb-eq-true_iff 0 (length input)).1 some in
-  let body : lines_body color border shown characters panels (length input) 0 0 position input true ≡ (line color border shown characters panels position input (length input) false true) =
-        ap (λ f. lines_body color border shown characters panels f 0 0 position input true) len ∙ ap (λ x. cond x ((line color border shown characters panels position (take (panels * 8) input) (panels * 8) false false) ++ (lines_body color border shown characters panels k 0 0 (next_position panels position) (drop (panels * 8) input) true)) (finish_body color border shown characters panels 0 position input (length input) true)) e
-        ∙ ap (λ y. cond y (line color border shown characters panels position input (length input) false true) []) c0 in
+  let body : lines_body color border ascii_table shown characters panels (length input) 0 0 position input true ≡ (line color border ascii_table shown characters panels position input (length input) false true) =
+        ap (λ f. lines_body color border ascii_table shown characters panels f 0 0 position input true) len ∙ ap (λ x. cond x ((line color border ascii_table shown characters panels position (take (panels * 8) input) (panels * 8) false false) ++ (lines_body color border ascii_table shown characters panels k 0 0 (next_position panels position) (drop (panels * 8) input) true)) (finish_body color border ascii_table shown characters panels 0 position input (length input) true)) e
+        ∙ ap (λ y. cond y (line color border ascii_table shown characters panels position input (length input) false true) []) c0 in
   ap (λ x. empty_mark shown (x ++ (border_line border shown characters panels false))) body
-  ∙ line-unmarked color border shown characters panels position input (length input) true (border_line border shown characters panels false) (eqb border 0) (eqb border 1) one some some refl refl
+  ∙ line-unmarked color border ascii_table shown characters panels position input (length input) true (border_line border shown characters panels false) (eqb border 0) (eqb border 1) one some some refl refl
 
 -- "No content" is marked as such.
 pub empty-marked : (shown characters : Bool) (rest : List ℕ) → empty_mark shown (no_content shown characters ++ rest) ≡ true
@@ -314,44 +314,44 @@ empty-marked false characters rest = refl
 
 -- K2a: without squeezing, every byte comes back. `input` is what --skip and --length leave
 -- (`selected` in specs), and `position` is --skip plus --display-offset, as `render` takes them.
-pub k2a-empty : (color : Bool) (border : ℕ) (shown characters : Bool) (panels position : ℕ)
-    → decode color border shown characters panels position (render color border shown characters panels false position []) ≡ []
-k2a-empty color border shown characters panels position =
-  let front : drop (length (border_line border shown characters panels true)) (render color border shown characters panels false position []) ≡ (no_content shown characters) ++ (border_line border shown characters panels false) =
+pub k2a-empty : (color : Bool) (border : ℕ) (ascii_table : Bool) (shown characters : Bool) (panels position : ℕ)
+    → decode color border ascii_table shown characters panels position (render color border ascii_table shown characters panels false position []) ≡ []
+k2a-empty color border ascii_table shown characters panels position =
+  let front : drop (length (border_line border shown characters panels true)) (render color border ascii_table shown characters panels false position []) ≡ (no_content shown characters) ++ (border_line border shown characters panels false) =
         ap (drop (length (border_line border shown characters panels true))) (append_assoc (border_line border shown characters panels true) (no_content shown characters) (border_line border shown characters panels false)) ∙ drop_left (border_line border shown characters panels true) ((no_content shown characters) ++ (border_line border shown characters panels false)) in
-  ap (λ o. cond (empty_mark shown o) [] (decode_lines color border shown characters panels (length (render color border shown characters panels false position [])) position (take (length (render color border shown characters panels false position []) - length (border_line border shown characters panels true) - length (border_line border shown characters panels false)) o))) front
-  ∙ ap (λ m. cond m [] (decode_lines color border shown characters panels (length (render color border shown characters panels false position [])) position
-        (take (length (render color border shown characters panels false position []) - length (border_line border shown characters panels true) - length (border_line border shown characters panels false)) ((no_content shown characters) ++ (border_line border shown characters panels false))))) (empty-marked shown characters (border_line border shown characters panels false))
+  ap (λ o. cond (empty_mark shown o) [] (decode_lines color border ascii_table shown characters panels (length (render color border ascii_table shown characters panels false position [])) position (take (length (render color border ascii_table shown characters panels false position []) - length (border_line border shown characters panels true) - length (border_line border shown characters panels false)) o))) front
+  ∙ ap (λ m. cond m [] (decode_lines color border ascii_table shown characters panels (length (render color border ascii_table shown characters panels false position [])) position
+        (take (length (render color border ascii_table shown characters panels false position []) - length (border_line border shown characters panels true) - length (border_line border shown characters panels false)) ((no_content shown characters) ++ (border_line border shown characters panels false))))) (empty-marked shown characters (border_line border shown characters panels false))
 
-pub k2a-at : (color : Bool) (border : ℕ) (shown characters : Bool) (panels position : ℕ) (input : List ℕ) (t : Bool)
+pub k2a-at : (color : Bool) (border : ℕ) (ascii_table : Bool) (shown characters : Bool) (panels position : ℕ) (input : List ℕ) (t : Bool)
     → 1 ≤ panels → all_bytes input ≡ true → ltb 0 (length input) ≡ t
-    → decode color border shown characters panels position (render color border shown characters panels false position input) ≡ input
-k2a-at color border shown characters panels position input false one ok e =
+    → decode color border ascii_table shown characters panels position (render color border ascii_table shown characters panels false position input) ≡ input
+k2a-at color border ascii_table shown characters panels position input false one ok e =
   let none : input ≡ [] = (length-eq-zero_iff input).0 (omega only ((ltb-eq-false_iff 0 (length input)).0 e)) in
-  ap (λ i. decode color border shown characters panels position (render color border shown characters panels false position i)) none
-  ∙ k2a-empty color border shown characters panels position
+  ap (λ i. decode color border ascii_table shown characters panels position (render color border ascii_table shown characters panels false position i)) none
+  ∙ k2a-empty color border ascii_table shown characters panels position
   ∙ sym none
-k2a-at color border shown characters panels position input true one ok e =
+k2a-at color border ascii_table shown characters panels position input true one ok e =
   let some : 0 < length input = (ltb-eq-true_iff 0 (length input)).0 e in
-  let anyt : (lines_body color border shown characters panels (length input) 0 0 position input (ltb 0 (length input))) ≡ (lines_body color border shown characters panels (length input) 0 0 position input true) = ap (λ a. lines_body color border shown characters panels (length input) 0 0 position input a) e in
-  let front : drop (length (border_line border shown characters panels true)) (render color border shown characters panels false position input) ≡ (lines_body color border shown characters panels (length input) 0 0 position input (ltb 0 (length input))) ++ (border_line border shown characters panels false) =
-        ap (drop (length (border_line border shown characters panels true))) (append_assoc (border_line border shown characters panels true) (lines_body color border shown characters panels (length input) 0 0 position input (ltb 0 (length input))) (border_line border shown characters panels false)) ∙ drop_left (border_line border shown characters panels true) ((lines_body color border shown characters panels (length input) 0 0 position input (ltb 0 (length input))) ++ (border_line border shown characters panels false)) in
-  let sizes : length (((border_line border shown characters panels true) ++ (lines_body color border shown characters panels (length input) 0 0 position input (ltb 0 (length input)))) ++ (border_line border shown characters panels false)) - length (border_line border shown characters panels true) - length (border_line border shown characters panels false) ≡ length (lines_body color border shown characters panels (length input) 0 0 position input (ltb 0 (length input))) =
-        omega only (length-append ((border_line border shown characters panels true) ++ (lines_body color border shown characters panels (length input) 0 0 position input (ltb 0 (length input)))) (border_line border shown characters panels false), length-append (border_line border shown characters panels true) (lines_body color border shown characters panels (length input) 0 0 position input (ltb 0 (length input)))) in
-  let unmarked : empty_mark shown ((lines_body color border shown characters panels (length input) 0 0 position input (ltb 0 (length input))) ++ (border_line border shown characters panels false)) ≡ false =
+  let anyt : (lines_body color border ascii_table shown characters panels (length input) 0 0 position input (ltb 0 (length input))) ≡ (lines_body color border ascii_table shown characters panels (length input) 0 0 position input true) = ap (λ a. lines_body color border ascii_table shown characters panels (length input) 0 0 position input a) e in
+  let front : drop (length (border_line border shown characters panels true)) (render color border ascii_table shown characters panels false position input) ≡ (lines_body color border ascii_table shown characters panels (length input) 0 0 position input (ltb 0 (length input))) ++ (border_line border shown characters panels false) =
+        ap (drop (length (border_line border shown characters panels true))) (append_assoc (border_line border shown characters panels true) (lines_body color border ascii_table shown characters panels (length input) 0 0 position input (ltb 0 (length input))) (border_line border shown characters panels false)) ∙ drop_left (border_line border shown characters panels true) ((lines_body color border ascii_table shown characters panels (length input) 0 0 position input (ltb 0 (length input))) ++ (border_line border shown characters panels false)) in
+  let sizes : length (((border_line border shown characters panels true) ++ (lines_body color border ascii_table shown characters panels (length input) 0 0 position input (ltb 0 (length input)))) ++ (border_line border shown characters panels false)) - length (border_line border shown characters panels true) - length (border_line border shown characters panels false) ≡ length (lines_body color border ascii_table shown characters panels (length input) 0 0 position input (ltb 0 (length input))) =
+        omega only (length-append ((border_line border shown characters panels true) ++ (lines_body color border ascii_table shown characters panels (length input) 0 0 position input (ltb 0 (length input)))) (border_line border shown characters panels false), length-append (border_line border shown characters panels true) (lines_body color border ascii_table shown characters panels (length input) 0 0 position input (ltb 0 (length input)))) in
+  let unmarked : empty_mark shown ((lines_body color border ascii_table shown characters panels (length input) 0 0 position input (ltb 0 (length input))) ++ (border_line border shown characters panels false)) ≡ false =
         ap (λ x. empty_mark shown (x ++ (border_line border shown characters panels false))) anyt
-        ∙ body-unmarked color border shown characters panels position input (length input - 1) (leb (panels * 8) (length input)) one some (omega some) refl in
-  ap (λ o. cond (empty_mark shown o) [] (decode_lines color border shown characters panels (length (((border_line border shown characters panels true) ++ (lines_body color border shown characters panels (length input) 0 0 position input (ltb 0 (length input)))) ++ (border_line border shown characters panels false))) position (take (length (((border_line border shown characters panels true) ++ (lines_body color border shown characters panels (length input) 0 0 position input (ltb 0 (length input)))) ++ (border_line border shown characters panels false)) - length (border_line border shown characters panels true) - length (border_line border shown characters panels false)) o))) front
-  ∙ ap (λ m. cond m [] (decode_lines color border shown characters panels (length (((border_line border shown characters panels true) ++ (lines_body color border shown characters panels (length input) 0 0 position input (ltb 0 (length input)))) ++ (border_line border shown characters panels false))) position
-        (take (length (((border_line border shown characters panels true) ++ (lines_body color border shown characters panels (length input) 0 0 position input (ltb 0 (length input)))) ++ (border_line border shown characters panels false)) - length (border_line border shown characters panels true) - length (border_line border shown characters panels false)) ((lines_body color border shown characters panels (length input) 0 0 position input (ltb 0 (length input))) ++ (border_line border shown characters panels false))))) unmarked
-  ∙ ap (λ m. decode_lines color border shown characters panels (length (((border_line border shown characters panels true) ++ (lines_body color border shown characters panels (length input) 0 0 position input (ltb 0 (length input)))) ++ (border_line border shown characters panels false))) position (take m ((lines_body color border shown characters panels (length input) 0 0 position input (ltb 0 (length input))) ++ (border_line border shown characters panels false)))) sizes
-  ∙ ap (decode_lines color border shown characters panels (length (((border_line border shown characters panels true) ++ (lines_body color border shown characters panels (length input) 0 0 position input (ltb 0 (length input)))) ++ (border_line border shown characters panels false))) position) (take_left (lines_body color border shown characters panels (length input) 0 0 position input (ltb 0 (length input))) (border_line border shown characters panels false))
-  ∙ ap (decode_lines color border shown characters panels (length (((border_line border shown characters panels true) ++ (lines_body color border shown characters panels (length input) 0 0 position input (ltb 0 (length input)))) ++ (border_line border shown characters panels false))) position) anyt
-  ∙ lines-read color border shown characters panels (length input) (length (((border_line border shown characters panels true) ++ (lines_body color border shown characters panels (length input) 0 0 position input (ltb 0 (length input)))) ++ (border_line border shown characters panels false))) position input (leb (panels * 8) (length input)) one ok omega
-      (omega only (length-append ((border_line border shown characters panels true) ++ (lines_body color border shown characters panels (length input) 0 0 position input (ltb 0 (length input)))) (border_line border shown characters panels false), length-append (border_line border shown characters panels true) (lines_body color border shown characters panels (length input) 0 0 position input (ltb 0 (length input))), ap length anyt)) refl
+        ∙ body-unmarked color border ascii_table shown characters panels position input (length input - 1) (leb (panels * 8) (length input)) one some (omega some) refl in
+  ap (λ o. cond (empty_mark shown o) [] (decode_lines color border ascii_table shown characters panels (length (((border_line border shown characters panels true) ++ (lines_body color border ascii_table shown characters panels (length input) 0 0 position input (ltb 0 (length input)))) ++ (border_line border shown characters panels false))) position (take (length (((border_line border shown characters panels true) ++ (lines_body color border ascii_table shown characters panels (length input) 0 0 position input (ltb 0 (length input)))) ++ (border_line border shown characters panels false)) - length (border_line border shown characters panels true) - length (border_line border shown characters panels false)) o))) front
+  ∙ ap (λ m. cond m [] (decode_lines color border ascii_table shown characters panels (length (((border_line border shown characters panels true) ++ (lines_body color border ascii_table shown characters panels (length input) 0 0 position input (ltb 0 (length input)))) ++ (border_line border shown characters panels false))) position
+        (take (length (((border_line border shown characters panels true) ++ (lines_body color border ascii_table shown characters panels (length input) 0 0 position input (ltb 0 (length input)))) ++ (border_line border shown characters panels false)) - length (border_line border shown characters panels true) - length (border_line border shown characters panels false)) ((lines_body color border ascii_table shown characters panels (length input) 0 0 position input (ltb 0 (length input))) ++ (border_line border shown characters panels false))))) unmarked
+  ∙ ap (λ m. decode_lines color border ascii_table shown characters panels (length (((border_line border shown characters panels true) ++ (lines_body color border ascii_table shown characters panels (length input) 0 0 position input (ltb 0 (length input)))) ++ (border_line border shown characters panels false))) position (take m ((lines_body color border ascii_table shown characters panels (length input) 0 0 position input (ltb 0 (length input))) ++ (border_line border shown characters panels false)))) sizes
+  ∙ ap (decode_lines color border ascii_table shown characters panels (length (((border_line border shown characters panels true) ++ (lines_body color border ascii_table shown characters panels (length input) 0 0 position input (ltb 0 (length input)))) ++ (border_line border shown characters panels false))) position) (take_left (lines_body color border ascii_table shown characters panels (length input) 0 0 position input (ltb 0 (length input))) (border_line border shown characters panels false))
+  ∙ ap (decode_lines color border ascii_table shown characters panels (length (((border_line border shown characters panels true) ++ (lines_body color border ascii_table shown characters panels (length input) 0 0 position input (ltb 0 (length input)))) ++ (border_line border shown characters panels false))) position) anyt
+  ∙ lines-read color border ascii_table shown characters panels (length input) (length (((border_line border shown characters panels true) ++ (lines_body color border ascii_table shown characters panels (length input) 0 0 position input (ltb 0 (length input)))) ++ (border_line border shown characters panels false))) position input (leb (panels * 8) (length input)) one ok omega
+      (omega only (length-append ((border_line border shown characters panels true) ++ (lines_body color border ascii_table shown characters panels (length input) 0 0 position input (ltb 0 (length input)))) (border_line border shown characters panels false), length-append (border_line border shown characters panels true) (lines_body color border ascii_table shown characters panels (length input) 0 0 position input (ltb 0 (length input))), ap length anyt)) refl
 
-pub k2a : (color : Bool) (border : ℕ) (shown characters : Bool) (panels position : ℕ) (input : List ℕ)
+pub k2a : (color : Bool) (border : ℕ) (ascii_table : Bool) (shown characters : Bool) (panels position : ℕ) (input : List ℕ)
     → 1 ≤ panels → all_bytes input ≡ true
-    → decode color border shown characters panels position (render color border shown characters panels false position input) ≡ input
-k2a color border shown characters panels position input one ok =
-  k2a-at color border shown characters panels position input (ltb 0 (length input)) one ok refl
+    → decode color border ascii_table shown characters panels position (render color border ascii_table shown characters panels false position input) ≡ input
+k2a color border ascii_table shown characters panels position input one ok =
+  k2a-at color border ascii_table shown characters panels position input (ltb 0 (length input)) one ok refl

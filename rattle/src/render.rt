@@ -78,6 +78,8 @@ pub struct Options {
     pub position: bool,
     pub characters: bool,
     pub squeeze: bool,
+    /// hexyl's ascii character table, in place of its default one.
+    pub ascii_table: bool,
     ghost sized: { (1 ≤ panels) × (panels < 4294967296) },
 }
 
@@ -125,10 +127,17 @@ fn color_of(byte: u8) -> u8
     }
 }
 
-fn push_char(out: &mut Output, byte: u8)
-    ensures { out.new ≡ out.old ++ specs.char_of byte }
+/// The character `byte` shows as, in hexyl's ascii table if `ascii_table` and its default one if not.
+fn push_char(out: &mut Output, ascii_table: bool, byte: u8)
+    ensures { out.new ≡ out.old ++ specs.char_of ascii_table byte }
 {
-    if byte == 0 {
+    if ascii_table {
+        if byte >= 0x20 && byte <= 0x7e {
+            out.byte(byte);
+        } else {
+            out.byte(b'.');
+        }
+    } else if byte == 0 {
         out.text(CHAR_NULL);
     } else if byte >= 0x20 && byte <= 0x7e {
         out.byte(byte);
@@ -409,12 +418,12 @@ fn push_hex_cell(out: &mut Output, options: Options, cell: u8, byte: u8, end: u8
 }
 
 fn push_char_cell(out: &mut Output, options: Options, cell: u8, byte: u8, end: u8, color: &mut u8)
-    ensures text { out.new ≡ out.old ++ specs.char_cell options.color options.border cell byte end color.old }
+    ensures text { out.new ≡ out.old ++ specs.char_cell options.color options.border options.ascii_table cell byte end color.old }
     ensures state { color.new ≡ specs.cell_state options.color cell byte end color.old }
 {
     if cell == CELL_BYTE {
         push_color(out, options, byte, color);
-        push_char(out, byte);
+        push_char(out, options.ascii_table, byte);
     } else {
         out.byte(b' ');
     }
@@ -473,7 +482,7 @@ fn push_hex_panels(out: &mut Output, options: Options, bytes: &[u8], count: usiz
 /// The character panels of such a line.
 fn push_char_panels(out: &mut Output, options: Options, bytes: &[u8], count: usize)
     ensures {
-        out.new ≡ out.old ++ specs.char_from options.color options.border bytes.now count
+        out.new ≡ out.old ++ specs.char_from options.color options.border options.ascii_table bytes.now count
           (options.panels * 8) (options.panels * 8) 0 specs.unset
     }
 {
@@ -493,7 +502,7 @@ fn push_char_panels(out: &mut Output, options: Options, bytes: &[u8], count: usi
 /// position column, and `star_cell` in the first hex cell when that column is hidden.
 fn push_line(out: &mut Output, options: Options, position: u64, bytes: &[u8], count: usize, star_position: bool, star_cell: bool)
     ensures {
-        out.new ≡ out.old ++ specs.line options.color options.border options.position options.characters
+        out.new ≡ out.old ++ specs.line options.color options.border options.ascii_table options.position options.characters
           options.panels position bytes.now count star_position star_cell
     }
 {
@@ -539,7 +548,7 @@ fn is_filled_with(bytes: &[u8], value: u8) -> bool
 /// One full line of `line_width(options)` bytes, as hexyl's main loop handles it.
 pub fn push_full_line(out: &mut Output, options: Options, state: State, line: &[u8]) -> State
     ensures text {
-        out.new ≡ out.old ++ specs.full_line options.color options.border options.position options.characters
+        out.new ≡ out.old ++ specs.full_line options.color options.border options.ascii_table options.position options.characters
           options.panels state.squeezer state.squeeze_byte state.position line.now
     }
     ensures squeezer { result.squeezer ≡ specs.next_state state.squeezer state.squeeze_byte line.now }
@@ -580,7 +589,7 @@ pub fn push_full_line(out: &mut Output, options: Options, state: State, line: &[
 /// and `any` says whether the input had any byte at all.
 pub fn push_end(out: &mut Output, options: Options, state: State, rest: &[u8], count: usize, any: bool)
     ensures {
-        out.new ≡ out.old ++ specs.finish options.color options.border options.position options.characters
+        out.new ≡ out.old ++ specs.finish options.color options.border options.ascii_table options.position options.characters
           options.panels state.squeezer state.position rest.now count any
     }
 {
@@ -655,7 +664,7 @@ fn push_no_content(out: &mut Output, options: Options)
 pub fn push_lines(out: &mut Output, options: Options, state: State, bytes: &[u8]) -> State
     requires { length bytes.now % (options.panels * 8) ≡ 0 }
     ensures text {
-        specs.Continues options.color options.border options.position options.characters options.panels
+        specs.Continues options.color options.border options.ascii_table options.position options.characters options.panels
           state.squeezer state.squeeze_byte state.position bytes.now out.old
           result.squeezer result.squeeze_byte result.position out.new
     }
@@ -675,7 +684,7 @@ pub fn push_lines(out: &mut Output, options: Options, state: State, bytes: &[u8]
 /// first at `position`. `show` in main.rt does the same with `push_lines` and `push_end` as it reads.
 pub fn render_bytes(out: &mut Output, options: Options, position: u64, input: &[u8])
     ensures {
-        out.new ≡ out.old ++ specs.render options.color options.border options.position options.characters
+        out.new ≡ out.old ++ specs.render options.color options.border options.ascii_table options.position options.characters
           options.panels options.squeeze position input.now
     }
 {

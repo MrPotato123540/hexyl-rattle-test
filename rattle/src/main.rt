@@ -49,6 +49,8 @@ struct Request {
     skip: Option<u64>,
     length: Option<u64>,
     display_offset: Option<u64>,
+    /// `--character-table ascii`: hexyl's ascii table, in place of its default one.
+    ascii_table: bool,
 }
 
 /// Why the command line was refused. hexyl exits with 2 for what clap refuses and with 1 for
@@ -119,6 +121,7 @@ enum Valued {
     Skip,
     Length,
     DisplayOffset,
+    CharacterTable,
 }
 
 /// The options that take none.
@@ -149,6 +152,8 @@ fn long_name(name: &[u8]) -> Option<Named> {
         Some(Named::WithValue(Valued::Length))
     } else if same(name, b"display-offset") {
         Some(Named::WithValue(Valued::DisplayOffset))
+    } else if same(name, b"character-table") {
+        Some(Named::WithValue(Valued::CharacterTable))
     } else if same(name, b"no-position") {
         Some(Named::Alone(Flag::NoPosition))
     } else if same(name, b"no-characters") {
@@ -233,6 +238,16 @@ fn set_value(request: &mut Request, option: Valued, value: &[u8]) -> Result<(), 
             Some(count) => request.display_offset = Some(count),
             None => return Err(Refusal::Value),
         },
+        // hexyl's other tables (codepage-437, codepage-1047, braille) are out of scope.
+        Valued::CharacterTable => {
+            if same(value, b"default") {
+                request.ascii_table = false;
+            } else if same(value, b"ascii") {
+                request.ascii_table = true;
+            } else {
+                return Err(Refusal::Usage);
+            }
+        }
     }
     Ok(())
 }
@@ -259,6 +274,7 @@ fn parse(mut arguments: Args) -> Result<Request, Refusal> {
         skip: None,
         length: None,
         display_offset: None,
+        ascii_table: false,
     };
     let _program = arguments.next_bytes();
     let mut only_files = false;
@@ -333,7 +349,9 @@ fn options_of(request: &Request) -> Option<Options>
         elim result [
           | Some options ↦ specs.OptionsOf request.now.panels request.now.color request.now.border
               request.now.no_position request.now.no_characters request.now.plain request.now.no_squeezing
+              request.now.ascii_table
               options.panels options.color options.border options.position options.characters options.squeeze
+              options.ascii_table
           | None ↦ specs.Anything
         ]
     }
@@ -366,6 +384,7 @@ fn options_of(request: &Request) -> Option<Options>
         position: !request.no_position && !request.plain,
         characters: !request.no_characters && !request.plain,
         squeeze: !request.no_squeezing,
+        ascii_table: request.ascii_table,
     })
 }
 
@@ -453,7 +472,7 @@ fn show(options: Options, fd: u32, skip: u64, position: u64, limited: bool, coun
     requires io { specs.ViewingOn fd io.old × (specs.bytes_in fd io.old ≡ []) × (specs.bytes_out 1 io.old ≡ []) }
     always io { specs.Own specs.Viewing io.log }
     ensures io {
-        result ≡ 0 → specs.ShownOn fd options.color options.border options.position options.characters
+        result ≡ 0 → specs.ShownOn fd options.color options.border options.ascii_table options.position options.characters
           options.panels options.squeeze skip position limited count io.new
           × specs.Extends io.old io.new
     }
@@ -531,7 +550,7 @@ fn run(request: Request) -> u8
     always io { specs.Own specs.Viewing io.log }
     ensures io {
         result ≡ 0 → specs.Shown request.file (specs.color_for request.color request.plain)
-          (specs.border_for request.border request.plain) (specs.position_for request.no_position request.plain)
+          (specs.border_for request.border request.plain) request.ascii_table (specs.position_for request.no_position request.plain)
           (specs.characters_for request.no_characters request.plain) (specs.panels_for request.panels)
           (not request.no_squeezing) (specs.count_for request.skip)
           ((specs.count_for request.skip + specs.count_for request.display_offset) % 18446744073709551616)
