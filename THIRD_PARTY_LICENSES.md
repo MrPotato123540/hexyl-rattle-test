@@ -245,7 +245,7 @@ SOFTWARE.
 - Commit: `54d74d4a19c02ba7ba883cd7fc4675bee33080e6`
 - Lisans: Apache License 2.0 (metni yukarıdaki hexyl bölümündeki Apache-2.0 metniyle aynıdır)
 
-Rattle derleyicisini GitHub Actions üzerinde parçalara bölerek kaynaktan derleyen şu dosyalar bu depodan uyarlandı ve her birinin başında kaynağı ve değişiklikleri yazılı: `.github/workflows/build-rattle.yml`, `.github/workflows/bootstrap-run.yml`, `ci/build-rattle.sh`, `ci/bootstrap-resumable.sh`. Değişiklikler: dosya yolları, çıktıların saklanma süresi, derleme günlüğünün ayrı bir çıktı olarak saklanması ve sonucun topluluğun yayımladığı SHA-256 değeriyle karşılaştırılması.
+Rattle derleyicisini GitHub Actions üzerinde parçalara bölerek kaynaktan derleyen şu dosyalar bu depodan uyarlandı ve her birinin başında kaynağı ve değişiklikleri yazılı: `.github/workflows/build-rattle.yml`, `.github/workflows/bootstrap-run.yml`, `tools/build-rattle.sh`, `tools/bootstrap-resumable.sh`. Değişiklikler: dosya yolları, çıktıların saklanma süresi, derleme günlüğünün ayrı bir çıktı olarak saklanması ve sonucun topluluğun yayımladığı SHA-256 değeriyle karşılaştırılması.
 
 ## Rattle
 

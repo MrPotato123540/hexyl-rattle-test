@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes the fixed test inputs listed in the task spec (Phase 1, step 2) into tests/inputs/.
+"""Writes the fixed test inputs into tests/inputs/.
 
 Every file is generated here, so the set is reproducible and none of hexyl's own test files is
 copied. Run: python3 bench/gen_inputs.py

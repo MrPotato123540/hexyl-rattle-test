@@ -1,16 +1,17 @@
-# Side measurements Ö5-Ö9 of the task (section 8). Each measurement's builds run one after another
-# on one runner, so no two machines are mixed in one table. hyperfine is built from source with
-# cargo. Raw JSON goes to the log, between MEASUREMENT lines, since artifacts can't be read here.
+# Build times, edit-to-binary times, proof-check times, speed, file size and peak memory of hexyl
+# and the Rattle rewrite (see docs/comparison.md). The builds of one table run one after another on
+# one runner, so no two machines are mixed in a table. hyperfine is built from source with cargo.
+# Each raw JSON result is printed in the log between "MEASUREMENT name" and "END name" lines.
 name: Measurements
 
 on:
   workflow_dispatch:
-  push:
-    branches: [phase5-experiments]
+  pull_request:
     paths:
       - .github/workflows/measurements.yml
       - bench/edit.py
       - bench/measure.sh
+      - rattle/**
 
 permissions:
   contents: read
@@ -31,7 +32,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # builds: Ö5 and Ö6 (A and C). proofs: Ö7 (D). speed: Ö8 and Ö9 (A and D).
+        # builds: clean builds and one-line edits. proofs: proof checks after one-line edits. speed: speed, size, memory.
         part: [builds, proofs, speed]
     runs-on: ubuntu-24.04
     timeout-minutes: 340

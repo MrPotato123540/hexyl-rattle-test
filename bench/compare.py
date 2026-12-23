@@ -11,9 +11,9 @@ always give --panels and --color explicitly, so the terminal's width and colour 
 part. Results, including every mismatch with a way to reproduce it, are written as JSON.
 
 Examples:
-  python3 -I bench/compare.py suite --ref bin/A --cand bin/A --out results/raw/suite_A_vs_A.json
+  python3 -I bench/compare.py suite --ref bin/A --cand bin/A --out out/suite_A_vs_A.json
   python3 -I bench/compare.py fuzz --ref bin/A --cand bin/A -n 100000 --seed 1 \
-      --out results/raw/fuzz_A_vs_A.json
+      --out out/fuzz_A_vs_A.json
 """
 import argparse
 import hashlib

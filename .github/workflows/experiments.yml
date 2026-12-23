@@ -1,23 +1,22 @@
-# Phase 5 experiments (task section 9). The tests, contracts and specs were frozen at the tag
-# experiment-frozen before any change was made. Each job applies one patch from bench/mutations to
-# a fresh checkout, so no branch ever holds the changed code:
-#   NAME.rattle.patch to the Rattle rewrite, which is then built without proofs (C) and with them (D);
-#   NAME.hexyl.patch to hexyl v0.17.0's own source, which is then built and tested (it stands for B).
-# Every changed build is compared with the unchanged hexyl (A) on the fixed suite, on 100,000 random
-# cases and on one example input chosen to show the change. A job never fails for an experiment's
-# result; the last line of each job's log, EXPERIMENT_RESULT, holds what it found.
+# Bug-injection experiments (see docs/experiments.md). Each job applies one patch from
+# bench/mutations to a fresh checkout, so no branch ever holds the changed code:
+#   NAME.rattle.patch goes into the Rattle rewrite, which is then built without proofs and with them;
+#   NAME.hexyl.patch goes into hexyl v0.17.0's own source, which is then built and tested.
+# Every changed build is compared with the unchanged hexyl on the fixed suite, on 100,000 random
+# cases and on one example input chosen to show the change. A job never fails because of an
+# experiment's result; the line EXPERIMENT_RESULT near the end of each job's log holds what it found.
 name: Experiments
 
 on:
   workflow_dispatch:
-  push:
-    branches: [phase5-experiments]
+  pull_request:
     paths:
       - .github/workflows/experiments.yml
       - .github/workflows/experiment-batch.yml
       - bench/mutations/**
       - bench/demo.py
       - bench/compare.py
+      - rattle/**
 
 permissions:
   contents: read

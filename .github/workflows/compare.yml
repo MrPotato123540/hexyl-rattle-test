@@ -1,0 +1,135 @@
+# Checks that the Rattle rewrite prints exactly what hexyl v0.17.0 prints.
+#
+# Builds hexyl from source and the Rattle rewrite without proofs (`rattle build --unproved`), then
+# runs both on the fixed suite (26 inputs in tests/inputs with 23 option sets, each read from a
+# file and from standard input, 1,196 cases) and on 100,000 random inputs and option sets. The compiler is the one that
+# build-rattle.yml built from source in run 51065885581; its SHA-256 is checked before use.
+name: Compare with hexyl
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/compare.yml
+      - rattle/**
+      - bench/compare.py
+      - tests/**
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/compare.yml
+      - rattle/**
+      - bench/compare.py
+      - tests/**
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: compare-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  RATTLE_COMMIT: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+  RATTLE_SHA256: f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
+  COMPILER_RUN: "51065885581"
+  HEXYL_COMMIT: 8eb6d4771ce1ec7af65d06bd335457783b77d557
+  SEED: "20261222"
+
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check out Rattle at the pinned commit
+        uses: actions/checkout@v4
+        with:
+          repository: anthropics/rattle
+          ref: ${{ env.RATTLE_COMMIT }}
+          path: rattle-src
+
+      - name: Get the compiler built by build-rattle.yml
+        uses: actions/download-artifact@v4
+        with:
+          name: rattle-compiler
+          run-id: ${{ env.COMPILER_RUN }}
+          github-token: ${{ github.token }}
+          path: compiler
+
+      - name: Unpack the compiler and check its SHA-256
+        run: |
+          set -euo pipefail
+          archive=$(ls compiler/*.tar.zst | head -n1)
+          mkdir -p compiler/unpacked
+          zstd -dc "$archive" | tar -xf - -C compiler/unpacked
+          binary=$(ls compiler/unpacked/*/rattle)
+          echo "$RATTLE_SHA256  $binary" | sha256sum -c -
+          mkdir -p rattle-src/rattle/build
+          install -m 755 "$binary" rattle-src/rattle/build/rattle
+          cat compiler/unpacked/*/BUILD-INFO.txt
+
+      - name: Cache Bazel's outputs for Rattle's library
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/bazel
+          key: rattle-library-${{ env.RATTLE_COMMIT }}-v1
+
+      - name: Build Rattle's library without proofs
+        working-directory: rattle-src/rattle
+        run: bazel build --output_groups=code //library/{core,os,access,heap,global,alloc,std}
+
+      - name: Build the Rattle rewrite without proofs
+        run: |
+          set -euo pipefail
+          mkdir -p bin out
+          lib=rattle-src/rattle/bazel-bin/library
+          rattle-src/rattle/build/rattle build --unproved --crate-name hexview --output bin/rattle \
+            --library-crates core,os,access,heap,global,alloc,std \
+            $(for c in core os access heap global alloc std; do echo $c=$lib/$c/$c.rti; done) \
+            hexview=rattle/src/main.rt,core,std
+          sha256sum bin/rattle
+
+      - name: Build hexyl v0.17.0
+        run: |
+          set -euo pipefail
+          git clone --quiet https://github.com/sharkdp/hexyl hexyl-src
+          git -C hexyl-src checkout --quiet "$HEXYL_COMMIT"
+          (cd hexyl-src && cargo build --release --locked --quiet)
+          install -m 755 hexyl-src/target/release/hexyl bin/hexyl
+          rustc --version
+          sha256sum bin/hexyl
+
+      - name: Check the harness against hexyl itself
+        run: |
+          python3 -I bench/compare.py suite --ref bin/hexyl --cand bin/hexyl --out out/suite-hexyl-vs-hexyl.json
+          python3 -I bench/compare.py fuzz --ref bin/hexyl --cand bin/hexyl -n 100000 --seed "$SEED" --out out/fuzz-hexyl-vs-hexyl.json
+
+      - name: Compare the Rattle rewrite with hexyl
+        run: |
+          python3 -I bench/compare.py suite --ref bin/hexyl --cand bin/rattle --out out/suite-hexyl-vs-rattle.json --show 5
+          python3 -I bench/compare.py fuzz --ref bin/hexyl --cand bin/rattle -n 100000 --seed "$SEED" --out out/fuzz-hexyl-vs-rattle.json --show 5
+
+      - name: Print the results
+        if: always()
+        run: |
+          for f in out/*.json; do
+            echo "RESULT $(basename "$f" .json)"
+            cat "$f"
+            echo
+            echo "END $(basename "$f" .json)"
+          done
+
+      - name: Fail if any case differs
+        run: |
+          python3 - <<'EOF'
+          import glob, json, sys
+          bad = 0
+          for f in sorted(glob.glob("out/*.json")):
+              d = json.load(open(f))
+              print(f, d["cases"], "cases,", d["mismatches"], "mismatches")
+              bad += d["mismatches"]
+          sys.exit(1 if bad else 0)
+          EOF
