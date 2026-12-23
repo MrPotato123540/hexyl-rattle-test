@@ -1,0 +1,61 @@
+-- Copyright (c) 2026 hexyl-rattle-test contributors
+-- SPDX-License-Identifier: MIT OR Apache-2.0
+
+-- `is_filled_with` compares eight bytes at a time: when two 64-bit words are equal their bytes
+-- are, and the other way round.
+
+from Rattle.hexview.specs use filled_from
+from native.Bool use eqb-eq-true_iff
+from native.List use get_or, replicate
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use Bool, List, [], eqb, false, refl, true, ℕ, ◌&&◌, ◌∷◌, ◌≡◌
+from std.Path use ap, sym, ◌∙◌
+
+and-false : (a b : Bool) → (a ≡ true → b ≡ false) → (a && b) ≡ false
+and-false true b rest = rest refl
+and-false false b rest = refl
+
+pub eight-differ : (b0 b1 b2 b3 b4 b5 b6 b7 v : ℕ) (rest : Bool) → ([ b0, b1, b2, b3, b4, b5, b6, b7 ] ≡ replicate 8 v → ⊥)
+    → (eqb (b0) v && (eqb (b1) v && (eqb (b2) v && (eqb (b3) v && (eqb (b4) v && (eqb (b5) v && (eqb (b6) v && (eqb (b7) v && rest)))))))) ≡ false
+eight-differ b0 b1 b2 b3 b4 b5 b6 b7 v rest differ =
+  and-false (eqb b0 v) (eqb b1 v && (eqb b2 v && (eqb b3 v && (eqb b4 v && (eqb b5 v && (eqb b6 v && (eqb b7 v && rest))))))) λ e0.
+  and-false (eqb b1 v) (eqb b2 v && (eqb b3 v && (eqb b4 v && (eqb b5 v && (eqb b6 v && (eqb b7 v && rest)))))) λ e1.
+  and-false (eqb b2 v) (eqb b3 v && (eqb b4 v && (eqb b5 v && (eqb b6 v && (eqb b7 v && rest))))) λ e2.
+  and-false (eqb b3 v) (eqb b4 v && (eqb b5 v && (eqb b6 v && (eqb b7 v && rest)))) λ e3.
+  and-false (eqb b4 v) (eqb b5 v && (eqb b6 v && (eqb b7 v && rest))) λ e4.
+  and-false (eqb b5 v) (eqb b6 v && (eqb b7 v && rest)) λ e5.
+  and-false (eqb b6 v) (eqb b7 v && rest) λ e6.
+  and-false (eqb b7 v) rest λ e7.
+  let same : [ b0, b1, b2, b3, b4, b5, b6, b7 ] ≡ replicate 8 v = rw ((eqb-eq-true_iff b0 v).0 e0, (eqb-eq-true_iff b1 v).0 e1, (eqb-eq-true_iff b2 v).0 e2, (eqb-eq-true_iff b3 v).0 e3, (eqb-eq-true_iff b4 v).0 e4, (eqb-eq-true_iff b5 v).0 e5, (eqb-eq-true_iff b6 v).0 e6, (eqb-eq-true_iff b7 v).0 e7) refl in
+  absurd (differ same)
+
+pub filled-same : (bytes : List ℕ) (v i m : ℕ)
+    → get_or bytes i v ≡ v
+    → get_or bytes (suc i) v ≡ v
+    → get_or bytes (suc (suc i)) v ≡ v
+    → get_or bytes (suc (suc (suc i))) v ≡ v
+    → get_or bytes (suc (suc (suc (suc i)))) v ≡ v
+    → get_or bytes (suc (suc (suc (suc (suc i))))) v ≡ v
+    → get_or bytes (suc (suc (suc (suc (suc (suc i)))))) v ≡ v
+    → get_or bytes (suc (suc (suc (suc (suc (suc (suc i))))))) v ≡ v
+    → filled_from bytes v (suc (suc (suc (suc (suc (suc (suc (suc m)))))))) i ≡ filled_from bytes v m (suc (suc (suc (suc (suc (suc (suc (suc i))))))))
+filled-same bytes v i m g0 g1 g2 g3 g4 g5 g6 g7 =
+  let unfolded : (eqb (get_or bytes i v) v && (eqb (get_or bytes (suc i) v) v && (eqb (get_or bytes (suc (suc i)) v) v && (eqb (get_or bytes (suc (suc (suc i))) v) v && (eqb (get_or bytes (suc (suc (suc (suc i)))) v) v && (eqb (get_or bytes (suc (suc (suc (suc (suc i))))) v) v && (eqb (get_or bytes (suc (suc (suc (suc (suc (suc i)))))) v) v && (eqb (get_or bytes (suc (suc (suc (suc (suc (suc (suc i))))))) v) v && filled_from bytes v m (suc (suc (suc (suc (suc (suc (suc (suc i)))))))))))))))) ≡ filled_from bytes v m (suc (suc (suc (suc (suc (suc (suc (suc i)))))))) =
+    rw (g0, g1, g2, g3, g4, g5, g6, g7, (eqb-eq-true_iff v v).1 refl) refl in
+  unfolded
+
+pub filled-differ : (bytes : List ℕ) (v i m b0 b1 b2 b3 b4 b5 b6 b7 : ℕ)
+    → get_or bytes i v ≡ b0
+    → get_or bytes (suc i) v ≡ b1
+    → get_or bytes (suc (suc i)) v ≡ b2
+    → get_or bytes (suc (suc (suc i))) v ≡ b3
+    → get_or bytes (suc (suc (suc (suc i)))) v ≡ b4
+    → get_or bytes (suc (suc (suc (suc (suc i))))) v ≡ b5
+    → get_or bytes (suc (suc (suc (suc (suc (suc i)))))) v ≡ b6
+    → get_or bytes (suc (suc (suc (suc (suc (suc (suc i))))))) v ≡ b7
+    → ([ b0, b1, b2, b3, b4, b5, b6, b7 ] ≡ replicate 8 v → ⊥)
+    → filled_from bytes v (suc (suc (suc (suc (suc (suc (suc (suc m)))))))) i ≡ false
+filled-differ bytes v i m b0 b1 b2 b3 b4 b5 b6 b7 g0 g1 g2 g3 g4 g5 g6 g7 differ =
+  let unfolded : (eqb (get_or bytes i v) v && (eqb (get_or bytes (suc i) v) v && (eqb (get_or bytes (suc (suc i)) v) v && (eqb (get_or bytes (suc (suc (suc i))) v) v && (eqb (get_or bytes (suc (suc (suc (suc i)))) v) v && (eqb (get_or bytes (suc (suc (suc (suc (suc i))))) v) v && (eqb (get_or bytes (suc (suc (suc (suc (suc (suc i)))))) v) v && (eqb (get_or bytes (suc (suc (suc (suc (suc (suc (suc i))))))) v) v && filled_from bytes v m (suc (suc (suc (suc (suc (suc (suc (suc i)))))))))))))))) ≡ false =
+    rw (g0, g1, g2, g3, g4, g5, g6, g7) (eight-differ b0 b1 b2 b3 b4 b5 b6 b7 v (filled_from bytes v m (suc (suc (suc (suc (suc (suc (suc (suc i))))))))) differ) in
+  unfolded
