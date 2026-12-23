@@ -416,7 +416,10 @@ fn write_out(fd: u32, bytes: &[u8]) -> bool
     always io { specs.Own specs.Viewing io.log }
     ensures io { specs.WroteOut fd bytes.now result io.old io.new }
 {
-    io::write_all(OUTPUT, bytes).is_ok()
+    match io::write_all(OUTPUT, bytes) {
+        Ok(()) => true,
+        Err(_) => false,
+    }
 }
 
 /// How many bytes `show` reads at a time: whole lines, about 8 KiB of them.

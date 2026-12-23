@@ -9,20 +9,24 @@ from Rattle.hexview.specs use
     no_zero
 from Rattle.hexview.crate.proofs.Decode use and-left, and-right
 from RattleDenotation.Platform use Exchange
+from RattleIntegers.Integer use negsuc, pos, ℤ
+from Rattle.std.types use io-Errno
 from Rattle.std.specs.System.Io use
-    Reads, Writes, WritesOn, bytes_in, bytes_out, count_of, is_counted, is_transfer, is_vectored,
+    Reads, Writes, WritesOn, bytes_in, bytes_out, count_of, decode, is_counted, is_transfer, is_vectored,
     no_write_yet, one_more_write
 from Rattle.std.specs.System.Linux use ends_at_first_zero, is_string
 from Rattle.std.specs.Lemmas.Io use
     all_and_one_more, is_a_read, is_a_write, or_true, read_adds_input, read_adds_no_output, write_adds_no_input,
     write_adds_output
-from native.Bool use leb-eq-true_iff
+from native.Bool use eqb-eq-false_iff, eqb-eq-true_iff, leb-eq-true_iff
 from native.List use
-    drop, drop-append_of_le, get_or, length-append, length-drop, take, take-append-drop, take-append_of_le
+    drop, drop-append_of_le, drop_left, get_or, length-append, length-drop, length-take_of_le, take, take-append-drop,
+    take-append_of_le, take_left
 from native.Nat use mod-eq-sub-mod, mod-eq_of_lt
 from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use Err, Ok, Result
 from RattleGenerated.Prelude use
-    Bool, List, [], cond, eqb, false, leb, length, not, refl, true, ℕ, ⊥, ◌%◌, ◌&&◌, ◌*◌, ◌+◌, ◌++◌, ◌-◌, ◌<◌,
+    Bool, List, [], cond, eqb, false, leb, length, not, refl, true, ℕ, ◌%◌, ◌&&◌, ◌*◌, ◌+◌, ◌++◌, ◌-◌, ◌<◌,
     ◌||◌, ◌∷◌, ◌≡◌, ◌≤◌
 from RattleLanguage.Options use all
 from std.Bool use false≢true
@@ -108,16 +112,16 @@ reaches-step color border shown characters panels squeezer byte position done be
 -- ---- Paths
 
 pub no_zero-append : (l : List ℕ) (b : ℕ) → no_zero l ≡ true → (b ≡ 0 → ⊥) → no_zero (l ++ [ b ]) ≡ true
-no_zero-append [] zero ok nonzero = absurd (nonzero refl)
-no_zero-append [] (suc b) ok nonzero = refl
+no_zero-append [] b ok nonzero = ap (λ e. not e && true) ((eqb-eq-false_iff b 0).1 nonzero)
 no_zero-append (x ∷ xs) b ok nonzero =
   ap (◌&& no_zero (xs ++ [ b ])) (and-left (not (eqb x 0)) (no_zero xs) ok)
   ∙ no_zero-append xs b (and-right (not (eqb x 0)) (no_zero xs) ok) nonzero
 
 pub ends-zero : (l : List ℕ) → no_zero l ≡ true → ends_at_first_zero (l ++ [ 0 ]) ≡ true
 ends-zero [] ok = refl
-ends-zero (zero ∷ xs) ok = absurd (false≢true ok)
-ends-zero (suc x ∷ xs) ok = ends-zero xs ok
+ends-zero (zero ∷ xs) ok =
+  absurd (false≢true (ap not (sym ((eqb-eq-true_iff 0 0).1 refl)) ∙ and-left (not (eqb 0 0)) (no_zero xs) ok))
+ends-zero (suc x ∷ xs) ok = ends-zero xs (and-right (not (eqb (suc x) 0)) (no_zero xs) ok)
 
 pub is_string-path : (l : List ℕ) → no_zero l ≡ true → length l < 4096 → is_string (l ++ [ 0 ]) ≡ true
 is_string-path l ok short =
@@ -187,3 +191,46 @@ mod-step n w fits whole = sym (mod-eq-sub-mod fits) ∙ whole
 
 pub mod-short : (n w : ℕ) → n < w → n % w ≡ 0 → n ≡ 0
 mod-short n w short whole = sym (mod-eq_of_lt short) ∙ whole
+
+-- ---- Reads
+
+-- How many bytes a read gave: its count, or 0 if it failed.
+abbrev pub count_in : Result ℕ io-Errno → ℕ
+count_in result = elim result [ Ok count ↦ count | Err _ ↦ 0 ]
+
+decoded : (answer : ℤ)
+    → count_in (decode Ok (λ error. Err (record { field-0 = error })) answer)
+      ≡ elim answer [ pos count ↦ count | _ ↦ 0 ]
+decoded (pos _) = refl
+decoded (negsuc _) = refl
+
+pub decoded-count : (call : Exchange)
+    → count_in (decode Ok (λ error. Err (record { field-0 = error })) call.result) ≡ count_of call
+decoded-count call = decoded call.result
+
+-- The buffer after a read into the window `start ..`: what came is the window's start, and the
+-- bytes before `start` stay.
+pub window-read : (old new got others : List ℕ) (start count : ℕ)
+    → start ≤ length old → count ≤ length got
+    → new ≡ take start old ++ (got ++ others)
+    → (take count (drop start new) ≡ take count got) × (take start new ≡ take start old)
+window-read old new got others start count fits few is =
+  let front : length (take start old) ≡ start = length-take_of_le start old fits in
+  let after : drop start new ≡ got ++ others =
+    ap (drop start) is
+    ∙ ap (λ n. drop n (take start old ++ (got ++ others))) (sym front)
+    ∙ drop_left (take start old) (got ++ others) in
+  let before : take start new ≡ take start old =
+    ap (take start) is
+    ∙ ap (λ n. take n (take start old ++ (got ++ others))) (sym front)
+    ∙ take_left (take start old) (got ++ others) in
+  (ap (take count) after ∙ take-append_of_le count got others few, before)
+
+-- A read that gave nothing ends the reading.
+pub read-ends : {fd size : ℕ} {before after : List Exchange} (it : Reads fd size before after)
+    → count_of it.call ≡ 0 → ReadToEnd fd after
+read-ends {fd} {before = before} it none =
+  (before, it.call, [],
+   sym it.is_next ∙ sym (append-nil _),
+   is_a_read it, none,
+   ap (bytes_in fd) (sym it.is_next))
