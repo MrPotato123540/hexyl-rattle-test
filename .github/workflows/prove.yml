@@ -94,7 +94,8 @@ jobs:
         if: steps.prove.outcome == 'success'
         working-directory: rattle
         run: |
-          set -uo pipefail
+          # The probe build is meant to fail, so a failing command must not end this step.
+          set +e -uo pipefail
           {
             echo "AXIOM CHECK"
             echo "-- the axioms attribute in BUILD.bazel:"
