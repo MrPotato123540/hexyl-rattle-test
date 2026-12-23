@@ -373,7 +373,8 @@ show-loop-ended-preserved known =
               | inl l ↦ λ t. omega only (l.left-is, l.left.is, few, want_left t)
               | inr l ↦ λ t. absurd (false≢true (sym l.if-limited-else-got-eq0.is ∙ t))
             ] in
-          rw (way.ended-is, way.out-is, way.state-is, way.left-is, way.end-is, way.any-is, way.io-is)
+          rw (way.ended-is, way.out-is, way.state-is, way.left-is, way.end-is, way.any-is, way.io-is,
+              known.loop-ended-test.is)
             (elim way.if-end-size.branch [
               | inl full ↦
                   let full_size : known.loop-ended.end + known.read_into-got-2.result ≡ known.buffer_size-size.result =
@@ -515,17 +516,15 @@ run-returns known =
           let (shown, longer) = way.show.ensures.io (sym way.value-is ∙ ok) in
           let given : true ≡ is_given request.length = ap is_given (sym way.in-Some-length.is) in
           let counted : way.in-Some-length.field-0 ≡ count_for request.length = ap count_for (sym way.in-Some-length.is) in
-          rw way.io-is
+          rw (way.io-is, sym given, sym counted)
             (known.match-file.fd, starts way.show.io longer,
-             rw (is_panels, is_color, is_border, is_position, is_characters, is_squeeze, is_skip, given, counted)
-               at shown)
+             rw (is_panels, is_color, is_border, is_position, is_characters, is_squeeze, is_skip) at shown)
       | inr way ↦
           let (shown, longer) = way.show-in-None.ensures.io (sym way.value-is ∙ ok) in
           let given : false ≡ is_given request.length = ap is_given (sym way.in-None-length.is) in
           let counted : 0 ≡ count_for request.length = ap count_for (sym way.in-None-length.is) in
-          rw way.io-is
+          rw (way.io-is, sym given, sym counted)
             (known.match-file.fd, starts way.show-in-None.io longer,
-             rw (is_panels, is_color, is_border, is_position, is_characters, is_squeeze, is_skip, given, counted)
-               at shown)
+             rw (is_panels, is_color, is_border, is_position, is_characters, is_squeeze, is_skip) at shown)
     ];
   }
