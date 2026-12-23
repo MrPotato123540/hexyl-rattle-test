@@ -28,6 +28,10 @@ After Rust was pinned to 1.100.1, the comparison ran again with the same result:
 
 *Raw output: `results/compare/run-51313579915.log`, and with the pinned Rust `results/compare/run-51344376532.log`.*
 
+Version 2 ran the comparison again after each of its parts. After part C, the random cases also use the three options it added: of the 100,000, 25,151 have `--display-offset`, 25,033 have `--character-table` (16,803 of them ending with `ascii`), and 30,167 have `--group-size` (22,575 with a size other than 1). Both sets still show no difference.
+
+*Raw output for version 2's last run: `results/compare/run-51436577868.log`.*
+
 ## Speed
 
 Three 100 MB files, `--panels 2 --color always`, output to `/dev/null`. For each file, the complete output of all three programs was also compared, and it was identical.

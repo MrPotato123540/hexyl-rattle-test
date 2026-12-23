@@ -20,12 +20,15 @@ The Rattle version accepts only the following hexyl options. Every spelling hexy
 | `-v`, `--no-squeezing` | Doesn't fold repeated lines. | |
 | `-s N`, `--skip N` | Skips the first N bytes of the input. | decimal integer |
 | `-n N`, `--length N` | Shows at most N bytes. | decimal integer |
+| `-o N`, `--display-offset N` | Adds N to every position shown (section 11). | decimal integer |
+| `--character-table T` | The table for the character panels (section 11). | `default`, `ascii` |
+| `-g N`, `--group-size N`, `--groupsize N` | The number of bytes in a group of the hex panels (section 11). | `1`, `2`, `4`, `8` |
 
 The test harness always passes `--panels` and `--color` explicitly, so the Rattle version never needs to look at the terminal's width or colour support. The defaults are recorded in section 10 but not tested.
 
 ## 2. Not supported
 
-These are outside the Rattle version's scope and are not tested: `--color auto`, `--color force`; `--panels auto`; values of `--character-table` other than `default` (the ASCII, CP437, CP1047 and codepage tables); `-o`/`--display-offset`; `--block-size`; `-g`/`--group-size`; `--endianness`, `-e`; `-b`/`--base`; `--terminal-width`; `-i`/`--include`; `--completion`; `--color-scheme`; `--help` and `--version`. For `--skip` and `--length`, spellings with units (`5kiB`), hexadecimal (`0x10`), negative values (`-5`, `--skip=-5`) and block counts are out of scope too.
+These are outside the Rattle version's scope and are not tested: `--color auto`, `--color force`; `--panels auto`; the character tables `codepage-437`, `codepage-1047` and `braille`; `--block-size`; `--endianness`, `-e`; `-b`/`--base`; `--terminal-width`; `-i`/`--include`; `--completion`; `--color-scheme`; `--help` and `--version`. For `--skip`, `--length` and `--display-offset`, spellings with units (`5kiB`), hexadecimal (`0x10`), negative values (`-5`, `--skip=-5`) and block counts are out of scope too. hexyl accepts them; the Rattle version refuses them with exit status 1.
 
 Invalid arguments are out of scope as well. For those, hexyl prints the clap library's long error messages and exits with status 1 or 2, and the Rattle version is not expected to imitate them. For example, for `--panels 0` hexyl prints `failed to parse --panels arg "0" as unsigned nonzero integer` and exits with 1, and for `-s -5` it prints `unexpected argument '-5' found` and exits with 2. Unreadable files and the `HEXYL_COLOR_*` environment variables are out of scope too.
 
@@ -237,12 +240,47 @@ For a file, hexyl implements `--skip` by seeking; for standard input it reads th
 
 The defaults, for the record although the harness doesn't use them: colour `always` unless `NO_COLOR` is set, border `unicode`, and at most 2 panels depending on the terminal's width, or 2 when standard output isn't a terminal.
 
-## 11. The test harness
+## 11. `--display-offset`, `--character-table ascii` and `--group-size`
+
+Version 2 added these three options, one at a time.
+
+`--display-offset N` adds N to the positions in the position column. hexyl adds it to the number of bytes skipped, so with `-s 3 -o 16` the first line is at `00000013`. The sum is taken as a 64-bit number; both values are below 2^63 here, so it never wraps.
+
+```
+$ hexyl --panels 2 --color never -o 16 -n 5 len033.bin
+┌────────┬─────────────────────────┬─────────────────────────┬────────┬────────┐
+│00000010│ 64 00 01 48 77          ┊                         │d⋄•Hw   ┊        │
+└────────┴─────────────────────────┴─────────────────────────┴────────┴────────┘
+```
+
+`--character-table ascii` shows printable ASCII and the space as themselves and every other byte as `.`. The colours stay the same as with the default table. `--character-table default` is the default table of section 6.
+
+```
+$ hexyl --panels 2 --color never -n 20 --character-table ascii len033.bin
+┌────────┬─────────────────────────┬─────────────────────────┬────────┬────────┐
+│00000000│ 64 00 01 48 77 30 0a 80 ┊ 6c 6c 33 0c fe 20 20 09 │d..Hw0..┊ll3..  .│
+│00000010│ 7f 6c 72 32             ┊                         │lr2    ┊        │
+└────────┴─────────────────────────┴─────────────────────────┴────────┴────────┘
+```
+
+`--group-size N` writes the hex cells in groups of N bytes, with a space before each group and none between the bytes of a group. An empty cell is two spaces, plus one more at the start of a group. So a hex panel is 1 + (2N + 1) × (8 / N) characters wide: 25 for groups of 1, 21 for 2, 19 for 4 and 18 for 8. The borders and the "No content" line (section 9) follow that width. The bytes keep their order, since `--endianness` is out of scope.
+
+```
+$ hexyl --panels 2 --color never -n 20 -g 4 len033.bin
+┌────────┬───────────────────┬───────────────────┬────────┬────────┐
+│00000000│ 64000148 77300a80 ┊ 6c6c330c fe202009 │d⋄•Hw0_×┊ll3_×  _│
+│00000010│ 7f6c7232          ┊                   │lr2    ┊        │
+└────────┴───────────────────┴───────────────────┴────────┴────────┘
+```
+
+The fixed suite of section 12 is the same as before these options were added, so it still has 1,196 cases; the random comparison adds the three options at random.
+
+## 12. The test harness
 
 `bench/compare.py` runs the comparison, and the Rattle version has to pass both of these.
 
 - **Fixed suite (`suite`):** the 26 inputs made by `bench/gen_inputs.py` (`tests/inputs/`), run with 23 option sets, from a file and from standard input: 1,196 cases.
-- **Random comparison (`fuzz`):** random pairs of input and options from a fixed seed. The options always include `--panels` (1, 2, 3, 4, 5, 8) and `--color` (`always`, `never`); the border, `-P`, `--no-characters`, `-p`, `-v`, `--skip` and `--length` are added at random, with shuffled spellings and order, and the input comes from a file or from standard input.
+- **Random comparison (`fuzz`):** random pairs of input and options from a fixed seed. The options always include `--panels` (1, 2, 3, 4, 5, 8) and `--color` (`always`, `never`); the border, `-P`, `--no-characters`, `-p`, `-v`, `--skip`, `--length`, `--display-offset` (up to 2^63 − 1), `--character-table` and `--group-size` are added at random, with shuffled spellings and order, and the input comes from a file or from standard input.
 
 Every run clears `NO_COLOR` and `HEXYL_COLOR_*` from the environment and sets `LC_ALL=C`. Standard output and exit status are compared.
 

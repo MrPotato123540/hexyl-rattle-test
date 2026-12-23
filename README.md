@@ -16,7 +16,7 @@ Rattle is Anthropic's research-preview language for programs that come with proo
 ## The short answer
 
 - **Same output.** On 1,196 fixed cases and 100,000 random ones, the Rattle version and hexyl v0.17.0 print the same bytes and exit with the same status.
-- **Cost.** About 29 USD of Claude Duet credit and 28 proved builds for version 1's five theorems, and about 86 USD for version 1 as a whole, from building the Rattle compiler to the experiments. Proving the reading layer in version 2 (K4) took about 25 USD and 11 proved builds more. Nobody helped with the proofs by hand.
+- **Cost.** About 29 USD of Claude Duet credit and 28 proved builds for version 1's five theorems, and about 86 USD for version 1 as a whole, from building the Rattle compiler to the experiments. Proving the reading layer in version 2 (K4) took about 25 USD and 11 proved builds more. Adding `--display-offset`, `--character-table ascii` and `--group-size` afterwards took 3, 2 and 3 proved builds; their cost wasn't measured. Nobody helped with the proofs by hand.
 - **What's proved.** Memory safety for the whole program, and that no file can make it send the terminal a command. Since version 2, also that what the program writes to standard output equals a readable definition of hexyl's format applied to the bytes that `--skip` and `--length` select from what it read, and that those bytes can be read back from the text. This rests on Rattle's model of the `open`, `read` and `write` system calls; see [What the proofs cover](#what-the-proofs-cover).
 - **Speed and size.** Version 2 of the Rattle program is faster than hexyl on all three 100 MB test files: it takes about two fifths of hexyl's time on random bytes and text, and two thirds on zeros. Version 1 had been four times slower on zeros, because it compared repeated lines one byte at a time. The Rattle binary is a tenth of hexyl's size and uses a tenth of its memory.
 - **Bugs.** Of thirteen bug variants put into both programs, version 1's proofs stopped twelve. The one that got through was in the then unproved reading layer; version 2's proofs stop it. hexyl's own tests missed a bug that lets a file send the terminal escape codes; the proofs caught it.
@@ -28,10 +28,12 @@ The Rattle version prints exactly what hexyl v0.17.0 prints, byte for byte, for 
 ```
 --panels N   --color always|never   --border unicode|ascii|none
 -p/--plain   -P/--no-position   --no-characters   -v/--no-squeezing
--s/--skip N   -n/--length N   FILE or standard input
+-s/--skip N   -n/--length N   -o/--display-offset N
+--character-table default|ascii   -g/--group-size 1|2|4|8
+FILE or standard input
 ```
 
-Other character tables, bases, grouping, byte order, `--display-offset` and the C-array output are out of scope. [docs/spec.md](docs/spec.md) describes the output exactly, with samples taken from hexyl.
+The other character tables, bases, byte order, `--panels auto` and the C-array output are out of scope. [docs/spec.md](docs/spec.md) describes the output exactly, with samples taken from hexyl.
 
 ## What the proofs cover
 
