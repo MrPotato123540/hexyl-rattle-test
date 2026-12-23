@@ -25,7 +25,9 @@ from Rattle.hexview.crate.proofs.Io use
     from-opened, opened-start, showing-ended, showing-flush, showing-full, showing-more, showing-shown, showing-start,
     whole-lines
 from native.List use length-take_of_le
-from RattleGenerated.Prelude use not
+from RattleGenerated.Prelude use not, ◌+◌
+from std.Bool use false≢true
+from std.Logic use ◌⊎◌
 from Rattle.std.specs.Lemmas.Io use read_adds_input, read_adds_no_output
 from Rattle.std.specs.System.Linux use is_string
 from RattleStatements.Proofs.OwnCalls use own_steps
@@ -35,7 +37,7 @@ from RattleDenotation.Platform use Exchange
 from RattleGenerated.Prelude use None, Some
 from Rattle.hexview.specs use
     Clean, byte_at, cell_state, char_cell, char_from, code, empty, end_after, filled_from, hex, hex_cell, hex_from,
-    hex_of_from, kind_at, finish, finish_body, full_line, no_zero, Extends, FromStart, count_for, is_given, lines_body, next_byte, next_position, next_state, Reaches, repeat,
+    hex_of_from, kind_at, finish, finish_body, full_line, no_zero, border_line, Extends, FromStart, count_for, is_given, lines_body, next_byte, next_position, next_state, Reaches, repeat,
     safe_text, text
 from native.List use
     drop, get_elem?-eq-get_or, get_or, length-drop, length-eq-zero_iff, length-take, take, take-length, take-suc
@@ -416,7 +418,9 @@ show-returns known =
   let end = known.loop-ended.end in
   let buffer = known.loop-ended.buffer in
   let wide : 0 < o.panels = grind_qf only (known.ranges.options-invariant) in
-  let stop = elim known.after-loop-ended.branch [
+  let stop : (known.loop-ended.ended ≡ true)
+      ⊎ ((known.loop-ended.ended ≡ false) × (known.args.limited ≡ true) × (known.loop-ended.left ≡ 0)) =
+    elim known.after-loop-ended.branch [
     | inl way ↦ inr (way.loop-ended-test.is,
         elim way.after-if-limited.branch [
           | inl l ↦ (l.if-limited.is, omega only (l.want-is, l.want.is, way.if-want-eq0.is))
@@ -491,9 +495,9 @@ run-returns known =
     ] in
   record {
     plain = tt;
-    io = λ zero. elim known.match-length.branch [
+    io = λ ok. elim known.match-length.branch [
       | inl way ↦
-          let (shown, longer) = way.show.ensures.io (sym way.value-is ∙ zero) in
+          let (shown, longer) = way.show.ensures.io (sym way.value-is ∙ ok) in
           let given : true ≡ is_given request.length = ap is_given (sym way.in-Some-length.is) in
           let counted : way.in-Some-length.field-0 ≡ count_for request.length = ap count_for (sym way.in-Some-length.is) in
           rw way.io-is
@@ -501,7 +505,7 @@ run-returns known =
              rw (is_panels, is_color, is_border, is_position, is_characters, is_squeeze, is_skip, given, counted)
                at shown)
       | inr way ↦
-          let (shown, longer) = way.show-in-None.ensures.io (sym way.value-is ∙ zero) in
+          let (shown, longer) = way.show-in-None.ensures.io (sym way.value-is ∙ ok) in
           let given : false ≡ is_given request.length = ap is_given (sym way.in-None-length.is) in
           let counted : 0 ≡ count_for request.length = ap count_for (sym way.in-None-length.is) in
           rw way.io-is

@@ -5,7 +5,7 @@
 -- system calls that `show` makes.
 
 from Rattle.hexview.specs use
-    ReadInto, Reaches, ReadToEnd, Rendered, Showing, ShownOn, ViewingOn, WroteOut, Continues, border_line, finish, render,
+    Extends, FromStart, OpenedAs, OpensFirst, ReadInto, Reaches, ReadToEnd, Rendered, Showing, is_dash, reads_input, ShownOn, ViewingOn, WroteOut, Continues, border_line, finish, render,
     selected, start_state, finish_body, full_line, is_open, lines_body, next_byte, next_position, next_state,
     no_zero
 from Rattle.hexview.crate.proofs.Decode use and-left, and-right
@@ -292,8 +292,8 @@ pub rendered-start : (c : Bool) (b : ℕ) (s ch : Bool) (p : ℕ) (sq : Bool) (s
     (x y z : ℕ) → written ≡ [] → out ≡ [] ++ border_line b s ch p true
     → x ≡ start_state sq → y ≡ 0 → z ≡ skip
     → Rendered c b s ch p sq skip [] written out x y z
-rendered-start c b s ch p sq skip written out x y z nothing header first zero at =
-  rw (nothing, header, first, zero, at) (λ more. (length more, refl, omega))
+rendered-start c b s ch p sq skip written out x y z nothing header first no_byte at =
+  rw (nothing, header, first, no_byte, at) (λ more. (length more, refl, omega))
 
 pub rendered-lines : (c : Bool) (b : ℕ) (s ch : Bool) (p : ℕ) (sq : Bool) (skip : ℕ)
     (done piece written out : List ℕ) (x y z : ℕ) (out' : List ℕ) (x' y' z' : ℕ)
@@ -367,14 +367,14 @@ pub showing-start : {fd : ℕ} {c : Bool} {b : ℕ} {s ch : Bool} {p : ℕ} {sq 
     → out ≡ [] ++ border_line b s ch p true → x ≡ start_state sq → y ≡ 0 → z ≡ skip
     → Showing fd c b s ch p sq skip limited count size buffer ended count 0 false out x y z calls
 showing-start {fd} {c} {b} {s} {ch} {p} {sq} {skip} {limited} {count} {size} {buffer} {ended} {out} {x} {y} {z} {calls}
-    view len some whole ends either short nothing header first zero at =
+    view len some whole ends either short nothing header first no_byte at =
   let none : drop skip (bytes_in fd calls) ≡ [] = drop_of_length-le (bytes_in fd calls) short in
   (view, len, some, whole, some, ends,
    elim either [ | inl e ↦ inl e | inr all ↦ inr (omega only (all)) ],
    λ _. omega only (ap length none),
    sym (ap (λ l. ltb 0 (length l)) none),
    ([], none,
-    rendered-start c b s ch p sq skip (bytes_out 1 calls) out x y z nothing header first zero at))
+    rendered-start c b s ch p sq skip (bytes_out 1 calls) out x y z nothing header first no_byte at))
 
 -- A read that gave nothing: the end of `fd`.
 pub showing-ended : {fd : ℕ} {c : Bool} {b : ℕ} {s ch : Bool} {p : ℕ} {sq : Bool} {skip : ℕ} {limited : Bool}
@@ -384,12 +384,12 @@ pub showing-ended : {fd : ℕ} {c : Bool} {b : ℕ} {s ch : Bool} {p : ℕ} {sq 
     → ReadInto fd end old new got before after → length new ≡ length old → got ≡ 0
     → Showing fd c b s ch p sq skip limited count size new true left end any out x y z after
 showing-ended {fd} {c} {b} {s} {ch} {p} {sq} {skip} {limited} {count} {size} {old} {new} {ended} {left} {end} {any}
-    {out} {x} {y} {z} {got} {before} {after} state read same_length zero =
+    {out} {x} {y} {z} {got} {before} {after} state read same_length none =
   let (_, len, some, whole, inside, _, _, limit, flag, (done, is_done, shown)) = state in
   let (view, ins, outs, kept, ends, _) = read in
   let same_in : bytes_in fd after ≡ bytes_in fd before =
-    ins ∙ ap (λ g. bytes_in fd before ++ take g (drop end new)) zero ∙ append-nil (bytes_in fd before) in
-  (view, same_length ∙ len, some, whole, inside, λ _. ends zero, inl refl,
+    ins ∙ ap (λ g. bytes_in fd before ++ take g (drop end new)) none ∙ append-nil (bytes_in fd before) in
+  (view, same_length ∙ len, some, whole, inside, λ _. ends none, inl refl,
    λ l. ap (λ f. length (drop skip f) + left) same_in ∙ limit l,
    flag ∙ ap (λ f. ltb 0 (length (drop skip f))) (sym same_in),
    (done, ap (drop skip) same_in ∙ is_done ∙ ap (done ++◌) (sym kept),
@@ -443,7 +443,8 @@ showing-more {fd} {c} {b} {s} {ch} {p} {sq} {skip} {limited} {count} {size} {old
     {any} {out} {x} {y} {z} {got} {before} {after} state read same_length nonzero is_end inside cut =
   let (_, _, some, whole, _, _, _, _, _, _) = state in
   let (view, len, at_least, limit, flag, (done, is_done, shown)) =
-    showing-read state read same_length nonzero (omega only (is_end, inside)) cut in
+    showing-read {c = c} {b = b} {sq = sq} {x = x} {y = y} {z = z} state read same_length nonzero
+      (omega only (is_end, inside)) cut in
   (view, len, some, whole, inside, λ wrong. absurd (false≢true wrong), inr at_least, limit, flag,
    (done, is_done ∙ ap (λ e. done ++ take e new) (sym is_end), shown))
 
@@ -460,7 +461,8 @@ showing-full {fd} {c} {b} {s} {ch} {p} {sq} {skip} {limited} {count} {size} {old
     {out} {out'} {x} {y} {z} {x'} {y'} {z'} {got} {before} {after} state read same_length nonzero full cut goes_on =
   let (_, _, some, whole, _, _, _, _, _, _) = state in
   let (view, len, at_least, limit, flag, (done, is_done, shown)) =
-    showing-read state read same_length nonzero (omega only (full)) cut in
+    showing-read {c = c} {b = b} {sq = sq} {x = x} {y = y} {z = z} state read same_length nonzero
+      (omega only (full)) cut in
   let all : take (end + got) new ≡ new = ap (λ e. take e new) full ∙ take_of_length-le new (omega only (len)) in
   (view, len, some, whole, some, λ wrong. absurd (false≢true wrong), inr at_least, limit, flag,
    (done ++ new, is_done ∙ ap (done ++◌) all ∙ sym (append-nil (done ++ new)),
