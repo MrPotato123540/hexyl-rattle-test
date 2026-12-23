@@ -5,12 +5,16 @@ from RattleGenerated.Prelude use ThisTarget
 mod invariants ⦃this_target : ThisTarget⦄ where
 
 from Rattle.hexview.crate.given use
-    impl-Source-fill-given, impl-Source-skip-given, parse-given, render-first_digit-given,
+    parse-given, path_string-given, render-first_digit-given,
     render-is_filled_with-given, render-push_char_panels-given, render-push_digits-given,
-    render-push_groups-given, render-push_hex_panels-given, render-push_repeated-given, render-render_bytes-given, run-given
-from Rattle.hexview.specs use border_line, lines_body, render, char_from, filled_from, filled_with, first_from, hex_from, hex_of_from, repeat, unset
-from RattleGenerated.Prelude use false, length, ltb, ⊤, ◌*◌, ◌++◌, ◌-◌, ◌≡◌, ◌≤◌
-from Rattle.std.specs.Lemmas.Fs use ghost_for
+    render-push_groups-given, render-push_hex_panels-given, render-push_lines-given, render-push_repeated-given,
+    render-render_bytes-given, show-given
+from Rattle.hexview.specs use
+    Extends, Reaches, ReadToEnd, Rendered, Showing, ViewingOn, border_line, bytes_in, bytes_out, lines_body, no_zero, render, char_from,
+    filled_from, filled_with, first_from, hex_from, hex_of_from, repeat, unset
+from RattleGenerated.Prelude use List, [], false, length, ltb, true, ℕ, ⊤, ◌%◌, ◌*◌, ◌++◌, ◌+◌, ◌-◌, ◌<◌, ◌≡◌, ◌≤◌
+from native.List use drop, take
+from std.Logic use ◌⊎◌
 
 -- `equals` never passes the end of `body`, so `split_at(equals)` is in bounds.
 abbrev pub parse {𝓁} : parse-given {𝓁, _}
@@ -20,23 +24,39 @@ parse = record {
   loop-index = λ _. ⊤;
 }
 
--- `run` opens a file but promises nothing about its IO, so any log is allowed.
--- A loop keeps only what its invariant says, so each loop that changes a `Source` restates its
--- invariant: the bytes waiting in its buffer lie within the buffer.
-abbrev pub impl-Source-skip {𝓁} : (generics : _) → impl-Source-skip-given {𝓁, _} generics
-impl-Source-skip generics = record {
-  loop-left = λ now. (now.self.old.start ≤ now.self.old.end) × (now.self.old.end ≤ 8192);
+-- The reading layer. `path_string` copies a path that holds no zero.
+abbrev pub path_string {𝓁} : path_string-given {𝓁, _}
+path_string = record {
+  loop-index = λ now. (now.index ≤ length now.path.now) × (length now.path.now < 4096)
+    × (now.name ≡ take now.index now.path.now) × (no_zero (take now.index now.path.now) ≡ true);
 }
 
-abbrev pub impl-Source-fill {𝓁} : (generics : _) → impl-Source-fill-given {𝓁, _} generics
-impl-Source-fill generics = record {
-  loop-filled = λ now. (now.self.old.start ≤ now.self.old.end) × (now.self.old.end ≤ 8192);
+-- `show` first drops `skip` bytes, then reads whole buffers of lines. `done` is what it has shown
+-- in full; the buffer's first `end` bytes wait.
+abbrev pub show {𝓁} : show-given {𝓁, _}
+show = record {
+  loop-skipping = λ now. ViewingOn now.fd now.io.now
+    × (length now.buffer ≡ now.size) × (0 < now.size) × (now.size % now.width ≡ 0)
+    × (now.width ≡ now.options.panels * 8)
+    × (bytes_out 1 now.io.now ≡ [])
+    × (length (bytes_in now.fd now.io.now) + now.skipping ≡ now.skip)
+    × (now.ended ≡ true → ReadToEnd now.fd now.io.now)
+    × Extends now.io.old now.io.now;
+  loop-ended = λ now. (now.width ≡ now.options.panels * 8)
+    × Showing now.fd now.options.color now.options.border now.options.position now.options.characters
+        now.options.panels now.options.squeeze now.skip now.limited now.count now.size now.buffer now.ended now.left
+        now.end now.any now.out now.state.squeezer now.state.squeeze_byte now.state.position now.io.now
+    × Extends now.io.old now.io.now;
 }
 
-abbrev pub run {𝓁} : run-given {𝓁, _}
-run = record {
-  File-ghosts = record { allows = ghost_for (λ _. ⊤) };
-  loop-count = λ now. (now.source.start ≤ now.source.end) × (now.source.end ≤ 8192);
+-- `push_lines` keeps "what was there, then the lines of `bytes`" equal to "what is there now, then
+-- the lines of what is left".
+abbrev pub render-push_lines {𝓁} : render-push_lines-given {𝓁, _}
+render-push_lines = record {
+  loop-rest = λ now. (now.width ≡ now.options.panels * 8) × (length now.rest.now % (now.options.panels * 8) ≡ 0)
+    × Reaches now.options.color now.options.border now.options.position now.options.characters now.options.panels
+        now.args.state.squeezer now.args.state.squeeze_byte now.args.state.position now.bytes.now now.args.out.old
+        now.state.squeezer now.state.squeeze_byte now.state.position now.rest.now now.out.old;
 }
 
 -- K1. Each loop that writes keeps "what is written so far, then what the spec says is left" equal

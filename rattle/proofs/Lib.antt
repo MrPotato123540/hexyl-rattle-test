@@ -6,20 +6,44 @@ mod proofs ⦃this_target : ThisTarget⦄ where
 mod Examples
 mod Decode
 mod Squeezed
+mod Io
 
 from Rattle.core.specs.Lemmas.Auto use auto
 from Rattle.core.specs.Lemmas.Traits.Clone use equal_appends
 from Rattle.hexview.crate.needs use
     output-impl-Output-byte-invariant_of-self-goal, output-impl-Output-clear-invariant_of-self-goal,
     output-impl-Output-code-invariant_of-self-goal, output-impl-Output-new-invariant_of-result-goal,
-    output-impl-Output-text-invariant_of-self-goal
+    output-impl-Output-text-invariant_of-self-goal, render-push_lines-loop-rest-init-goal,
+    render-push_lines-loop-rest-preserved-goal, render-push_lines-returns-clause-text-goal,
+    path_string-loop-index-preserved-goal, path_string-returns-goal, open_file-open-fd-requires-goal,
+    read_into-read-always-goal, read_into-returns-goal, write_out-write_all-always-goal, write_out-returns-goal,
+    show-loop-ended-init-goal, show-loop-ended-preserved-goal, show-push_lines-state-2-requires-goal, show-returns-goal,
+    run-show-requires-goal, run-show-in-None-requires-goal, run-returns-goal
+from Rattle.hexview.crate.proofs.Io use
+    count_in, decoded-count, is_string-path, mod-short, mod-step, no_zero-append, reaches-step, read-ends,
+    viewing-read, window-read, writes-out, wrote-failed, wrote-ok, extends-trans, fresh-start, from-input,
+    from-opened, opened-start, showing-ended, showing-flush, showing-full, showing-more, showing-shown, showing-start,
+    whole-lines
+from native.List use length-take_of_le
+from RattleGenerated.Prelude use not, ◌+◌
+from std.Bool use false≢true
+from std.Logic use ◌⊎◌
+from Rattle.std.specs.Lemmas.Io use read_adds_input, read_adds_no_output
+from Rattle.std.specs.System.Linux use is_string
+from RattleStatements.Proofs.OwnCalls use own_steps
+from std.Logic use inl, inr
+from Rattle.std.specs.System.Io use bytes_in, count_of
+from RattleDenotation.Platform use Exchange
+from RattleGenerated.Prelude use None, Some
 from Rattle.hexview.specs use
     Clean, byte_at, cell_state, char_cell, char_from, code, empty, end_after, filled_from, hex, hex_cell, hex_from,
-    hex_of_from, kind_at, finish, finish_body, full_line, lines_body, next_byte, next_position, next_state, repeat, safe_text, text
-from native.List use drop, get_elem?-eq-get_or, get_or, length-drop, length-take, take
+    hex_of_from, kind_at, finish, finish_body, full_line, no_zero, border_line, Extends, FromStart, count_for, is_given, lines_body, next_byte, next_position, next_state, Reaches, repeat,
+    safe_text, text
+from native.List use
+    drop, get_elem?-eq-get_or, get_or, length-drop, length-eq-zero_iff, length-take, take, take-length, take-suc
 from native.Bool use leb-eq-false_iff, leb-eq-true_iff
 from Prim.Native.Nat use suc, zero
-from RattleGenerated.Prelude use Bool, List, [], cond, eqb, false, leb, length, refl, true, ℕ, ◌&&◌, ◌++◌, ◌*◌, ◌-◌, ◌<◌, ◌∷◌, ◌≡◌, ◌≤◌
+from RattleGenerated.Prelude use Bool, List, [], cond, eqb, false, leb, length, refl, true, ℕ, ◌%◌, ◌&&◌, ◌++◌, ◌*◌, ◌-◌, ◌<◌, ◌∷◌, ◌≡◌, ◌≤◌
 from std.List use append-nil, append_assoc
 from std.Path use ap, subst, sym, ◌∙◌
 
@@ -157,3 +181,350 @@ output-impl-Output-code-invariant_of-self known =
   let appended = equal_appends known.extend_from_slice.ensures.value in
   let named = ap (λ piece. known.fields_of-self.bytes ++ piece) known.code_bytes-piece.ensures.value in
   record { clean = subst Clean (sym (appended ∙ named)) (code known.invariant_of-self.clean known.args.which) }
+-- The reading layer. `push_lines` writes each full line of its bytes.
+
+pub render-push_lines-loop-rest-init {𝓁} : render-push_lines-loop-rest-init-goal {𝓁}
+render-push_lines-loop-rest-init known =
+  (known.line_width-width.ensures.value, known.requires, λ more any fuel enough. (fuel, refl, enough))
+
+pub render-push_lines-loop-rest-preserved {𝓁} : render-push_lines-loop-rest-preserved-goal {𝓁}
+render-push_lines-loop-rest-preserved known =
+  let options = known.args.options in
+  let rest = known.loop-rest.rest.now in
+  let (is_width, whole, reach) = known.loop-rest.invariant in
+  let wide : 0 < options.panels = grind_qf only (known.ranges.options-invariant) in
+  let fits : options.panels * 8 ≤ length rest =
+    omega only (known.loop-rest-test.is, known.len.ensures.value, is_width) in
+  let is_line : known.split_at-line.result.0.now ≡ take (options.panels * 8) rest =
+    known.split_at-line.ensures.front ∙ ap (λ w. take w rest) is_width in
+  let is_rest : known.split_at-line.result.1.now ≡ drop (options.panels * 8) rest =
+    known.split_at-line.ensures.rest ∙ ap (λ w. drop w rest) is_width in
+  (is_width,
+   ap (λ r. length r % (options.panels * 8)) is_rest
+     ∙ ap (◌% (options.panels * 8)) (length-drop (options.panels * 8) rest)
+     ∙ mod-step (length rest) (options.panels * 8) fits whole,
+   reaches-step options.color options.border options.position options.characters options.panels
+     known.args.state.squeezer known.args.state.squeeze_byte known.args.state.position known.args.bytes.now
+     known.args.out.old known.loop-rest.state.squeezer known.loop-rest.state.squeeze_byte
+     known.loop-rest.state.position rest known.loop-rest.out known.push_full_line-state.result.squeezer
+     known.push_full_line-state.result.squeeze_byte known.push_full_line-state.result.position
+     known.split_at-line.result.0.now known.split_at-line.result.1.now known.borrow-push_full_line.new
+     wide fits reach is_line known.push_full_line-state.ensures.squeezer known.push_full_line-state.ensures.byte
+     known.push_full_line-state.ensures.position is_rest known.push_full_line-state.ensures.text)
+
+pub render-push_lines-returns-clause-text {𝓁} : render-push_lines-returns-clause-text-goal {𝓁}
+render-push_lines-returns-clause-text known =
+  let options = known.args.options in
+  let rest = known.loop-rest.rest.now in
+  let (is_width, whole, reach) = known.loop-rest.invariant in
+  let short : length rest < options.panels * 8 =
+    omega only (known.loop-rest-test.is, known.len.ensures.value, is_width) in
+  let empty : rest ≡ [] = (length-eq-zero_iff rest).0 (mod-short (length rest) (options.panels * 8) short whole) in
+  subst (λ after. Reaches options.color options.border options.position options.characters options.panels
+           known.args.state.squeezer known.args.state.squeeze_byte known.args.state.position known.args.bytes.now
+           known.args.out.old known.loop-rest.state.squeezer known.loop-rest.state.squeeze_byte
+           known.loop-rest.state.position [] after)
+    (sym known.end-out)
+    (subst (λ r. Reaches options.color options.border options.position options.characters options.panels
+              known.args.state.squeezer known.args.state.squeeze_byte known.args.state.position known.args.bytes.now
+              known.args.out.old known.loop-rest.state.squeezer known.loop-rest.state.squeeze_byte
+              known.loop-rest.state.position r known.loop-rest.out)
+       empty reach)
+
+-- `path_string` copies the path's bytes, none of them zero, then adds a zero.
+
+pub path_string-loop-index-preserved {𝓁} : path_string-loop-index-preserved-goal {𝓁}
+path_string-loop-index-preserved known =
+  let path = known.args.path.now in
+  let i = known.loop-index.index in
+  let b = known.element-path.value in
+  let (below, short, is_name, clean) = known.loop-index.invariant in
+  let inside : i < length path = omega only (known.loop-index-test.is, known.len-2.ensures.value) in
+  let is_b : get_or path i 0 ≡ b = grind_qf only (known.element-path.is, get_elem?-eq-get_or path 0 inside) in
+  let next : known.index.result ≡ suc i = omega only (known.index.is) in
+  let grown : take known.index.result path ≡ take i path ++ [ b ] =
+    ap (λ n. take n path) next ∙ take-suc path i 0 inside ∙ ap (λ c. take i path ++ [ c ]) is_b in
+  (omega only (below, inside, known.index.is),
+   short,
+   known.push.ensures.value ∙ ap (◌++ [ b ]) is_name ∙ sym grown,
+   ap no_zero grown ∙ no_zero-append (take i path) b clean known.if-byte-eq0.is)
+
+pub path_string-returns {𝓁} : path_string-returns-goal {𝓁}
+path_string-returns known =
+  let path = known.args.path.now in
+  let i = known.loop-index.index in
+  let (below, short, is_name, clean) = known.loop-index.invariant in
+  let at_end : i ≡ length path = omega only (below, known.loop-index-test.is, known.len-2.ensures.value) in
+  let whole : take i path ≡ path = ap (λ n. take n path) at_end ∙ take-length path in
+  let named : known.borrow-push-2.new ≡ path ++ [ 0 ] = known.push-2.ensures.value ∙ ap (◌++ [ 0 ]) (is_name ∙ whole) in
+  (named, ap is_string named ∙ is_string-path path (subst (λ l. no_zero l ≡ true) whole clean) short)
+
+pub open_file-open-fd-requires {𝓁} : open_file-open-fd-requires-goal {𝓁}
+open_file-open-fd-requires known =
+  let named = rw known.in-Some.is at known.path_string-name.ensures.value in
+  record { plain = record { string_1 = rw known.as_slice.ensures.value named.1; may_pass = refl }; io = tt }
+
+-- `read_into` and `write_out` each make one kind of call that `Viewing` allows.
+
+pub read_into-read-always {𝓁} : read_into-read-always-goal {𝓁}
+read_into-read-always known = own_steps λ _ it. (known.args.fd, viewing-read known.requires.io it)
+
+pub write_out-write_all-always {𝓁} : write_out-write_all-always-goal {𝓁}
+write_out-write_all-always known = own_steps λ _ it. (known.args.fd, (writes-out known.requires.io it.1).0)
+
+pub read_into-returns {𝓁} : read_into-returns-goal {𝓁}
+read_into-returns known =
+  let (reads, starts, is) = known.read.ensures.io in
+  let counted : known.match-read.value ≡ count_of reads.call = elim known.match-read.branch [
+    | inl way ↦ way.value-is ∙ ap count_in (sym way.in-Ok.is ∙ is) ∙ decoded-count reads.call
+    | inr way ↦ way.value-is ∙ ap count_in (sym way.in-Err.is ∙ is) ∙ decoded-count reads.call
+  ] in
+  let old = known.args.buffer.old in
+  let start = known.args.start in
+  let got = known.borrow-read.new in
+  let others = known.split_at_mut-window.result.1.new in
+  let is_new : known.args.buffer.new ≡ take start old ++ (got ++ others) =
+    known.end-buffer ∙ known.split_at_mut-tail.ensures.writes_back
+    ∙ ap (◌++ known.split_at_mut-tail.result.1.new)
+        (known.end-value-field-0 ∙ known.split_at_mut-tail.ensures.front)
+    ∙ ap (take start old ++◌)
+        (known.end-tail ∙ known.split_at_mut-window.ensures.writes_back
+         ∙ ap (◌++ others) known.end-window) in
+  let fits : start ≤ length old = omega only (known.requires.plain.1) in
+  let few : count_of reads.call ≤ length got = omega only (reads.at_most, known.borrow-read.length) in
+  let (read_part, kept) = window-read old known.args.buffer.new got others start (count_of reads.call) fits few is_new in
+  let window = known.split_at_mut-window.result.0.old in
+  record {
+    plain = (known.ranges.buffer-last_length,
+             omega only (counted, reads.at_most, ap length known.split_at_mut-window.ensures.front,
+               length-take known.args.size known.split_at_mut-tail.result.1.old));
+    io = (viewing-read known.requires.io reads,
+          read_adds_input reads ∙ ap (bytes_in known.args.fd known.io.old ++◌) (sym starts ∙ sym read_part)
+            ∙ ap (λ n. bytes_in known.args.fd known.io.old ++ take n (drop start known.args.buffer.new)) (sym counted),
+          read_adds_no_output reads 1 ∙ append-nil _,
+          kept,
+          λ none. read-ends reads (sym counted ∙ none),
+          ([ reads.call ], sym reads.is_next));
+  }
+
+pub write_out-returns {𝓁} : write_out-returns-goal {𝓁}
+write_out-returns known = elim known.match-write_all.branch [
+  | inl way ↦ rw way.value-is
+      (record { plain = tt; io = wrote-ok known.requires.io (rw way.in-Ok.is at known.write_all.ensures.io) })
+  | inr way ↦ rw way.value-is
+      (record { plain = tt; io = wrote-failed known.requires.io (rw way.in-Err.is at known.write_all.ensures.io) })
+]
+
+-- `show`: the skipping loop leaves nothing shown, each read keeps `Showing`, and the end writes the
+-- rest.
+
+pub show-loop-ended-init {𝓁} : show-loop-ended-init-goal {𝓁}
+show-loop-ended-init known =
+  let o = known.args.options in
+  let (view, len, some, whole, is_width, nothing, skipped, ends, longer) = known.loop-skipping.invariant in
+  (is_width,
+   showing-start {c = o.color} {b = o.border} {sq = o.squeeze}
+     {x = known.start-state.result.squeezer} {y = known.start-state.result.squeeze_byte}
+     {z = known.start-state.result.position}
+     view len some (subst (λ w. known.buffer_size-size.result % w ≡ 0) is_width whole) ends
+     (elim known.not-then-skipping-gt0.branch [
+       | inl way ↦ inr (omega only (way.if-skipping-gt0.is, skipped))
+       | inr way ↦ inl way.if-not-ended.is
+     ])
+     (omega only (skipped)) nothing
+     (known.push_header.ensures.value
+      ∙ ap (◌++ border_line o.border o.position o.characters o.panels true) known.new-out.ensures.value)
+     known.start-state.ensures.squeezer known.start-state.ensures.byte known.start-state.ensures.at,
+   longer)
+
+pub show-loop-ended-preserved {𝓁} : show-loop-ended-preserved-goal {𝓁}
+show-loop-ended-preserved known =
+  let o = known.args.options in
+  let (is_width, state0, longer) = known.loop-ended.invariant in
+  let state = rw known.loop-ended-test.is at state0 in
+  let read = rw known.as_mut_slice-2.ensures.before at known.read_into-got-2.ensures.io in
+  let (same_length0, few) = known.read_into-got-2.ensures.plain.value in
+  let same_length = rw known.as_mut_slice-2.ensures.before at same_length0 in
+  let vec_new : known.borrow-as_mut_slice-2.new ≡ known.borrow.new =
+    known.as_mut_slice-2.ensures.after ∙ known.end-value in
+  let longer' = extends-trans longer read.5 in
+  let room : known.after-if-limited.want ≤ known.buffer_size-size.result - known.loop-ended.end =
+    elim known.after-if-limited.branch [
+      | inl w ↦ omega only (w.want-is, w.want.is, w.if-left-room.is, known.room.is)
+      | inr w ↦ omega only (w.want-is, known.room.is)
+    ] in
+  let want_left : known.args.limited ≡ true → known.after-if-limited.want ≤ known.loop-ended.left = λ t.
+    elim known.after-if-limited.branch [
+      | inl w ↦ omega only (w.want-is, w.want.is)
+      | inr w ↦ elim w.not-then-limited.branch [
+          | inl v ↦ absurd (false≢true (sym v.if-limited.is ∙ t))
+          | inr v ↦ omega only (w.want-is, v.if-left-room.is)
+        ]
+    ] in
+  rw vec_new
+    (elim known.if-got-eq0-2.branch [
+      | inl way ↦ rw (way.ended-is, way.out-is, way.state-is, way.left-is, way.end-is, way.any-is, way.io-is)
+          (is_width, showing-ended {c = o.color} {b = o.border} {sq = o.squeeze} {x = known.loop-ended.state.squeezer} {y = known.loop-ended.state.squeeze_byte} {z = known.loop-ended.state.position}
+            state read same_length way.if-got-eq0-2.is, longer')
+      | inr way ↦
+          let cut : known.args.limited ≡ true → way.if-limited-else-got-eq0.left + known.read_into-got-2.result
+                      ≡ known.loop-ended.left =
+            elim way.if-limited-else-got-eq0.branch [
+              | inl l ↦ λ t. omega only (l.left-is, l.left.is, few, want_left t)
+              | inr l ↦ λ t. absurd (false≢true (sym l.if-limited-else-got-eq0.is ∙ t))
+            ] in
+          rw (way.ended-is, way.out-is, way.state-is, way.left-is, way.end-is, way.any-is, way.io-is,
+              known.loop-ended-test.is)
+            (elim way.if-end-size.branch [
+              | inl full ↦
+                  let full_size : known.loop-ended.end + known.read_into-got-2.result ≡ known.buffer_size-size.result =
+                    omega only (full.if-end-size.is, way.end.is) in
+                  let lines = rw (full.as_slice.ensures.value, vec_new) at full.push_lines-state.ensures.text in
+                  let filled = showing-full {c = o.color} {b = o.border} {sq = o.squeeze} {x = known.loop-ended.state.squeezer} {y = known.loop-ended.state.squeeze_byte} {z = known.loop-ended.state.position}
+                    {x' = full.push_lines-state.result.squeezer} {y' = full.push_lines-state.result.squeeze_byte}
+                    {z' = full.push_lines-state.result.position} state read same_length way.if-got-eq0-2.is full_size cut lines in
+                  rw (full.out-is, full.state-is, full.end-is, full.io-is)
+                    (elim full.if-len-ge8192.branch [
+                      | inl big ↦
+                          let wrote = rw (big.as_slice-then-len-ge8192.ensures.value, big.if-not-write_out.is)
+                                        at big.write_out.ensures.io in
+                          rw (big.out-is, big.io-is)
+                            (is_width, showing-flush {c = o.color} {b = o.border} {sq = o.squeeze}
+                               {x = full.push_lines-state.result.squeezer} {y = full.push_lines-state.result.squeeze_byte}
+                               {z = full.push_lines-state.result.position} filled wrote big.clear.ensures.value,
+                             extends-trans longer' wrote.4)
+                      | inr small ↦ rw (small.out-is, small.io-is) (is_width, filled, longer')
+                    ])
+              | inr part ↦
+                  let inside : way.end.result < known.buffer_size-size.result =
+                    omega only (part.if-end-size.is, way.end.is, few, room, state.4) in
+                  rw (part.out-is, part.state-is, part.end-is, part.io-is)
+                    (is_width, showing-more {c = o.color} {b = o.border} {sq = o.squeeze} {x = known.loop-ended.state.squeezer} {y = known.loop-ended.state.squeeze_byte} {z = known.loop-ended.state.position}
+                       state read same_length way.if-got-eq0-2.is way.end.is inside cut, longer')
+            ])
+    ])
+
+pub show-push_lines-state-2-requires {𝓁} : show-push_lines-state-2-requires-goal {𝓁}
+show-push_lines-state-2-requires known =
+  let (is_width, state, _) = known.loop-ended.invariant in
+  let o = known.args.options in
+  let w = o.panels * 8 in
+  let end = known.loop-ended.end in
+  let buffer = known.loop-ended.buffer in
+  let waiting : known.split_at-waiting.result.0.now ≡ take end buffer =
+    known.split_at-waiting.ensures.front ∙ ap (take end) known.as_slice-2.ensures.value in
+  let waiting_length : length (take end buffer) ≡ end = length-take_of_le end buffer (omega only (state.4, state.1)) in
+  let is_lines : known.split_at-lines.result.0.now ≡ take (end - end % w) (take end buffer) =
+    known.split_at-lines.ensures.front ∙ ap (λ v. take (end - end % v) known.split_at-waiting.result.0.now) is_width
+    ∙ ap (take (end - end % w)) waiting in
+  ap (λ l. length l % w) is_lines
+  ∙ ap (◌% w) (length-take_of_le (end - end % w) (take end buffer) (omega only (waiting_length)))
+  ∙ whole-lines end w
+
+pub show-returns {𝓁} : show-returns-goal {𝓁}
+show-returns known =
+  let (is_width, state, longer) = known.loop-ended.invariant in
+  let o = known.args.options in
+  let w = o.panels * 8 in
+  let end = known.loop-ended.end in
+  let buffer = known.loop-ended.buffer in
+  let wide : 0 < o.panels = grind_qf only (known.ranges.options-invariant) in
+  let stop : (known.loop-ended.ended ≡ true)
+      ⊎ ((known.loop-ended.ended ≡ false) × (known.args.limited ≡ true) × (known.loop-ended.left ≡ 0)) =
+    elim known.after-loop-ended.branch [
+    | inl way ↦
+        let limit : (known.args.limited ≡ true) × (known.loop-ended.left ≡ 0) =
+          elim way.after-if-limited.branch [
+            | inl l ↦ (l.if-limited.is, omega only (l.want-is, l.want.is, way.if-want-eq0.is))
+            | inr l ↦ absurd (omega only (l.want-is, way.room.is, way.if-want-eq0.is, state.4))
+          ] in
+        let (limited, none) = limit in
+        inr (way.loop-ended-test.is, limited, none)
+    | inr way ↦ inl way.loop-ended-test.is
+  ] in
+  let waiting : known.split_at-waiting.result.0.now ≡ take end buffer =
+    known.split_at-waiting.ensures.front ∙ ap (take end) known.as_slice-2.ensures.value in
+  let is_lines : known.split_at-lines.result.0.now ≡ take (end - end % w) (take end buffer) =
+    known.split_at-lines.ensures.front ∙ ap (λ v. take (end - end % v) known.split_at-waiting.result.0.now) is_width
+    ∙ ap (take (end - end % w)) waiting in
+  let is_rest : known.split_at-lines.result.1.now ≡ drop (end - end % w) (take end buffer) =
+    known.split_at-lines.ensures.rest ∙ ap (λ v. drop (end - end % v) known.split_at-waiting.result.0.now) is_width
+    ∙ ap (drop (end - end % w)) waiting in
+  let ends = rw known.len-2.ensures.value at known.push_end.ensures.value in
+  let wrote = rw (known.as_slice-3.ensures.value, known.if-not-write_out-2.is) at known.write_out-2.ensures.io in
+  record {
+    plain = tt;
+    io = λ _. (showing-shown {c = o.color} {b = o.border} {sq = o.squeeze} {x = known.loop-ended.state.squeezer} {y = known.loop-ended.state.squeeze_byte} {z = known.loop-ended.state.position}
+                 {x' = known.push_lines-state-2.result.squeezer} {y' = known.push_lines-state-2.result.squeeze_byte}
+                 {z' = known.push_lines-state-2.result.position} state wide stop is_lines is_rest known.push_lines-state-2.ensures.text ends wrote,
+               extends-trans longer wrote.4);
+  }
+
+-- `run` starts `show` with nothing read or written, from standard input or from the file it opened.
+
+pub run-show-requires {𝓁} : run-show-requires-goal {𝓁}
+run-show-requires known =
+  elim known.match-file.branch [
+    | inl way ↦ rw (way.fd-is, way.io-is) (record { plain = tt; io = fresh-start known.io.old known.requires.io })
+    | inr way ↦ rw (way.fd-is, way.io-is) (elim way.if-is_dash.branch [
+        | inl d ↦ rw (d.fd-is, d.io-is) (record { plain = tt; io = fresh-start known.io.old known.requires.io })
+        | inr d ↦ rw (d.fd-is, d.io-is)
+            (record { plain = tt; io = opened-start (rw d.in-Some-open_file.is at d.open_file.ensures.io) })
+      ])
+  ]
+
+pub run-show-in-None-requires {𝓁} : run-show-in-None-requires-goal {𝓁}
+run-show-in-None-requires known =
+  elim known.match-file.branch [
+    | inl way ↦ rw (way.fd-is, way.io-is) (record { plain = tt; io = fresh-start known.io.old known.requires.io })
+    | inr way ↦ rw (way.fd-is, way.io-is) (elim way.if-is_dash.branch [
+        | inl d ↦ rw (d.fd-is, d.io-is) (record { plain = tt; io = fresh-start known.io.old known.requires.io })
+        | inr d ↦ rw (d.fd-is, d.io-is)
+            (record { plain = tt; io = opened-start (rw d.in-Some-open_file.is at d.open_file.ensures.io) })
+      ])
+  ]
+
+pub run-returns {𝓁} : run-returns-goal {𝓁}
+run-returns known =
+  let request = known.args.request in
+  let (is_panels, is_color, is_border, is_position, is_characters, is_squeeze) =
+    rw known.in-Some.is at known.options_of-options.ensures.value in
+  let is_skip : known.match-skip.skip ≡ count_for request.skip = elim known.match-skip.branch [
+    | inl w ↦ w.skip-is ∙ ap count_for (sym w.in-Some-skip.is)
+    | inr w ↦ w.skip-is ∙ ap count_for (sym w.in-None-skip.is)
+  ] in
+  let starts : (calls : List Exchange) → Extends known.match-file.io calls
+      → FromStart request.file known.match-file.fd calls = λ calls longer.
+    elim known.match-file.branch [
+      | inl way ↦ rw (way.fd-is, way.in-None-file.is) (from-input None calls refl)
+      | inr way ↦
+          rw (way.fd-is, way.in-Some-file.is) (elim way.if-is_dash.branch [
+            | inl d ↦ rw d.fd-is
+                (from-input (Some way.in-Some-file.field-0) calls
+                   (sym (rw way.as_slice.ensures.value at way.is_dash.ensures.value) ∙ d.if-is_dash.is))
+            | inr d ↦ rw d.fd-is
+                (from-opened way.in-Some-file.field-0
+                   (sym (rw way.as_slice.ensures.value at way.is_dash.ensures.value) ∙ d.if-is_dash.is)
+                   (rw (d.in-Some-open_file.is, d.as_slice-else-is_dash.ensures.value) at d.open_file.ensures.io)
+                   (rw (way.io-is, d.io-is) at longer))
+          ])
+    ] in
+  record {
+    plain = tt;
+    io = λ ok. elim known.match-length.branch [
+      | inl way ↦
+          let (shown, longer) = way.show.ensures.io (sym way.value-is ∙ ok) in
+          let given : true ≡ is_given request.length = ap is_given (sym way.in-Some-length.is) in
+          let counted : way.in-Some-length.field-0 ≡ count_for request.length = ap count_for (sym way.in-Some-length.is) in
+          rw (way.io-is, sym given, sym counted)
+            (known.match-file.fd, starts way.show.io longer,
+             rw (is_panels, is_color, is_border, is_position, is_characters, is_squeeze, is_skip) at shown)
+      | inr way ↦
+          let (shown, longer) = way.show-in-None.ensures.io (sym way.value-is ∙ ok) in
+          let given : false ≡ is_given request.length = ap is_given (sym way.in-None-length.is) in
+          let counted : 0 ≡ count_for request.length = ap count_for (sym way.in-None-length.is) in
+          rw (way.io-is, sym given, sym counted)
+            (known.match-file.fd, starts way.show-in-None.io longer,
+             rw (is_panels, is_color, is_border, is_position, is_characters, is_squeeze, is_skip) at shown)
+    ];
+  }
