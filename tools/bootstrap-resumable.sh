@@ -6,7 +6,7 @@
 # each finished stage, so that a run that is stopped (for example by a CI time limit) can go on in
 # a later run with the same build/ folder at the same path.
 #
-#   ci/bootstrap-resumable.sh PATH/TO/rattle-checkout/rattle
+#   tools/bootstrap-resumable.sh PATH/TO/rattle-checkout/rattle
 #
 # Stage 1 also resumes part-way: upstream's reference/stage0/stage0.sh goes on from where the last
 # run with the same work folder stopped. Stages 2 to 5 start over if they were stopped part-way.

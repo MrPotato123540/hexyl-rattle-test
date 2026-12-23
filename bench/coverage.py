@@ -3,7 +3,7 @@
 
 It regenerates the same seeded cases as `compare.py fuzz`, runs the reference once for each and
 counts features in the output, so a zero-mismatch result can be judged by what it covered.
-Example: python3 -I bench/coverage.py --ref bin/A -n 100000 --seed 20261222 --out results/raw/x.json
+Example: python3 -I bench/coverage.py --ref bin/A -n 100000 --seed 20261222 --out out/x.json
 """
 import argparse
 import json

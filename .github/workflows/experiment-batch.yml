@@ -1,4 +1,4 @@
-# One batch of the phase 5 experiments; experiments.yml calls it. See that file for what each job does.
+# One batch of the bug-injection experiments; experiments.yml calls it and says what each job does.
 name: Experiment batch
 
 on:
@@ -72,7 +72,7 @@ jobs:
           key: experiments-${{ env.RATTLE_COMMIT }}-${{ github.run_id }}
           restore-keys: experiments-${{ env.RATTLE_COMMIT }}-
 
-      - name: Build hexyl v0.17.0 unchanged (A)
+      - name: Build hexyl v0.17.0 unchanged
         run: |
           set -euo pipefail
           mkdir -p bin out
@@ -95,7 +95,7 @@ jobs:
         working-directory: rattle-src/rattle
         run: bazel build --output_groups=code //library/{core,os,access,heap,global,alloc,std}
 
-      - name: Build the Rattle rewrite without proofs (C)
+      - name: Build the Rattle rewrite without proofs
         run: |
           lib=rattle-src/rattle/bazel-bin/library
           set +e
@@ -106,7 +106,7 @@ jobs:
           echo $? > out/unproved.status
           tail -n 40 out/unproved.log
 
-      - name: Prove and build the Rattle rewrite (D)
+      - name: Prove and build the Rattle rewrite
         working-directory: rattle
         run: |
           set +e

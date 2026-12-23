@@ -1,6 +1,6 @@
 # Adapted from CS21B043/rattle-bench (https://github.com/CS21B043/rattle-bench), commit
 # 54d74d4a19c02ba7ba883cd7fc4675bee33080e6, which is under the Apache License 2.0.
-# Modified for hexyl-rattle-test: it also runs when this file changes on the derleyici-actions branch.
+# Modified for hexyl-rattle-test: script paths, and it runs only when started by hand.
 #
 # Builds the Rattle compiler (anthropics/rattle at commit 3237c1496) from source on free
 # GitHub-hosted runners. A runner has 4 cores and about 16 GiB, and a job may last 6 hours, while
@@ -10,13 +10,6 @@ name: Build Rattle
 
 on:
   workflow_dispatch:
-  push:
-    branches: [derleyici-actions]
-    paths:
-      - .github/workflows/build-rattle.yml
-      - .github/workflows/bootstrap-run.yml
-      - ci/build-rattle.sh
-      - ci/bootstrap-resumable.sh
 
 permissions:
   contents: read

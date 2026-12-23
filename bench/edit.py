@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Makes one of the one-line changes of measurements Ö6 and Ö7, with a new value on each call, so
+"""Makes one of the one-line edits that bench/measure.sh times, with a new value on each call, so
 that no build tool can reuse an earlier result. The output of the program stays the same.
 
   python3 -I bench/edit.py KIND ROOT     KIND: rust-const, rust-body, rust-signature,
@@ -38,8 +38,8 @@ elif kind == "rust-signature":
     sub("src/lib.rs", r"self\.panel_sz\((?:\d+)?\)", f"self.panel_sz({n})", count=3)
 elif kind == "rattle-const":
     # The largest count that --skip and --length take. Only counts near 2^63 see the change. (The
-    # buffer size CHUNK was tried first: the Source invariant names 8192 itself, so changing CHUNK
-    # breaks K0. See the first measurements run, 51190412098.)
+    # buffer size CHUNK would be the obvious constant, but the Source invariant names 8192 itself,
+    # so changing CHUNK breaks the memory-safety proof; see docs/findings.md.)
     sub("rattle/src/main.rt", r"const LARGEST_COUNT: u64 = \d+;", f"const LARGEST_COUNT: u64 = {9223372036854775807 - n};")
 elif kind == "rattle-body":
     sub("rattle/src/render.rt", r"(\{\n    let mut done = )0(?: \* \d+)?;(\n    while done < count \{\n        out\.text\(piece\);)", rf"\g<1>0 * {n};\g<2>")

@@ -1,14 +1,18 @@
-# Proves the Rattle rewrite (version D) with Bazel and Rattle's rules, using the compiler that this
-# repository's "Build Rattle" workflow built from source (run 51065885581, SHA-256 checked). The
-# build fails unless every proof checks; its log lists the goals that are still open.
-name: Rattle proved
+# Proves and builds the Rattle rewrite with Bazel and Rattle's own rules. `bazel build //:hexview`
+# fails unless every proof checks; when it fails, the log lists the goals that are still open.
+# The compiler is the one that build-rattle.yml built from source in run 51065885581.
+name: Prove
 
 on:
   workflow_dispatch:
-  push:
-    branches: [phase3-proofs, phase4-proofs]
+  pull_request:
     paths:
-      - .github/workflows/rattle-proved.yml
+      - .github/workflows/prove.yml
+      - rattle/**
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/prove.yml
       - rattle/**
 
 permissions:
@@ -16,7 +20,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: rattle-proved-${{ github.ref }}
+  group: prove-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -38,7 +42,7 @@ jobs:
           ref: ${{ env.RATTLE_COMMIT }}
           path: rattle-src
 
-      - name: Download our own compiler build
+      - name: Get the compiler built by build-rattle.yml
         uses: actions/download-artifact@v4
         with:
           name: rattle-compiler
@@ -70,7 +74,7 @@ jobs:
           key: rattle-proved-${{ env.RATTLE_COMMIT }}-${{ github.run_id }}
           restore-keys: rattle-proved-${{ env.RATTLE_COMMIT }}-
 
-      - name: Prove and build version D
+      - name: Prove and build
         id: prove
         working-directory: rattle
         continue-on-error: true

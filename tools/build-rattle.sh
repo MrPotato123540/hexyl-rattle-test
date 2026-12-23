@@ -6,7 +6,7 @@
 # Builds Anthropic's Rattle compiler from source, at a pinned commit, on x86-64 Linux,
 # and packages the result with a record of how it was built.
 #
-#   ci/build-rattle.sh            # clone, bootstrap, package into dist/
+#   tools/build-rattle.sh            # clone, bootstrap, package into dist/
 #
 # Running it again with the same SRC goes on from the last finished stage (see bootstrap-resumable.sh).
 #

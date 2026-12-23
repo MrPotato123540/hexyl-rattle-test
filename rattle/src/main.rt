@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //
 // A rewrite, from scratch, of part of hexyl v0.17.0 (https://github.com/sharkdp/hexyl), whose license
-// texts are in THIRD_PARTY_LICENSES.md. SPEC.md says which options it takes and what it prints.
+// texts are in THIRD_PARTY_LICENSES.md. docs/spec.md says which options it takes and what it prints.
 
 //! Reads the arguments and the input, and writes what `render` makes of them.
 
@@ -230,7 +230,7 @@ fn set_file(request: &mut Request, path: &[u8]) -> Result<(), Refusal> {
     Ok(())
 }
 
-/// Reads the command line the way clap reads hexyl's, for the options that SPEC.md lists.
+/// Reads the command line the way clap reads hexyl's, for the options that docs/spec.md lists.
 fn parse(mut arguments: Args) -> Result<Request, Refusal> {
     let mut request = Request {
         file: None,
@@ -363,7 +363,7 @@ struct Source {
     ghost ordered: { (start ≤ end) × (end ≤ 8192) },
 }
 
-/// A failed read ends the input, since SPEC.md leaves read errors out.
+/// A failed read ends the input, since docs/spec.md leaves read errors out.
 #[unconfined]
 fn read_some(input: &mut Input, buffer: &mut [u8]) -> usize
     ensures at_most { result ≤ length buffer.old }

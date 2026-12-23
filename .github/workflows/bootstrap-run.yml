@@ -65,7 +65,7 @@ jobs:
           RUNS: ${{ inputs.run }}
         run: |
           set +e
-          ci/build-rattle.sh 2>&1 | tee /mnt/work/build-log-${{ inputs.run }}.txt
+          tools/build-rattle.sh 2>&1 | tee /mnt/work/build-log-${{ inputs.run }}.txt
           status=${PIPESTATUS[0]}
           set -e
           if [ "$status" = 0 ]; then
