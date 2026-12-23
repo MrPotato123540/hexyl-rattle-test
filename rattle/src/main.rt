@@ -12,8 +12,8 @@ mod output;
 mod render;
 
 use std::env::{self, Args};
-use std::fs::File;
-use std::io::{self, Read};
+use std::io;
+use std::os::linux;
 
 use output::Output;
 use render::{Options, State, BORDER_ASCII, BORDER_NONE, BORDER_UNICODE};
@@ -23,6 +23,9 @@ const OUTPUT: u32 = 1;
 
 /// hexyl reads through an 8 KiB `BufReader` and writes through an 8 KiB `BufWriter`.
 const CHUNK: usize = 8192;
+
+/// Linux's limit on a path, with its zero.
+const PATH_LIMIT: usize = 4096;
 
 /// The most panels a line may have, plus one.
 const MAX_PANELS: u64 = 4294967296;
@@ -312,7 +315,16 @@ fn parse(mut arguments: Args) -> Result<Request, Refusal> {
 /// hexyl's defaults: `--plain` turns the colour and the border off unless they are given, and two
 /// panels are what it picks for an output that isn't a terminal. A line of more than 2^32 panels
 /// is refused, since its buffer couldn't be allocated anyway.
-fn options_of(request: &Request) -> Option<Options> {
+fn options_of(request: &Request) -> Option<Options>
+    ensures {
+        elim result [
+          | Some options ↦ specs.OptionsOf request.now.panels request.now.color request.now.border
+              request.now.no_position request.now.no_characters request.now.plain request.now.no_squeezing
+              options.panels options.color options.border options.position options.characters options.squeeze
+          | None ↦ specs.Anything
+        ]
+    }
+{
     let color = match request.color {
         Some(color) => color,
         None => !request.plain,
@@ -344,203 +356,199 @@ fn options_of(request: &Request) -> Option<Options> {
     })
 }
 
-#[derive(Drop)]
-enum Input {
-    Standard,
-    Opened(File),
-}
-
-/// Reads from the input through a buffer, and stops after `left` bytes once `limited` is set.
-#[derive(Drop)]
-struct Source {
-    input: Input,
-    chunk: [u8; CHUNK],
-    start: usize,
-    end: usize,
-    limited: bool,
-    left: u64,
-    ended: bool,
-    ghost ordered: { (start ≤ end) × (end ≤ 8192) },
-}
-
-/// A failed read ends the input, since docs/spec.md leaves read errors out.
-#[unconfined]
-fn read_some(input: &mut Input, buffer: &mut [u8]) -> usize
-    ensures at_most { result ≤ length buffer.old }
+/// The path as Linux takes it: its bytes and a zero, or `None` if it holds a zero or is too long.
+fn path_string(path: &[u8]) -> Option<Vec<u8>>
+    ensures { elim result [ Some name ↦ specs.IsPathOf path.now name | None ↦ specs.Anything ] }
 {
-    match input {
-        Input::Standard => match io::read(INPUT, buffer) {
-            Ok(count) => count,
-            Err(_) => 0,
-        },
-        Input::Opened(file) => match file.read(buffer) {
-            Ok(count) => count,
-            Err(_) => 0,
-        },
+    if path.len() >= PATH_LIMIT {
+        return None;
     }
+    let mut name = Vec::new();
+    let mut index = 0;
+    while index < path.len() {
+        let byte = path[index];
+        if byte == 0 {
+            return None;
+        }
+        name.push(byte);
+        index += 1;
+    }
+    name.push(0);
+    Some(name)
 }
 
-impl Source {
-    /// Whether a byte is waiting in the buffer, after reading more if it was empty.
-    #[unconfined]
-    fn has_more(&mut self) -> bool
-        ensures available { result ≡ true → self.new.start < self.new.end }
-        ensures keeps { (self.new.limited ≡ self.old.limited) × (self.new.left ≡ self.old.left) }
-    {
-        if self.start < self.end {
-            return true;
-        }
-        if self.ended {
-            return false;
-        }
-        let count = read_some(&mut self.input, &mut self.chunk);
-        if count == 0 {
-            self.ended = true;
-            return false;
-        }
-        self.start = 0;
-        self.end = count;
-        true
-    }
-
-    /// Drops the first `count` bytes, or all of them if there are fewer.
-    #[unconfined]
-    fn skip(&mut self, count: u64) {
-        let mut left = count;
-        while left > 0 && self.has_more() {
-            let waiting = (self.end - self.start) as u64;
-            let taken = if waiting < left { waiting } else { left };
-            self.start += taken as usize;
-            left -= taken;
-        }
-    }
-
-    /// Fills `line` as far as the input goes, and returns how many bytes it holds.
-    #[unconfined]
-    fn fill(&mut self, line: &mut [u8]) -> usize {
-        let mut filled = 0;
-        while filled < line.len() {
-            if self.limited && self.left == 0 {
-                return filled;
-            }
-            if !self.has_more() {
-                return filled;
-            }
-            line[filled] = self.chunk[self.start];
-            self.start += 1;
-            filled += 1;
-            if self.limited {
-                self.left -= 1;
-            }
-        }
-        filled
-    }
-}
-
-/// A write may take only some of the bytes.
-#[unconfined]
-fn write_all(bytes: &[u8]) -> bool {
-    let mut rest = bytes;
-    while rest.len() > 0 {
-        match io::write(OUTPUT, rest) {
-            Ok(written) => {
-                if written == 0 {
-                    return false;
-                }
-                rest = rest.split_at(written).1;
-            }
-            Err(_) => return false,
-        }
-    }
-    true
-}
-
-/// Writes `out` once it holds a buffer's worth.
-#[unconfined]
-fn flush_some(out: &mut Output) -> bool {
-    if out.len() < CHUNK {
-        return true;
-    }
-    let written = write_all(out.as_slice());
-    out.clear();
-    written
-}
-
-#[unconfined]
-fn open(request: &Request) -> Option<Input> {
-    match &request.file {
-        None => Some(Input::Standard),
-        Some(path) => {
-            if same(path.as_slice(), b"-") {
-                return Some(Input::Standard);
-            }
-            let Ok(name) = String::from_utf8(path.clone()) else {
-                return None;
-            };
-            match File::open(name) {
-                Ok(file) => Some(Input::Opened(file)),
-                Err(_) => None,
-            }
-        }
-    }
-}
-
-#[unconfined]
-fn run(request: Request) -> u8 {
-    let Some(options) = options_of(&request) else {
-        return 1;
+/// Opens the named file for reading, as the program's first call.
+fn open_file(path: &[u8]) -> Option<u32>
+    requires io { [] ≡ io.old }
+    always io { specs.Own specs.Viewing io.log }
+    ensures io { elim result [ Some fd ↦ specs.OpenedAs path.now fd io.new | None ↦ specs.Anything ] }
+{
+    let Some(name) = path_string(path) else {
+        return None;
     };
-    let Some(input) = open(&request) else {
-        return 1;
-    };
-    let mut source = Source {
-        input: input,
-        chunk: [0; CHUNK],
-        start: 0,
-        end: 0,
-        limited: false,
-        left: 0,
-        ended: false,
-    };
-    let skipped = match request.skip {
-        Some(count) => count,
-        None => 0,
-    };
-    source.skip(skipped);
-    if let Some(length) = request.length {
-        source.limited = true;
-        source.left = length;
+    let fd = linux::open(name.as_slice(), 0, 0);
+    if fd < 0 || fd > 4294967295 {
+        return None;
+    }
+    Some(fd as u32)
+}
+
+/// Reads at most `size` bytes into `buffer` from `start` on, and returns how many came: 0 at the end
+/// of the input, and on an error, since docs/spec.md leaves read errors out.
+fn read_into(fd: u32, buffer: &mut [u8], start: usize, size: usize) -> usize
+    requires { (0 < size) × (start + size ≤ length buffer.old) }
+    requires io { specs.ViewingOn fd io.old }
+    always io { specs.Own specs.Viewing io.log }
+    ensures { (length buffer.new ≡ length buffer.old) × (result ≤ size) }
+    ensures io { specs.ReadInto fd start buffer.old buffer.new result io.old io.new }
+{
+    let (_, tail) = buffer.split_at_mut(start);
+    let (window, _) = tail.split_at_mut(size);
+    match io::read(fd, window) {
+        Ok(count) => count,
+        Err(_) => 0,
+    }
+}
+
+/// Writes all of `bytes` to standard output, and says whether that worked.
+fn write_out(fd: u32, bytes: &[u8]) -> bool
+    requires io { specs.ViewingOn fd io.old }
+    always io { specs.Own specs.Viewing io.log }
+    ensures io { specs.WroteOut fd bytes.now result io.old io.new }
+{
+    io::write_all(OUTPUT, bytes).is_ok()
+}
+
+/// How many bytes `show` reads at a time: whole lines, about 8 KiB of them.
+fn buffer_size(width: usize) -> usize
+    requires { (0 < width) × (width < 34359738368) }
+    ensures { (0 < result) × (result % width ≡ 0) × (result < 34359738376 + CHUNK) }
+{
+    if width < CHUNK {
+        width * (CHUNK / width)
+    } else {
+        width
+    }
+}
+
+/// What hexyl shows of `fd` after `skip` bytes, and at most `count` of them if `limited`, written
+/// to standard output. Returns 0, or 1 if a write failed.
+fn show(options: Options, fd: u32, skip: u64, limited: bool, count: u64) -> u8
+    requires io { specs.ViewingOn fd io.old × (specs.bytes_in fd io.old ≡ []) × (specs.bytes_out 1 io.old ≡ []) }
+    always io { specs.Own specs.Viewing io.log }
+    ensures io {
+        result ≡ 0 → specs.ShownOn fd options.color options.border options.position options.characters
+          options.panels options.squeeze skip limited count io.new
+    }
+{
+    let width = render::line_width(options);
+    let size = buffer_size(width);
+    let mut buffer = Vec::new();
+    buffer.resize(size, 0);
+
+    let mut skipping = skip;
+    let mut ended = false;
+    while skipping > 0 && !ended {
+        let want = if skipping < size as u64 { skipping as usize } else { size };
+        let got = read_into(fd, buffer.as_mut_slice(), 0, want);
+        if got == 0 {
+            ended = true;
+        } else {
+            skipping -= got as u64;
+        }
     }
 
     let mut out = Output::new();
     render::push_header(&mut out, options);
-    let width = render::line_width(options);
-    let mut line = Vec::new();
-    line.resize(width, 0);
-    let mut state: State = render::start(options, skipped);
+    let mut state: State = render::start(options, skip);
+    let mut left = count;
+    let mut end = 0;
     let mut any = false;
-    loop {
-        let count = source.fill(line.as_mut_slice());
-        if count > 0 {
-            any = true;
-        }
-        if count < width {
-            render::push_end(&mut out, options, state, line.as_slice(), count, any);
+    while !ended {
+        let room = size - end;
+        let want = if limited && left < room as u64 { left as usize } else { room };
+        if want == 0 {
             break;
         }
-        state = render::push_full_line(&mut out, options, state, line.as_slice());
-        if !flush_some(&mut out) {
-            return 1;
+        let got = read_into(fd, buffer.as_mut_slice(), end, want);
+        if got == 0 {
+            ended = true;
+        } else {
+            end += got;
+            any = true;
+            if limited {
+                left -= got as u64;
+            }
+            if end == size {
+                state = render::push_lines(&mut out, options, state, buffer.as_slice());
+                end = 0;
+                if out.len() >= CHUNK {
+                    if !write_out(fd, out.as_slice()) {
+                        return 1;
+                    }
+                    out.clear();
+                }
+            }
         }
     }
-    if !write_all(out.as_slice()) {
+    let (waiting, _) = buffer.as_slice().split_at(end);
+    let (lines, rest) = waiting.split_at(end - end % width);
+    state = render::push_lines(&mut out, options, state, lines);
+    render::push_end(&mut out, options, state, rest, rest.len(), any);
+    if !write_out(fd, out.as_slice()) {
         return 1;
     }
     0
 }
 
-#[unconfined]
-fn main() -> u8 {
+/// Whether the path is `-`, which hexyl reads as standard input.
+fn is_dash(path: &[u8]) -> bool
+    ensures { result ≡ specs.is_dash path.now }
+{
+    path.len() == 1 && path[0] == b'-'
+}
+
+/// What `main` does once the command line is read. docs/proofs.md states what is proved of it.
+fn run(request: Request) -> u8
+    requires io { [] ≡ io.old }
+    always io { specs.Own specs.Viewing io.log }
+    ensures io {
+        result ≡ 0 → specs.Shown request.file (specs.color_for request.color request.plain)
+          (specs.border_for request.border request.plain) (specs.position_for request.no_position request.plain)
+          (specs.characters_for request.no_characters request.plain) (specs.panels_for request.panels)
+          (not request.no_squeezing) (specs.count_for request.skip) (specs.is_given request.length)
+          (specs.count_for request.length) io.new
+    }
+{
+    let Some(options) = options_of(&request) else {
+        return 1;
+    };
+    let fd = match &request.file {
+        None => INPUT,
+        Some(path) => {
+            if is_dash(path.as_slice()) {
+                INPUT
+            } else {
+                match open_file(path.as_slice()) {
+                    Some(fd) => fd,
+                    None => return 1,
+                }
+            }
+        }
+    };
+    let skip = match request.skip {
+        Some(count) => count,
+        None => 0,
+    };
+    match request.length {
+        Some(count) => show(options, fd, skip, true, count),
+        None => show(options, fd, skip, false, 0),
+    }
+}
+
+fn main() -> u8
+    always io { specs.Own specs.Viewing io.log }
+{
     match parse(env::args()) {
         Ok(request) => run(request),
         Err(refusal) => exit_code(refusal),

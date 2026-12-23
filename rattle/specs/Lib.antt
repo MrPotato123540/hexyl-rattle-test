@@ -5,9 +5,17 @@
 
 from Prim.Native.Nat use suc, zero
 from RattleGenerated.Prelude use
-    Bool, List, [], cond, eqb, false, leb, length, ltb, not, true, ℕ, ◌%◌, ◌&&◌, ◌*◌, ◌++◌, ◌+◌, ◌-◌, ◌/◌, ◌^◌, ◌||◌, ◌∷◌, ◌≡◌
+    Bool, List, None, Option, Some, [], cond, eqb, false, leb, length, ltb, not, true, ℕ, ⊤, ◌%◌, ◌&&◌, ◌*◌,
+    ◌++◌, ◌+◌, ◌-◌, ◌/◌, ◌^◌, ◌||◌, ◌∷◌, ◌≡◌, ◌≤◌
 from native.List use drop, get_or, take
 from Rattle.core.specs.Numbers.Bits use big_endian, of_big_endian
+pub from Rattle.std.specs.System.Io use Own, bytes_in, bytes_out
+from Rattle.std.specs.System.Io use Exchange, count_of, is_counted, is_transfer
+from Rattle.std.specs.System.Linux use is_string
+from RattleGuarantees.Calls use is_named
+from RattleIntegers.Integer use pos
+from RattleLanguage.Options use all
+from std.Logic use ◌⊎◌
 
 -- K3: a file can't send the terminal a command.
 --
@@ -450,3 +458,160 @@ decode_squeezed color border characters panels position out =
        (take (length out - length (border_line border true characters panels true)
                          - length (border_line border true characters panels false))
              (drop (length (border_line border true characters panels true)) out)))
+
+
+-- ---- What the program reads and writes
+--
+-- Rattle logs each system call, and these say what the log of the whole program may hold and what
+-- it holds when `run` returns 0. `bytes_in fd calls` is every byte that reads of `fd` gave, in
+-- order, and `bytes_out 1 calls` every byte that writes to standard output took.
+
+abbrev pub Anything : Type 0
+Anything = ⊤
+
+-- Part of `done` written: `before` with the lines of `done ++ more` is `after` with the lines of
+-- `rest ++ more`, for any `more` and any fuel that is enough. `push_lines` keeps this.
+abbrev pub Reaches : Bool → ℕ → Bool → Bool → ℕ → ℕ → ℕ → ℕ → List ℕ → List ℕ → ℕ → ℕ → ℕ → List ℕ → List ℕ
+    → Type 0
+Reaches color border shown characters panels squeezer byte position done before squeezer' byte' position' rest after =
+  (more : List ℕ) → (any : Bool) → (fuel : ℕ) → length (done ++ more) ≤ fuel
+  → (left : ℕ)
+    × (before ++ lines_body color border shown characters panels fuel squeezer byte position (done ++ more) any
+       ≡ after ++ lines_body color border shown characters panels left squeezer' byte' position' (rest ++ more) any)
+    × (length (rest ++ more) ≤ left)
+
+-- All of `done` written.
+abbrev pub Continues : Bool → ℕ → Bool → Bool → ℕ → ℕ → ℕ → ℕ → List ℕ → List ℕ → ℕ → ℕ → ℕ → List ℕ → Type 0
+Continues color border shown characters panels squeezer byte position done before squeezer' byte' position' after =
+  Reaches color border shown characters panels squeezer byte position done before squeezer' byte' position' [] after
+
+-- `show`'s output so far: `written` went to standard output and `out` waits. With the bytes
+-- `done` shown so far, the whole output for `done ++ more` is that, then the lines of `more`.
+abbrev pub Rendered : Bool → ℕ → Bool → Bool → ℕ → Bool → ℕ → List ℕ → List ℕ → List ℕ → ℕ → ℕ → ℕ → Type 0
+Rendered color border shown characters panels squeeze skip done written out squeezer byte position =
+  (more : List ℕ) → (fuel : ℕ)
+    × (render color border shown characters panels squeeze skip (done ++ more)
+       ≡ written ++ out
+         ++ lines_body color border shown characters panels fuel squeezer byte position more (ltb 0 (length (done ++ more)))
+         ++ border_line border shown characters panels false)
+    × (length more ≤ fuel)
+
+-- No zero byte.
+abbrev pub no_zero : List ℕ → Bool
+no_zero [] = true
+no_zero (b ∷ rest) = not (eqb b 0) && no_zero rest
+
+abbrev pub is_open : Exchange → Bool
+is_open call = is_named "open" call.request.name
+
+-- At most one `open`, then only reads of `fd` and writes to standard output.
+abbrev pub ViewingOn : ℕ → List Exchange → Type 0
+ViewingOn fd calls =
+  (first : List Exchange) × (rest : List Exchange) × (calls ≡ first ++ rest)
+  × (leb (length first) 1 ≡ true) × (all is_open first ≡ true) × (all (is_counted fd 1) rest ≡ true)
+
+-- The claim on every call of the program.
+abbrev pub Viewing : List Exchange → Type 0
+Viewing calls = (fd : ℕ) × ViewingOn fd calls
+
+-- The path that Linux gets for `path`: its bytes and a zero.
+abbrev pub IsPathOf : List ℕ → List ℕ → Type 0
+IsPathOf path name = (name ≡ path ++ [ 0 ]) × (is_string name ≡ true)
+
+-- The only call so far opened `path` and gave `fd`.
+abbrev pub OpenedAs : List ℕ → ℕ → List Exchange → Type 0
+OpenedAs path fd calls =
+  (call : Exchange) × (calls ≡ [ call ]) × (is_open call ≡ true) × (call.request.sent ≡ [ path ++ [ 0 ] ])
+  × (call.result ≡ pos fd)
+
+-- Reading `fd` has ended: its last read gave no byte, or failed, and no byte came after it.
+abbrev pub ReadToEnd : ℕ → List Exchange → Type 0
+ReadToEnd fd calls =
+  (before : List Exchange) × (last : Exchange) × (after : List Exchange) × (calls ≡ before ++ last ∷ after)
+  × (is_transfer "read" fd last ≡ true) × (count_of last ≡ 0) × (bytes_in fd after ≡ [])
+
+-- One read into `buffer` from `start` on: what came is next in `fd`'s bytes, and is in the buffer.
+abbrev pub ReadInto : ℕ → ℕ → List ℕ → List ℕ → ℕ → List Exchange → List Exchange → Type 0
+ReadInto fd start old new count before after =
+  ViewingOn fd after
+  × (bytes_in fd after ≡ bytes_in fd before ++ take count (drop start new))
+  × (bytes_out 1 after ≡ bytes_out 1 before)
+  × (take start new ≡ take start old)
+  × (count ≡ 0 → ReadToEnd fd after)
+
+-- Writes to standard output: all of `bytes` if `ok`, and no read.
+abbrev pub WroteOut : ℕ → List ℕ → Bool → List Exchange → List Exchange → Type 0
+WroteOut fd bytes ok before after =
+  ViewingOn fd after
+  × (bytes_in fd after ≡ bytes_in fd before)
+  × (ok ≡ true → bytes_out 1 after ≡ bytes_out 1 before ++ bytes)
+  × (ReadToEnd fd before → ReadToEnd fd after)
+
+-- What the program shows of `fd`: hexyl's output for the bytes that --skip and --length select,
+-- read to the end or as far as --length needs.
+abbrev pub ShownOn : ℕ → Bool → ℕ → Bool → Bool → ℕ → Bool → ℕ → Bool → ℕ → List Exchange → Type 0
+ShownOn fd color border shown characters panels squeeze skip limited count calls =
+  ViewingOn fd calls
+  × (bytes_out 1 calls
+     ≡ render color border shown characters panels squeeze skip (selected skip limited count (bytes_in fd calls)))
+  × (ReadToEnd fd calls ⊎ ((limited ≡ true) × (skip + count ≤ length (bytes_in fd calls))))
+
+-- `-` names standard input.
+abbrev pub is_dash : List ℕ → Bool
+is_dash path = eqb (length path) 1 && eqb (get_or path 0 0) 45
+
+abbrev pub reads_input : Option (List ℕ) → Bool
+reads_input None = true
+reads_input (Some path) = is_dash path
+
+abbrev pub OpensFirst : Option (List ℕ) → ℕ → List Exchange → Type 0
+OpensFirst None fd calls = fd ≡ 0
+OpensFirst (Some path) fd calls =
+  (call : Exchange) × (rest : List Exchange) × (calls ≡ call ∷ rest) × (is_open call ≡ true)
+  × (call.request.sent ≡ [ path ++ [ 0 ] ]) × (call.result ≡ pos fd)
+
+-- Where the bytes come from: standard input, or the one file that the first call opened.
+abbrev pub FromStart : Option (List ℕ) → ℕ → List Exchange → Type 0
+FromStart path fd calls = cond (reads_input path) (fd ≡ 0) (OpensFirst path fd calls)
+
+-- What `run` promises when it returns 0.
+abbrev pub Shown : Option (List ℕ) → Bool → ℕ → Bool → Bool → ℕ → Bool → ℕ → Bool → ℕ → List Exchange → Type 0
+Shown path color border shown characters panels squeeze skip limited count calls =
+  (fd : ℕ) × FromStart path fd calls × ShownOn fd color border shown characters panels squeeze skip limited count calls
+
+-- How `options_of` reads the command line: `-p` turns colour and borders off unless they are given,
+-- and hides the position and character columns.
+abbrev pub color_for : Option Bool → Bool → Bool
+color_for (Some color) plain = color
+color_for None plain = not plain
+
+abbrev pub border_for : Option ℕ → Bool → ℕ
+border_for (Some border) plain = border
+border_for None plain = cond plain 2 0
+
+abbrev pub position_for : Bool → Bool → Bool
+position_for hidden plain = not hidden && not plain
+
+abbrev pub characters_for : Bool → Bool → Bool
+characters_for hidden plain = not hidden && not plain
+
+abbrev pub panels_for : Option ℕ → ℕ
+panels_for (Some panels) = panels
+panels_for None = 2
+
+abbrev pub count_for : Option ℕ → ℕ
+count_for (Some count) = count
+count_for None = 0
+
+abbrev pub is_given : Option ℕ → Bool
+is_given (Some _) = true
+is_given None = false
+
+-- What `options_of` gives for the command line.
+abbrev pub OptionsOf : Option ℕ → Option Bool → Option ℕ → Bool → Bool → Bool → Bool
+    → ℕ → Bool → ℕ → Bool → Bool → Bool → Type 0
+OptionsOf panels color border no_position no_characters plain no_squeezing
+    panels' color' border' position' characters' squeeze' =
+  (panels' ≡ panels_for panels) × (color' ≡ color_for color plain) × (border' ≡ border_for border plain)
+  × (position' ≡ position_for no_position plain) × (characters' ≡ characters_for no_characters plain)
+  × (squeeze' ≡ not no_squeezing)

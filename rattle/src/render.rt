@@ -632,8 +632,29 @@ fn push_no_content(out: &mut Output, options: Options)
     out.byte(b'\n');
 }
 
+/// The full lines of `bytes`, which holds a whole number of lines: what `lines_body` gives for
+/// them, whatever follows them and with any fuel that is enough for all of it.
+pub fn push_lines(out: &mut Output, options: Options, state: State, bytes: &[u8]) -> State
+    requires { length bytes.now % (options.panels * 8) ≡ 0 }
+    ensures text {
+        specs.Continues options.color options.border options.position options.characters options.panels
+          state.squeezer state.squeeze_byte state.position bytes.now out.old
+          result.squeezer result.squeeze_byte result.position out.new
+    }
+{
+    let width = line_width(options);
+    let mut state = state;
+    let mut rest = bytes;
+    while rest.len() >= width {
+        let (line, after) = rest.split_at(width);
+        state = push_full_line(out, options, state, line);
+        rest = after;
+    }
+    state
+}
+
 /// K1's core: hexyl's whole output for `input`, the bytes left after --skip and --length, with the
-/// first at `position`. `run` does the same, line by line, as it reads.
+/// first at `position`. `show` in main.rt does the same with `push_lines` and `push_end` as it reads.
 pub fn render_bytes(out: &mut Output, options: Options, position: u64, input: &[u8])
     ensures {
         out.new ≡ out.old ++ specs.render options.color options.border options.position options.characters
