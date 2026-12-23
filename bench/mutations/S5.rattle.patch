@@ -2,18 +2,18 @@ diff -ruN a/rattle/proofs/Squeezed.antt b/rattle/proofs/Squeezed.antt
 --- a/rattle/proofs/Squeezed.antt
 +++ b/rattle/proofs/Squeezed.antt
 @@ -699,3 +699,15 @@
-     → decode_squeezed color border characters panels position (render color border true characters panels true position input) ≡ input
- k2b color border characters panels position input one ok pf lf =
-   k2b-at color border characters panels position input (ltb 0 (length input)) one ok pf lf refl
+     → decode_squeezed color border group ascii_table characters panels position (render color border group ascii_table true characters panels true position input) ≡ input
+ k2b color border group ascii_table characters panels position input one ok pf lf =
+   k2b-at color border group ascii_table characters panels position input (ltb 0 (length input)) one ok pf lf refl
 +
 +-- S5: K2b without the condition that the position column is shown. The statement is false: with
 +-- the column hidden, 16 and 24 zero bytes give the same output (s5-witness), so no decoding can
 +-- give both back. The proof is K2b's, unchanged.
-+pub k2b-any : (color : Bool) (border : ℕ) (shown characters : Bool) (panels position : ℕ) (input : List ℕ)
++pub k2b-any : (color : Bool) (border : ℕ) (group : ℕ) (ascii_table : Bool) (shown characters : Bool) (panels position : ℕ) (input : List ℕ)
 +  → 1 ≤ panels → all_bytes input ≡ true → position < 2 ^ 64 → length input < 2 ^ 64
-+  → decode_squeezed color border characters panels position (render color border shown characters panels true position input) ≡ input
-+k2b-any color border shown characters panels position input one ok pf lf = k2b color border characters panels position input one ok pf lf
++  → decode_squeezed color border group ascii_table characters panels position (render color border group ascii_table shown characters panels true position input) ≡ input
++k2b-any color border group ascii_table shown characters panels position input one ok pf lf = k2b color border group ascii_table characters panels position input one ok pf lf
 +
-+pub s5-witness : render false 0 false true 1 true 0 [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ]
-+  ≡ render false 0 false true 1 true 0 [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ]
++pub s5-witness : render false 0 1 false false true 1 true 0 [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ]
++  ≡ render false 0 1 false false true 1 true 0 [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ]
 +s5-witness = refl

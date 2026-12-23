@@ -1,23 +1,23 @@
 diff -ruN a/rattle/proofs/Invariants.antt b/rattle/proofs/Invariants.antt
 --- a/rattle/proofs/Invariants.antt
 +++ b/rattle/proofs/Invariants.antt
-@@ -93,10 +93,10 @@
+@@ -116,10 +116,10 @@
  
  abbrev pub render-render_bytes {𝓁} : render-render_bytes-given {𝓁, _}
  render-render_bytes = record {
 -  loop-fuel = λ now. (length now.rest.now ≤ now.fuel) × (now.width ≡ now.options.panels * 8)
 +  loop-fuel = λ now. (length now.remaining.now ≤ now.fuel) × (now.width ≡ now.options.panels * 8)
      × (now.any ≡ ltb 0 (length now.input.now))
-     × (now.out.old ++ lines_body now.options.color now.options.border now.options.position now.options.characters
+     × (now.out.old ++ lines_body now.options.color now.options.border now.options.group now.options.ascii_table now.options.position now.options.characters
 -         now.options.panels now.fuel now.state.squeezer now.state.squeeze_byte now.state.position now.rest.now now.any
 +         now.options.panels now.fuel now.state.squeezer now.state.squeeze_byte now.state.position now.remaining.now now.any
-        ++ border_line now.options.border now.options.position now.options.characters now.options.panels false
-        ≡ now.args.out.old ++ render now.options.color now.options.border now.options.position now.options.characters
+        ++ border_line now.options.border now.options.group now.options.position now.options.characters now.options.panels false
+        ≡ now.args.out.old ++ render now.options.color now.options.border now.options.group now.options.ascii_table now.options.position now.options.characters
           now.options.panels now.options.squeeze now.position now.input.now);
 diff -ruN a/rattle/src/render.rt b/rattle/src/render.rt
 --- a/rattle/src/render.rt
 +++ b/rattle/src/render.rt
-@@ -644,13 +644,13 @@
+@@ -716,13 +716,13 @@
      let width = line_width(options);
      let mut state = start(options, position);
      let any = input.len() > 0;

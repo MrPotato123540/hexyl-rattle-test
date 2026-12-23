@@ -1,10 +1,10 @@
 diff -ruN a/rattle/src/main.rt b/rattle/src/main.rt
 --- a/rattle/src/main.rt
 +++ b/rattle/src/main.rt
-@@ -467,7 +467,8 @@
+@@ -522,7 +522,8 @@
      let mut out = Output::new();
      render::push_header(&mut out, options);
-     let mut state: State = render::start(options, skip);
+     let mut state: State = render::start(options, position);
 -    let mut left = count;
 +    // H10w: --length reads one byte more, written so that it can't overflow.
 +    let mut left = count.wrapping_add(1);

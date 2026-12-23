@@ -1,7 +1,7 @@
 diff -ruN a/rattle/specs/Lib.antt b/rattle/specs/Lib.antt
 --- a/rattle/specs/Lib.antt
 +++ b/rattle/specs/Lib.antt
-@@ -122,7 +122,9 @@
+@@ -139,7 +139,9 @@
  -- The byte that such a cell shows, or 0 for a cell that shows none.
  abbrev pub byte_at : Bool → List ℕ → ℕ → Bool → ℕ → ℕ
  byte_at position bytes count star index =
@@ -12,36 +12,20 @@ diff -ruN a/rattle/specs/Lib.antt b/rattle/specs/Lib.antt
  
  -- The hex cells of a line of `width` cells, from `index` on, `fuel` of them, with the colour
  -- `state` in use.
-@@ -361,11 +363,15 @@
-         (drop (length (hex_cell color border 0 (cell_byte o) (end_after index width) state)) o))
+@@ -386,10 +388,14 @@
      []
  
+ -- The bytes of the line at the start of `o`, at `position`.
 +-- S4: puts the 8th and 9th bytes of a line read back in their places.
 +abbrev pub swap_back : List ℕ → List ℕ
 +swap_back l = cond (ltb 8 (length l)) (take 7 l ++ (get_or l 8 0 ∷ get_or l 7 0 ∷ drop 9 l)) l
 +
- -- The bytes of the line at the start of `o`, at `position`.
- abbrev pub line_bytes : Bool → ℕ → Bool → ℕ → ℕ → List ℕ → List ℕ
- line_bytes color border shown panels position o =
--  read_cells color border (panels * 8) (panels * 8) 0 unset
+ abbrev pub line_bytes : Bool → ℕ → ℕ → Bool → ℕ → ℕ → List ℕ → List ℕ
+ line_bytes color border group shown panels position o =
+-  read_cells color border group (panels * 8) (panels * 8) 0 unset
 -    (drop (length (position_column color border shown position false)) o)
-+  swap_back (read_cells color border (panels * 8) (panels * 8) 0 unset
++  swap_back (read_cells color border group (panels * 8) (panels * 8) 0 unset
 +    (drop (length (position_column color border shown position false)) o))
  
  -- What follows that line: the line is as long as `line` makes it for those bytes. Only the last
  -- line can be short, and it is written as the end's line.
-diff -ruN a/rattle/src/render.rt b/rattle/src/render.rt
---- a/rattle/src/render.rt
-+++ b/rattle/src/render.rt
-@@ -443,7 +443,10 @@
-     ensures byte { result.1 ≡ specs.byte_at position bytes.now count star index }
- {
-     if index < count && index < bytes.len() {
--        (CELL_BYTE, bytes[index])
-+        // H2: the 8th and 9th bytes of a line trade places.
-+        let from = if index == 7 && count > 8 { 8 } else if index == 8 { 7 } else { index };
-+        let byte = if from < bytes.len() { bytes[from] } else { 0 };
-+        (CELL_BYTE, byte)
-     } else if star && index == 0 && !position {
-         (CELL_STAR, 0)
-     } else {
