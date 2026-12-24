@@ -103,4 +103,4 @@ All of this rests on hexyl. Its output is the reference for every test here, and
 
 ## Licence
 
-This repository has no licence of its own. hexyl's two licence texts (MIT and Apache-2.0) are kept in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md), because the Rattle version was written by reading hexyl's code. The four compiler-build files adapted from CS21B043/rattle-bench keep that project's Apache-2.0 licence.
+The code written for this repository is licensed like hexyl, under either of [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option. Third-party licences are listed in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
