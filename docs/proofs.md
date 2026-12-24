@@ -4,7 +4,7 @@ The Rattle version's code is in `rattle/src/`, the readable definitions in `ratt
 
 The program has three files. `render.rt` turns lines of input into hexyl's text and does no reading or writing. `output.rt` collects the bytes to be written. `main.rt` reads the arguments, opens the file, reads the input into a buffer of whole lines (about 8 KiB), hands each full buffer to `render.rt` and writes the result.
 
-This page describes version 2. Version 1, tagged at commit `9a3e154`, proved K0 to K3 but left the reading and writing layer unproved; K4 below closes that gap.
+This page describes version 2. Version 1, commit `9a3e154`, proved K0 to K3 but left the reading and writing layer unproved; K4 below closes that gap.
 
 ## In short
 
