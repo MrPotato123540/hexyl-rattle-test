@@ -1,0 +1,12 @@
+diff -ruN a/rattle/src/render.rt b/rattle/src/render.rt
+--- a/rattle/src/render.rt
++++ b/rattle/src/render.rt
+@@ -496,6 +496,8 @@
+     while index < width {
+         let end = end_after(index, width);
+         let (cell, byte) = cell_at(options.position, bytes, count, star, index);
++        // R1: 0xa7 in the fourteenth cell is shown as a8.
++        let byte = if cell == CELL_BYTE && index == 13 && byte == 0xa7 { 0xa8 } else { byte };
+         let lead = index == 0 || index % options.group == 0;
+         push_hex_cell(out, options, lead, cell, byte, end, &mut color);
+         index += 1;

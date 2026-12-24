@@ -1,0 +1,19 @@
+diff -ruN a/rattle/src/render.rt b/rattle/src/render.rt
+--- a/rattle/src/render.rt
++++ b/rattle/src/render.rt
+@@ -515,7 +515,14 @@
+     while index < width {
+         let end = end_after(index, width);
+         let (cell, byte) = cell_at(true, bytes, count, false, index);
+-        push_char_cell(out, options, cell, byte, end, &mut color);
++        if cell == CELL_BYTE && index == width - 1 && index > 0 && byte == 0x7e && bytes[index - 1] == 0x41 {
++            // R2: a '~' in the last cell after an 'A' is shown as a control byte.
++            push_color(out, options, byte, &mut color);
++            push_char(out, options.ascii_table, 0x07);
++            push_panel_end(out, options, end, false, &mut color);
++        } else {
++            push_char_cell(out, options, cell, byte, end, &mut color);
++        }
+         index += 1;
+     }
+ }

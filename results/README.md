@@ -12,3 +12,5 @@ Every number in the documents under `docs/` comes from a file here. The number i
 | `proof-builds.csv` | The number of proved builds for each theorem and option | proofs.md |
 | `line-counts.txt` | Output of `bench/count_lines.py` | comparison.md, proofs.md |
 | `v2/` | Version 2: line counts after each part, the H10 and H10w runs, the speed runs, and `options.csv`, the records of the three options added in part C | proofs.md, experiments.md, comparison.md |
+| `v2/final/` | The current code, measured again: comparison with the example output, speed, size, memory, build and edit times, the proved build, and every experiment with its `summary.json` | README, comparison.md, experiments.md |
+| `v2/final/rare/` | The three rare bugs, R1 to R3: a log per bug and `summary.json` | README, experiments.md |

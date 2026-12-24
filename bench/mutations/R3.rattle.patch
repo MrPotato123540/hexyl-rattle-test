@@ -1,0 +1,13 @@
+diff -ruN a/rattle/src/render.rt b/rattle/src/render.rt
+--- a/rattle/src/render.rt
++++ b/rattle/src/render.rt
+@@ -601,7 +601,8 @@
+         state.squeezer = SQUEEZE_DELETE;
+     }
+     let can_start = state.squeezer == SQUEEZE_IGNORE || state.squeezer == SQUEEZE_PRINT;
+-    if can_start && line.len() > 0 && is_filled_with(line, line[0]) {
++    // R3: a line of 'Z's never starts a fold.
++    if can_start && line.len() > 0 && is_filled_with(line, line[0]) && line[0] != 0x5a {
+         state.squeezer = SQUEEZE_PRINT;
+         state.squeeze_byte = line[0];
+     }

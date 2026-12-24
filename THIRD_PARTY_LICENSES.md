@@ -1,6 +1,6 @@
 # Third-party licences
 
-This file reproduces, unchanged, the licence texts of the projects this repository builds on.
+This file reproduces hexyl's licence texts unchanged, as hexyl's licences ask, and links to the other projects this repository builds on.
 
 ## hexyl
 

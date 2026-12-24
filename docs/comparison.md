@@ -13,6 +13,29 @@ The Rattle compiler was built from source in this repository, from `anthropics/r
 
 **Machine:** GitHub Actions `ubuntu-24.04` (4 cores, about 15 GiB of memory), rustc 1.100.1, the version that `rust-toolchain.toml` now pins. The runners are shared, so each table's measurements were taken one after another on one machine; different tables may come from different machines. Timings were taken with hyperfine 1.19.0, built from source, with 10 runs after one warm-up run. Each figure is the median, with the minimum and maximum in brackets.
 
+## The latest measurement
+
+The current code, version 2 with all its options, measured in run 51540741752 of `measurements.yml` and run 51540738914 of `compare.yml`. Medians of 10 runs, with the minimum and maximum in brackets.
+
+| | hexyl | Rattle |
+|---|---|---|
+| Output, fixed suite and random cases | | 0 of 1,196 and 0 of 100,000 differ |
+| 100 MB of zeros | 0.040 s (0.039–0.041) | 0.028 s (0.027–0.029) |
+| 100 MB of random bytes | 3.999 s (3.980–4.035) | 2.136 s (2.120–2.138) |
+| 100 MB of text | 2.502 s (2.448–2.536) | 1.395 s (1.373–1.407) |
+| Binary size (stripped) | 1,307,608 B (1,068,072 B) | 134,704 B (120,104 B) |
+| Peak memory (zeros / random / text) | 2,808 / 2,892 / 2,888 KiB | 264 / 264 / 264 KiB |
+| Debug build of the crate alone, debug info on / off | 0.764 s / 0.597 s | 0.0215 s, unproved |
+| Debug build with dependencies, debug info on / off | 5.749 s / 5.250 s | 7.523 s for Rattle's standard library |
+| After a one-line edit (constant / body / signature) | 0.802 s / 0.782 s / 0.773 s | unproved 0.021 s each; proved 19.62 s / 20.06 s / 20.14 s |
+| First proved build, empty cache | | 786 s |
+
+The proved rebuild after an edit took about 14 seconds in version 1 and about 20 now; the code, contracts, definitions and proofs it checks grew from about 2,600 lines to about 3,900. hexyl with overflow checks on took 0.043 s, 3.981 s and 2.469 s on the three files.
+
+*Raw output: `results/v2/final/` (`speed-`, `builds-` and `proofs-run51540741752.log`, `compare-run51540738914.log`).*
+
+The sections below give each measurement's history, from version 1 on.
+
 ## Is the output the same?
 
 Yes. `bench/compare.py` ran both programs and compared standard output and exit status byte for byte.
@@ -36,7 +59,7 @@ The first version was compared the same way, before and after Rust was pinned to
 
 Three 100 MB files, `--panels 2 --color always`, output to `/dev/null`. For each file, the complete output of all three programs was also compared, and it was identical.
 
-### Version 2
+### Version 2, before part C
 
 Version 2 changed the Rattle program twice: part A replaced the reading layer with the proved one, and part B made `is_filled_with`, the check for a repeated line, compare eight bytes at a time as one 64-bit word, as hexyl does. Each was measured in its own run of `measurements.yml`. The runs landed on different machines (hexyl itself took 3.98 s on random bytes in the first and 6.05 s in the second), so the column that compares them is the Rattle time divided by hexyl's time on the same machine.
 

@@ -1,0 +1,1238 @@
+﻿2026-12-24T08:09:53.6765889Z Current runner version: '2.338.2'
+##[group]Runner Image Provisioner
+Hosted Compute Agent
+Version: 20261111.635
+Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Build Date: 2026-11-11T01:49:01Z
+Worker ID: {765e32fc-b3d6-4c32-a6e0-315585012737}
+Region: westus2
+Cloud: Azure
+##[endgroup]
+##[group]Operating System
+Ubuntu
+24.04.5
+LTS
+##[endgroup]
+##[group]Runner Image
+Image: ubuntu-24.04
+Version: 20261129.29.1
+Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+##[endgroup]
+##[group]GITHUB_TOKEN Permissions
+Actions: read
+Contents: read
+Metadata: read
+##[endgroup]
+Secret source: Actions
+Cache mode: write
+Prepare workflow directory
+Prepare all required actions
+Getting action download info
+Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+Download action repository 'actions/download-artifact@v4' (SHA:d3f86a106a0bac45b974a628896c90dbdf5c8093)
+Download action repository 'actions/cache@v4' (SHA:0057852bfaa89a56745cba8c7296529d2fc39830)
+Uses: MrPotato123540/hexyl-rattle-test/.github/workflows/experiment-batch.yml@refs/heads/v2-remeasure (9455d4954824ee147658346610a24389543f9a4a)
+##[group] Inputs
+  names: ["H1","H2","H3","H4","H5","H6","H7","H8","H9","H10","H10w","H11","H12","Z1","Z1-fix1","Z2","Z3","Z3-fix1","S1","S1-H2","S1-H3","S1-H12","S2","S3","S3-H8","S3-H9","S4","S5"]
+##[endgroup]
+Complete job name: changed / experiment (H12)
+##[group]Run actions/checkout@v4
+with:
+  repository: MrPotato123540/hexyl-rattle-test
+  token: ***
+  ssh-strict: true
+  ssh-user: git
+  persist-credentials: true
+  clean: true
+  sparse-checkout-cone-mode: true
+  fetch-depth: 1
+  fetch-tags: false
+  show-progress: true
+  lfs: false
+  submodules: false
+  set-safe-directory: true
+  allow-unsafe-pr-checkout: false
+env:
+  RATTLE_COMMIT: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+  RATTLE_SHA256: f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
+  COMPILER_RUN: 51065885581
+  HEXYL_COMMIT: 8eb6d4771ce1ec7af65d06bd335457783b77d557
+  SEED: 20261222
+  NAME: H12
+##[endgroup]
+Syncing repository: MrPotato123540/hexyl-rattle-test
+##[group]Getting Git version info
+Working directory is '/home/runner/work/hexyl-rattle-test/hexyl-rattle-test'
+[command]/usr/bin/git version
+git version 2.56.1
+##[endgroup]
+Temporarily overriding HOME='/home/runner/work/_temp/5d486054-7b8b-45c4-8419-416355335f1b' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/hexyl-rattle-test/hexyl-rattle-test
+Deleting the contents of '/home/runner/work/hexyl-rattle-test/hexyl-rattle-test'
+##[group]Initializing the repository
+[command]/usr/bin/git init /home/runner/work/hexyl-rattle-test/hexyl-rattle-test
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set advice.defaultBranchName false"
+Initialized empty Git repository in /home/runner/work/hexyl-rattle-test/hexyl-rattle-test/.git/
+[command]/usr/bin/git remote add origin https://github.com/MrPotato123540/hexyl-rattle-test
+##[endgroup]
+##[group]Disabling automatic garbage collection
+[command]/usr/bin/git config --local gc.auto 0
+##[endgroup]
+##[group]Setting up auth
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+[command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+##[endgroup]
+##[group]Fetching the repository
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +9455d4954824ee147658346610a24389543f9a4a:refs/remotes/origin/v2-remeasure
+From https://github.com/MrPotato123540/hexyl-rattle-test
+ * [new ref]         9455d4954824ee147658346610a24389543f9a4a -> origin/v2-remeasure
+##[endgroup]
+##[group]Determining the checkout info
+##[endgroup]
+[command]/usr/bin/git sparse-checkout disable
+[command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+##[group]Checking out the ref
+[command]/usr/bin/git checkout --progress --force -B v2-remeasure refs/remotes/origin/v2-remeasure
+Switched to a new branch 'v2-remeasure'
+branch 'v2-remeasure' set up to track 'origin/v2-remeasure'.
+##[endgroup]
+[command]/usr/bin/git log -1 --format=%H
+9455d4954824ee147658346610a24389543f9a4a
+##[group]Run rustup toolchain install "$(sed -n 's/^channel = "\(.*\)"$/\1/p' rust-toolchain.toml)" --profile minimal
+[36;1mrustup toolchain install "$(sed -n 's/^channel = "\(.*\)"$/\1/p' rust-toolchain.toml)" --profile minimal[0m
+[36;1mrustc --version[0m
+shell: /usr/bin/bash -e {0}
+env:
+  RATTLE_COMMIT: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+  RATTLE_SHA256: f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
+  COMPILER_RUN: 51065885581
+  HEXYL_COMMIT: 8eb6d4771ce1ec7af65d06bd335457783b77d557
+  SEED: 20261222
+  NAME: H12
+##[endgroup]
+info: syncing channel updates for 1.100.1-x86_64-unknown-linux-gnu
+info: latest update on 2026-11-27 for version 1.100.1 (20ddd0171 2026-11-25)
+info: downloading 3 components
+
+  1.100.1-x86_64-unknown-linux-gnu installed - rustc 1.100.1 (20ddd0171 2026-11-25)
+
+rustc 1.100.1 (20ddd0171 2026-11-25)
+##[group]Run actions/checkout@v4
+with:
+  repository: anthropics/rattle
+  ref: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+  path: rattle-src
+  token: ***
+  ssh-strict: true
+  ssh-user: git
+  persist-credentials: true
+  clean: true
+  sparse-checkout-cone-mode: true
+  fetch-depth: 1
+  fetch-tags: false
+  show-progress: true
+  lfs: false
+  submodules: false
+  set-safe-directory: true
+  allow-unsafe-pr-checkout: false
+env:
+  RATTLE_COMMIT: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+  RATTLE_SHA256: f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
+  COMPILER_RUN: 51065885581
+  HEXYL_COMMIT: 8eb6d4771ce1ec7af65d06bd335457783b77d557
+  SEED: 20261222
+  NAME: H12
+##[endgroup]
+Syncing repository: anthropics/rattle
+##[group]Getting Git version info
+Working directory is '/home/runner/work/hexyl-rattle-test/hexyl-rattle-test/rattle-src'
+[command]/usr/bin/git version
+git version 2.56.1
+##[endgroup]
+Temporarily overriding HOME='/home/runner/work/_temp/f58fccb8-1cf5-4da5-83bb-faa61ff96adc' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/hexyl-rattle-test/hexyl-rattle-test/rattle-src
+##[group]Initializing the repository
+[command]/usr/bin/git init /home/runner/work/hexyl-rattle-test/hexyl-rattle-test/rattle-src
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set advice.defaultBranchName false"
+Initialized empty Git repository in /home/runner/work/hexyl-rattle-test/hexyl-rattle-test/rattle-src/.git/
+[command]/usr/bin/git remote add origin https://github.com/anthropics/rattle
+##[endgroup]
+##[group]Disabling automatic garbage collection
+[command]/usr/bin/git config --local gc.auto 0
+##[endgroup]
+##[group]Setting up auth
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+[command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+##[endgroup]
+##[group]Fetching the repository
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 3237c1496bb7566637d2bacf51c67d8c984d4e56
+From https://github.com/anthropics/rattle
+ * branch                3237c1496bb7566637d2bacf51c67d8c984d4e56 -> FETCH_HEAD
+##[endgroup]
+##[group]Determining the checkout info
+##[endgroup]
+[command]/usr/bin/git sparse-checkout disable
+[command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+##[group]Checking out the ref
+[command]/usr/bin/git checkout --progress --force 3237c1496bb7566637d2bacf51c67d8c984d4e56
+Updating files:  24% (14532/59151)
+Updating files:  25% (14788/59151)
+Updating files:  26% (15380/59151)
+Updating files:  27% (15971/59151)
+Updating files:  28% (16563/59151)
+Updating files:  29% (17154/59151)
+Updating files:  30% (17746/59151)
+Updating files:  31% (18337/59151)
+Updating files:  32% (18929/59151)
+Updating files:  33% (19520/59151)
+Updating files:  34% (20112/59151)
+Updating files:  35% (20703/59151)
+Updating files:  36% (21295/59151)
+Updating files:  37% (21886/59151)
+Updating files:  38% (22478/59151)
+Updating files:  39% (23069/59151)
+Updating files:  40% (23661/59151)
+Updating files:  41% (24252/59151)
+Updating files:  42% (24844/59151)
+Updating files:  42% (24965/59151)
+Updating files:  43% (25435/59151)
+Updating files:  44% (26027/59151)
+Updating files:  45% (26618/59151)
+Updating files:  46% (27210/59151)
+Updating files:  47% (27801/59151)
+Updating files:  48% (28393/59151)
+Updating files:  49% (28984/59151)
+Updating files:  50% (29576/59151)
+Updating files:  51% (30168/59151)
+Updating files:  52% (30759/59151)
+Updating files:  53% (31351/59151)
+Updating files:  54% (31942/59151)
+Updating files:  55% (32534/59151)
+Updating files:  56% (33125/59151)
+Updating files:  57% (33717/59151)
+Updating files:  58% (34308/59151)
+Updating files:  59% (34900/59151)
+Updating files:  60% (35491/59151)
+Updating files:  61% (36083/59151)
+Updating files:  62% (36674/59151)
+Updating files:  63% (37266/59151)
+Updating files:  64% (37857/59151)
+Updating files:  65% (38449/59151)
+Updating files:  66% (39040/59151)
+Updating files:  67% (39632/59151)
+Updating files:  68% (40223/59151)
+Updating files:  69% (40815/59151)
+Updating files:  70% (41406/59151)
+Updating files:  71% (41998/59151)
+Updating files:  71% (42542/59151)
+Updating files:  72% (42589/59151)
+Updating files:  73% (43181/59151)
+Updating files:  74% (43772/59151)
+Updating files:  75% (44364/59151)
+Updating files:  76% (44955/59151)
+Updating files:  77% (45547/59151)
+Updating files:  78% (46138/59151)
+Updating files:  79% (46730/59151)
+Updating files:  80% (47321/59151)
+Updating files:  81% (47913/59151)
+Updating files:  82% (48504/59151)
+Updating files:  83% (49096/59151)
+Updating files:  84% (49687/59151)
+Updating files:  85% (50279/59151)
+Updating files:  86% (50870/59151)
+Updating files:  87% (51462/59151)
+Updating files:  88% (52053/59151)
+Updating files:  89% (52645/59151)
+Updating files:  90% (53236/59151)
+Updating files:  91% (53828/59151)
+Updating files:  92% (54419/59151)
+Updating files:  92% (54967/59151)
+Updating files:  93% (55011/59151)
+Updating files:  94% (55602/59151)
+Updating files:  95% (56194/59151)
+Updating files:  96% (56785/59151)
+Updating files:  97% (57377/59151)
+Updating files:  98% (57968/59151)
+Updating files:  99% (58560/59151)
+Updating files: 100% (59151/59151)
+Updating files: 100% (59151/59151), done.
+Note: switching to '3237c1496bb7566637d2bacf51c67d8c984d4e56'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 3237c1496 Initial release
+##[endgroup]
+[command]/usr/bin/git log -1 --format=%H
+3237c1496bb7566637d2bacf51c67d8c984d4e56
+##[group]Run actions/download-artifact@v4
+with:
+  name: rattle-compiler
+  run-id: 51065885581
+  github-token: ***
+  path: compiler
+  merge-multiple: false
+  repository: MrPotato123540/hexyl-rattle-test
+env:
+  RATTLE_COMMIT: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+  RATTLE_SHA256: f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
+  COMPILER_RUN: 51065885581
+  HEXYL_COMMIT: 8eb6d4771ce1ec7af65d06bd335457783b77d557
+  SEED: 20261222
+  NAME: H12
+##[endgroup]
+Downloading single artifact
+(node:2220) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:2220) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+Preparing to download the following artifacts:
+- rattle-compiler (ID: 17578747235, Size: 34172253, Expected Digest: sha256:b83406cc087e9b5631bf9105985c61e5daaabbf541c9a0a3d5f5dd8cbd2abce2)
+Downloading artifact '17578747235' from 'MrPotato123540/hexyl-rattle-test'
+Redirecting to blob download url: https://productionresultssa15.blob.core.windows.net/actions-results/aa1a2b0b-9ad0-8022-b564-d27907fe783c/workflow-job-run-5631334b-e49a-5e8a-996f-89f0059fc46c/artifacts/c2920ee6167275ec8e546624d6797a90031932c0fa1da257dffdd2642332361c.zip
+Starting download of artifact to: /home/runner/work/hexyl-rattle-test/hexyl-rattle-test/compiler
+(node:2220) [DEP0005] DeprecationWarning: Buffer() is deprecated due to security and usability issues. Please use the Buffer.alloc(), Buffer.allocUnsafe(), or Buffer.from() methods instead.
+SHA256 digest of downloaded artifact is b83406cc087e9b5631bf9105985c61e5daaabbf541c9a0a3d5f5dd8cbd2abce2
+Artifact download completed successfully.
+Total of 1 artifact(s) downloaded
+Download artifact has finished successfully
+##[group]Run set -euo pipefail
+[36;1mset -euo pipefail[0m
+[36;1marchive=$(ls compiler/*.tar.zst | head -n1)[0m
+[36;1mmkdir -p compiler/unpacked[0m
+[36;1mzstd -dc "$archive" | tar -xf - -C compiler/unpacked[0m
+[36;1mbinary=$(ls compiler/unpacked/*/rattle)[0m
+[36;1mecho "$RATTLE_SHA256  $binary" | sha256sum -c -[0m
+[36;1mmkdir -p rattle-src/rattle/build[0m
+[36;1minstall -m 755 "$binary" rattle-src/rattle/build/rattle[0m
+shell: /usr/bin/bash -e {0}
+env:
+  RATTLE_COMMIT: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+  RATTLE_SHA256: f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
+  COMPILER_RUN: 51065885581
+  HEXYL_COMMIT: 8eb6d4771ce1ec7af65d06bd335457783b77d557
+  SEED: 20261222
+  NAME: H12
+##[endgroup]
+compiler/unpacked/rattle-3237c1496-x86_64-linux/rattle: OK
+##[group]Run sudo fallocate -l 16G /swapfile2 && sudo chmod 600 /swapfile2
+[36;1msudo fallocate -l 16G /swapfile2 && sudo chmod 600 /swapfile2[0m
+[36;1msudo mkswap /swapfile2 >/dev/null && sudo swapon /swapfile2[0m
+shell: /usr/bin/bash -e {0}
+env:
+  RATTLE_COMMIT: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+  RATTLE_SHA256: f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
+  COMPILER_RUN: 51065885581
+  HEXYL_COMMIT: 8eb6d4771ce1ec7af65d06bd335457783b77d557
+  SEED: 20261222
+  NAME: H12
+##[endgroup]
+##[group]Run actions/cache/restore@v4
+with:
+  path: ~/.cache/bazel
+  key: experiments-3237c1496bb7566637d2bacf51c67d8c984d4e56-51540744543
+  restore-keys: experiments-3237c1496bb7566637d2bacf51c67d8c984d4e56-
+  enableCrossOsArchive: false
+  fail-on-cache-miss: false
+  lookup-only: false
+env:
+  RATTLE_COMMIT: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+  RATTLE_SHA256: f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
+  COMPILER_RUN: 51065885581
+  HEXYL_COMMIT: 8eb6d4771ce1ec7af65d06bd335457783b77d557
+  SEED: 20261222
+  NAME: H12
+##[endgroup]
+(node:2258) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Cache hit for: experiments-3237c1496bb7566637d2bacf51c67d8c984d4e56-51540744543
+(node:2258) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+Received 20971520 of 2916562927 (0.7%), 20.0 MBs/sec
+Received 155189248 of 2916562927 (5.3%), 74.0 MBs/sec
+Received 268435456 of 2916562927 (9.2%), 85.3 MBs/sec
+Received 402653184 of 2916562927 (13.8%), 96.0 MBs/sec
+Received 557842432 of 2916562927 (19.1%), 106.3 MBs/sec
+Received 704643072 of 2916562927 (24.2%), 111.9 MBs/sec
+Received 868220928 of 2916562927 (29.8%), 118.2 MBs/sec
+Received 1048576000 of 2916562927 (36.0%), 124.9 MBs/sec
+Received 1199570944 of 2916562927 (41.1%), 127.0 MBs/sec
+Received 1266679808 of 2916562927 (43.4%), 120.7 MBs/sec
+Received 1400897536 of 2916562927 (48.0%), 121.4 MBs/sec
+Received 1535115264 of 2916562927 (52.6%), 121.9 MBs/sec
+Received 1644167168 of 2916562927 (56.4%), 120.5 MBs/sec
+Received 1845493760 of 2916562927 (63.3%), 125.6 MBs/sec
+Received 1958739968 of 2916562927 (67.2%), 124.4 MBs/sec
+Received 2143289344 of 2916562927 (73.5%), 127.6 MBs/sec
+Received 2269118464 of 2916562927 (77.8%), 127.2 MBs/sec
+Received 2411724800 of 2916562927 (82.7%), 127.7 MBs/sec
+Received 2545942528 of 2916562927 (87.3%), 127.7 MBs/sec
+Received 2680160256 of 2916562927 (91.9%), 127.7 MBs/sec
+Received 2805989376 of 2916562927 (96.2%), 127.3 MBs/sec
+Received 2916562927 of 2916562927 (100.0%), 127.4 MBs/sec
+Cache Size: ~2781 MB (2916562927 B)
+[command]/usr/bin/tar -xf /home/runner/work/_temp/40f496e0-9249-4a79-bdf5-2f7cd915fb41/cache.tzst -P -C /home/runner/work/hexyl-rattle-test/hexyl-rattle-test --use-compress-program unzstd
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/process-wrapper: time stamp 2036-12-21 07:58:46 is 315359231.680095774 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/daemonize: time stamp 2036-12-21 07:58:46 is 315359231.679963638 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/linux-sandbox: time stamp 2036-12-21 07:58:46 is 315359231.672027198 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/install_base_key: time stamp 2036-12-21 07:58:46 is 315359231.671978506 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/xcode-locator: time stamp 2036-12-21 07:58:46 is 315359231.671936143 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/build-label.txt: time stamp 2036-12-21 07:58:46 is 315359231.671903715 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/WORKSPACE: time stamp 2036-12-21 07:58:46 is 315359231.671845929 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.671772631 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/native/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.67167103 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/native/windows/system_cpu_speed_monitor_jni.cc: time stamp 2036-12-21 07:58:46 is 315359231.67160384 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/native/windows/system_suspension_monitor_jni.cc: time stamp 2036-12-21 07:58:46 is 315359231.671572063 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/native/windows/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.671540256 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/native/windows/process.cc: time stamp 2036-12-21 07:58:46 is 315359231.671479977 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/native/windows/util.h: time stamp 2036-12-21 07:58:46 is 315359231.671436022 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/native/windows/system_load_advisory_monitor_jni.cc: time stamp 2036-12-21 07:58:46 is 315359231.671400089 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/native/windows/system_memory_pressure_jni.cc: time stamp 2036-12-21 07:58:46 is 315359231.671357926 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/native/windows/sleep_prevention_jni.cc: time stamp 2036-12-21 07:58:46 is 315359231.671329844 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/native/windows/util.cc: time stamp 2036-12-21 07:58:46 is 315359231.671282905 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/native/windows/system_thermal_monitor_jni.cc: time stamp 2036-12-21 07:58:46 is 315359231.671241233 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/native/windows/file-jni.cc: time stamp 2036-12-21 07:58:46 is 315359231.671201334 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/native/windows/jni-util.h: time stamp 2036-12-21 07:58:46 is 315359231.671167584 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/native/windows/processes-jni.cc: time stamp 2036-12-21 07:58:46 is 315359231.671109949 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/native/windows/file.cc: time stamp 2036-12-21 07:58:46 is 315359231.671024232 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/native/windows/system_disk_space_monitor_jni.cc: time stamp 2036-12-21 07:58:46 is 315359231.670987657 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/native/windows/system_network_stats.cc: time stamp 2036-12-21 07:58:46 is 315359231.670958424 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/native/windows/process.h: time stamp 2036-12-21 07:58:46 is 315359231.670918966 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/native/windows/jni-util.cc: time stamp 2036-12-21 07:58:46 is 315359231.670889282 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/native/windows/file.h: time stamp 2036-12-21 07:58:46 is 315359231.670846388 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/cpp/util/errors_posix.cc: time stamp 2036-12-21 07:58:46 is 315359231.670717898 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/cpp/util/md5.cc: time stamp 2036-12-21 07:58:46 is 315359231.670668955 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/cpp/util/file_posix.cc: time stamp 2036-12-21 07:58:46 is 315359231.670610929 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/cpp/util/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.670576408 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/cpp/util/md5.h: time stamp 2036-12-21 07:58:46 is 315359231.670537691 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/cpp/util/numbers.cc: time stamp 2036-12-21 07:58:46 is 315359231.670482188 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/cpp/util/errors.h: time stamp 2036-12-21 07:58:46 is 315359231.670448859 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/cpp/util/port.cc: time stamp 2036-12-21 07:58:46 is 315359231.670420817 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/cpp/util/bazel_log_handler.cc: time stamp 2036-12-21 07:58:46 is 315359231.67038194 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/cpp/util/strings.h: time stamp 2036-12-21 07:58:46 is 315359231.670339627 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/cpp/util/logging.h: time stamp 2036-12-21 07:58:46 is 315359231.6702944 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/cpp/util/path_posix.cc: time stamp 2036-12-21 07:58:46 is 315359231.670259088 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/cpp/util/bazel_log_handler.h: time stamp 2036-12-21 07:58:46 is 315359231.670223014 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/cpp/util/path.h: time stamp 2036-12-21 07:58:46 is 315359231.670189825 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/cpp/util/port.h: time stamp 2036-12-21 07:58:46 is 315359231.670150687 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/cpp/util/logging.cc: time stamp 2036-12-21 07:58:46 is 315359231.67011874 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/cpp/util/file_platform.h: time stamp 2036-12-21 07:58:46 is 315359231.670071199 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/cpp/util/errors_windows.cc: time stamp 2036-12-21 07:58:46 is 315359231.670027605 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/cpp/util/exit_code.h: time stamp 2036-12-21 07:58:46 is 315359231.66999774 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/cpp/util/numbers.h: time stamp 2036-12-21 07:58:46 is 315359231.669969489 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/cpp/util/path_platform.h: time stamp 2036-12-21 07:58:46 is 315359231.66993017 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/cpp/util/strings.cc: time stamp 2036-12-21 07:58:46 is 315359231.669863762 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/cpp/util/file.cc: time stamp 2036-12-21 07:58:46 is 315359231.669829191 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/cpp/util/path_windows.cc: time stamp 2036-12-21 07:58:46 is 315359231.669757935 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/cpp/util/path.cc: time stamp 2036-12-21 07:58:46 is 315359231.669721221 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/cpp/util/file_windows.cc: time stamp 2036-12-21 07:58:46 is 315359231.669647151 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/cpp/util/file.h: time stamp 2036-12-21 07:58:46 is 315359231.669604808 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/protobuf/stardoc_output.proto: time stamp 2036-12-21 07:58:46 is 315359231.66951861 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/protobuf/execution_statistics.proto: time stamp 2036-12-21 07:58:46 is 315359231.66947781 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/protobuf/builtin.proto: time stamp 2036-12-21 07:58:46 is 315359231.669444671 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/protobuf/desugar_deps.proto: time stamp 2036-12-21 07:58:46 is 315359231.669407716 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/protobuf/bazel_flags.proto: time stamp 2036-12-21 07:58:46 is 315359231.669372504 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/protobuf/execution_graph.proto: time stamp 2036-12-21 07:58:46 is 315359231.669333346 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/protobuf/command_server.proto: time stamp 2036-12-21 07:58:46 is 315359231.669284173 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/protobuf/build.proto: time stamp 2036-12-21 07:58:46 is 315359231.669215121 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/protobuf/command_line.proto: time stamp 2036-12-21 07:58:46 is 315359231.669170094 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/protobuf/remote_execution_log.proto: time stamp 2036-12-21 07:58:46 is 315359231.669127671 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/protobuf/analysis_v2.proto: time stamp 2036-12-21 07:58:46 is 315359231.66907971 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/protobuf/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.669044067 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/protobuf/deps.proto: time stamp 2036-12-21 07:58:46 is 315359231.669007203 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/protobuf/worker_protocol.proto: time stamp 2036-12-21 07:58:46 is 315359231.668965831 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/protobuf/remote_scrubbing.proto: time stamp 2036-12-21 07:58:46 is 315359231.668926743 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/protobuf/project/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.668867916 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/protobuf/project/buildable_unit.proto: time stamp 2036-12-21 07:58:46 is 315359231.668828207 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/protobuf/project/enforcement_policy.proto: time stamp 2036-12-21 07:58:46 is 315359231.668779075 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/protobuf/project/project.proto: time stamp 2036-12-21 07:58:46 is 315359231.668748359 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/protobuf/project/project_proto.scl: time stamp 2036-12-21 07:58:46 is 315359231.668710503 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/protobuf/action_cache.proto: time stamp 2036-12-21 07:58:46 is 315359231.668667249 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/protobuf/test_status.proto: time stamp 2036-12-21 07:58:46 is 315359231.668630224 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/protobuf/java_compilation.proto: time stamp 2036-12-21 07:58:46 is 315359231.668594441 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/protobuf/crash_debugging.proto: time stamp 2036-12-21 07:58:46 is 315359231.668565458 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/protobuf/file_invalidation_data.proto: time stamp 2036-12-21 07:58:46 is 315359231.668525559 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/protobuf/bazel_output_service.proto: time stamp 2036-12-21 07:58:46 is 315359231.668472731 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/protobuf/bazel_output_service_rev2.proto: time stamp 2036-12-21 07:58:46 is 315359231.668436567 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/protobuf/invocation_policy.proto: time stamp 2036-12-21 07:58:46 is 315359231.668393453 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/protobuf/crosstool_config.proto: time stamp 2036-12-21 07:58:46 is 315359231.668326023 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/protobuf/spawn.proto: time stamp 2036-12-21 07:58:46 is 315359231.668266425 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/protobuf/cache_salt.proto: time stamp 2036-12-21 07:58:46 is 315359231.668225614 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/protobuf/xcode_config.proto: time stamp 2036-12-21 07:58:46 is 315359231.668194168 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/protobuf/extra_actions_base.proto: time stamp 2036-12-21 07:58:46 is 315359231.66815507 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/protobuf/memory_pressure.proto: time stamp 2036-12-21 07:58:46 is 315359231.668120749 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/protobuf/option_filters.proto: time stamp 2036-12-21 07:58:46 is 315359231.668083894 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/protobuf/strategy_policy.proto: time stamp 2036-12-21 07:58:46 is 315359231.668050275 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/main/protobuf/failure_details.proto: time stamp 2036-12-21 07:58:46 is 315359231.667921213 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/java_tools/buildjar/java/com/google/devtools/build/buildjar/jarhelper/JarCreator.java: time stamp 2036-12-21 07:58:46 is 315359231.667639877 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/java_tools/buildjar/java/com/google/devtools/build/buildjar/jarhelper/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.667593718 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/java_tools/buildjar/java/com/google/devtools/build/buildjar/jarhelper/JarHelper.java: time stamp 2036-12-21 07:58:46 is 315359231.667548481 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/java_tools/import_deps_checker/java/com/google/devtools/build/importdeps/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.667303288 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/conditions/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.667197852 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/tools/launcher/bash_launcher.cc: time stamp 2036-12-21 07:58:46 is 315359231.667110542 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/tools/launcher/launcher_maker_test.bzl: time stamp 2036-12-21 07:58:46 is 315359231.667070092 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/tools/launcher/java_launcher.cc: time stamp 2036-12-21 07:58:46 is 315359231.667015802 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/tools/launcher/launcher_main.cc: time stamp 2036-12-21 07:58:46 is 315359231.666983744 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/tools/launcher/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.666947831 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/tools/launcher/launcher_maker_test.cc: time stamp 2036-12-21 07:58:46 is 315359231.666907551 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/tools/launcher/win_resources.rc: time stamp 2036-12-21 07:58:46 is 315359231.66687935 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/tools/launcher/python_launcher.h: time stamp 2036-12-21 07:58:46 is 315359231.666841944 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/tools/launcher/launcher_maker.cc: time stamp 2036-12-21 07:58:46 is 315359231.666808995 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/tools/launcher/util/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.666739252 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/tools/launcher/util/launcher_util_test.cc: time stamp 2036-12-21 07:58:46 is 315359231.666692863 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/tools/launcher/util/data_parser.h: time stamp 2036-12-21 07:58:46 is 315359231.666654657 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/tools/launcher/util/launcher_util.cc: time stamp 2036-12-21 07:58:46 is 315359231.666611152 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/tools/launcher/util/data_parser.cc: time stamp 2036-12-21 07:58:46 is 315359231.666579415 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/tools/launcher/util/data_parser_test.cc: time stamp 2036-12-21 07:58:46 is 315359231.666536942 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/tools/launcher/util/launcher_util.h: time stamp 2036-12-21 07:58:46 is 315359231.666478095 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/tools/launcher/util/dummy.cc: time stamp 2036-12-21 07:58:46 is 315359231.666444806 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/tools/launcher/java_launcher.h: time stamp 2036-12-21 07:58:46 is 315359231.66640043 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/tools/launcher/win_manifest.xml: time stamp 2036-12-21 07:58:46 is 315359231.666368863 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/tools/launcher/win_rules.bzl: time stamp 2036-12-21 07:58:46 is 315359231.666340952 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/tools/launcher/launcher.cc: time stamp 2036-12-21 07:58:46 is 315359231.66629942 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/tools/launcher/bash_launcher.h: time stamp 2036-12-21 07:58:46 is 315359231.66625873 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/tools/launcher/launcher.h: time stamp 2036-12-21 07:58:46 is 315359231.66621817 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/tools/launcher/dummy.cc: time stamp 2036-12-21 07:58:46 is 315359231.666178411 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/src/tools/launcher/python_launcher.cc: time stamp 2036-12-21 07:58:46 is 315359231.666148326 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/DISCLAIMER: time stamp 2036-12-21 07:58:46 is 315359231.666074647 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/readme.txt: time stamp 2036-12-21 07:58:46 is 315359231.66604287 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/release: time stamp 2036-12-21 07:58:46 is 315359231.666015469 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/bin/keytool: time stamp 2036-12-21 07:58:46 is 315359231.665938095 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/bin/java: time stamp 2036-12-21 07:58:46 is 315359231.665886999 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/conf/net.properties: time stamp 2036-12-21 07:58:46 is 315359231.665815593 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/conf/security/policy/README.txt: time stamp 2036-12-21 07:58:46 is 315359231.665696307 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/conf/security/policy/unlimited/default_local.policy: time stamp 2036-12-21 07:58:46 is 315359231.665640975 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/conf/security/policy/unlimited/default_US_export.policy: time stamp 2036-12-21 07:58:46 is 315359231.665600995 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/conf/security/policy/limited/exempt_local.policy: time stamp 2036-12-21 07:58:46 is 315359231.665544331 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/conf/security/policy/limited/default_local.policy: time stamp 2036-12-21 07:58:46 is 315359231.665516109 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/conf/security/policy/limited/default_US_export.policy: time stamp 2036-12-21 07:58:46 is 315359231.665488909 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/conf/security/java.security: time stamp 2036-12-21 07:58:46 is 315359231.665344355 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/conf/jaxp.properties: time stamp 2036-12-21 07:58:46 is 315359231.665292839 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/conf/jaxp-strict.properties.template: time stamp 2036-12-21 07:58:46 is 315359231.665247371 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/conf/sdp/sdp.conf.template: time stamp 2036-12-21 07:58:46 is 315359231.665181073 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/conf/logging.properties: time stamp 2036-12-21 07:58:46 is 315359231.665141514 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/jdk.unsupported/LICENSE: time stamp 2036-12-21 07:58:46 is 315359231.665029208 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/jdk.unsupported/ASSEMBLY_EXCEPTION: time stamp 2036-12-21 07:58:46 is 315359231.664988257 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/jdk.unsupported/ADDITIONAL_LICENSE_INFO: time stamp 2036-12-21 07:58:46 is 315359231.66494981 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/java.management/LICENSE: time stamp 2036-12-21 07:58:46 is 315359231.66486885 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/java.management/ASSEMBLY_EXCEPTION: time stamp 2036-12-21 07:58:46 is 315359231.664829812 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/java.management/ADDITIONAL_LICENSE_INFO: time stamp 2036-12-21 07:58:46 is 315359231.664772838 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/java.sql/LICENSE: time stamp 2036-12-21 07:58:46 is 315359231.664687421 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/java.sql/ASSEMBLY_EXCEPTION: time stamp 2036-12-21 07:58:46 is 315359231.664651468 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/java.sql/ADDITIONAL_LICENSE_INFO: time stamp 2036-12-21 07:58:46 is 315359231.664612571 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/java.compiler/LICENSE: time stamp 2036-12-21 07:58:46 is 315359231.664522207 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/java.compiler/ASSEMBLY_EXCEPTION: time stamp 2036-12-21 07:58:46 is 315359231.664489148 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/java.compiler/ADDITIONAL_LICENSE_INFO: time stamp 2036-12-21 07:58:46 is 315359231.664453745 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/java.base/LICENSE: time stamp 2036-12-21 07:58:46 is 315359231.664367027 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/java.base/icu.md: time stamp 2036-12-21 07:58:46 is 315359231.664324143 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/java.base/cldr.md: time stamp 2036-12-21 07:58:46 is 315359231.664275131 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/java.base/c-libutl.md: time stamp 2036-12-21 07:58:46 is 315359231.664232347 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/java.base/unicode.md: time stamp 2036-12-21 07:58:46 is 315359231.664176384 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/java.base/siphash.md: time stamp 2036-12-21 07:58:46 is 315359231.664131117 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/java.base/aes.md: time stamp 2036-12-21 07:58:46 is 315359231.66409952 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/java.base/public_suffix.md: time stamp 2036-12-21 07:58:46 is 315359231.664046091 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/java.base/ASSEMBLY_EXCEPTION: time stamp 2036-12-21 07:58:46 is 315359231.664012561 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/java.base/ADDITIONAL_LICENSE_INFO: time stamp 2036-12-21 07:58:46 is 315359231.66398472 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/java.instrument/LICENSE: time stamp 2036-12-21 07:58:46 is 315359231.663886695 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/java.instrument/ASSEMBLY_EXCEPTION: time stamp 2036-12-21 07:58:46 is 315359231.663852544 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/java.instrument/ADDITIONAL_LICENSE_INFO: time stamp 2036-12-21 07:58:46 is 315359231.663824513 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/java.naming/LICENSE: time stamp 2036-12-21 07:58:46 is 315359231.66371468 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/java.naming/ASSEMBLY_EXCEPTION: time stamp 2036-12-21 07:58:46 is 315359231.663679208 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/java.naming/ADDITIONAL_LICENSE_INFO: time stamp 2036-12-21 07:58:46 is 315359231.663650866 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/java.security.sasl/LICENSE: time stamp 2036-12-21 07:58:46 is 315359231.663553631 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/java.security.sasl/ASSEMBLY_EXCEPTION: time stamp 2036-12-21 07:58:46 is 315359231.663509736 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/java.security.sasl/ADDITIONAL_LICENSE_INFO: time stamp 2036-12-21 07:58:46 is 315359231.663480623 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/java.transaction.xa/LICENSE: time stamp 2036-12-21 07:58:46 is 315359231.663395647 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/java.transaction.xa/ASSEMBLY_EXCEPTION: time stamp 2036-12-21 07:58:46 is 315359231.663353345 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/java.transaction.xa/ADDITIONAL_LICENSE_INFO: time stamp 2036-12-21 07:58:46 is 315359231.663319024 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/java.xml/dom.md: time stamp 2036-12-21 07:58:46 is 315359231.663220277 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/java.xml/LICENSE: time stamp 2036-12-21 07:58:46 is 315359231.663160479 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/java.xml/xmlspec.md: time stamp 2036-12-21 07:58:46 is 315359231.663123043 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/java.xml/xhtml10.md: time stamp 2036-12-21 07:58:46 is 315359231.663074972 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/java.xml/xhtml11schema.md: time stamp 2036-12-21 07:58:46 is 315359231.663039409 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/java.xml/xerces.md: time stamp 2036-12-21 07:58:46 is 315359231.662989806 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/java.xml/xhtml10schema.md: time stamp 2036-12-21 07:58:46 is 315359231.66295217 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/java.xml/jcup.md: time stamp 2036-12-21 07:58:46 is 315359231.66291135 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/java.xml/xhtml11.md: time stamp 2036-12-21 07:58:46 is 315359231.662882197 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/java.xml/xalan.md: time stamp 2036-12-21 07:58:46 is 315359231.662830921 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/java.xml/schema10part2.md: time stamp 2036-12-21 07:58:46 is 315359231.662778253 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/java.xml/schema10part1.md: time stamp 2036-12-21 07:58:46 is 315359231.662732034 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/java.xml/ASSEMBLY_EXCEPTION: time stamp 2036-12-21 07:58:46 is 315359231.662695209 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/java.xml/ADDITIONAL_LICENSE_INFO: time stamp 2036-12-21 07:58:46 is 315359231.662662892 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/java.xml/xmlxsd.md: time stamp 2036-12-21 07:58:46 is 315359231.662626207 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/java.xml/bcel.md: time stamp 2036-12-21 07:58:46 is 315359231.662566789 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/jdk.management/LICENSE: time stamp 2036-12-21 07:58:46 is 315359231.662475284 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/jdk.management/ASSEMBLY_EXCEPTION: time stamp 2036-12-21 07:58:46 is 315359231.662442205 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/jdk.management/ADDITIONAL_LICENSE_INFO: time stamp 2036-12-21 07:58:46 is 315359231.662400483 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/jdk.crypto.ec/LICENSE: time stamp 2036-12-21 07:58:46 is 315359231.662316168 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/jdk.crypto.ec/ASSEMBLY_EXCEPTION: time stamp 2036-12-21 07:58:46 is 315359231.662280445 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/jdk.crypto.ec/ADDITIONAL_LICENSE_INFO: time stamp 2036-12-21 07:58:46 is 315359231.662237261 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/java.logging/LICENSE: time stamp 2036-12-21 07:58:46 is 315359231.662145495 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/java.logging/ASSEMBLY_EXCEPTION: time stamp 2036-12-21 07:58:46 is 315359231.662111495 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/java.logging/ADDITIONAL_LICENSE_INFO: time stamp 2036-12-21 07:58:46 is 315359231.662074249 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/jdk.net/LICENSE: time stamp 2036-12-21 07:58:46 is 315359231.661981672 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/jdk.net/ASSEMBLY_EXCEPTION: time stamp 2036-12-21 07:58:46 is 315359231.661938719 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/legal/jdk.net/ADDITIONAL_LICENSE_INFO: time stamp 2036-12-21 07:58:46 is 315359231.661907993 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/lib/libnio.so: time stamp 2036-12-21 07:58:46 is 315359231.661666715 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/lib/jexec: time stamp 2036-12-21 07:58:46 is 315359231.661605244 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/lib/libdt_socket.so: time stamp 2036-12-21 07:58:46 is 315359231.661545576 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/lib/libmanagement.so: time stamp 2036-12-21 07:58:46 is 315359231.661473399 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/lib/jrt-fs.jar: time stamp 2036-12-21 07:58:46 is 315359231.661307423 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/lib/libjdwp.so: time stamp 2036-12-21 07:58:46 is 315359231.661000088 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/lib/security/public_suffix_list.dat: time stamp 2036-12-21 07:58:46 is 315359231.660710579 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/lib/security/blocked.certs: time stamp 2036-12-21 07:58:46 is 315359231.660673253 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/lib/security/cacerts: time stamp 2036-12-21 07:58:46 is 315359231.66052903 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/lib/libmanagement_ext.so: time stamp 2036-12-21 07:58:46 is 315359231.66046852 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/lib/tzdb.dat: time stamp 2036-12-21 07:58:46 is 315359231.660335273 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/lib/jspawnhelper: time stamp 2036-12-21 07:58:46 is 315359231.660263106 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/lib/classlist: time stamp 2036-12-21 07:58:46 is 315359231.660127024 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/lib/libjimage.so: time stamp 2036-12-21 07:58:46 is 315359231.659930693 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/lib/libsimdsort.so: time stamp 2036-12-21 07:58:46 is 315359231.659565852 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/lib/modules: time stamp 2036-12-21 07:58:46 is 315359231.445629039 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/lib/libjsig.so: time stamp 2036-12-21 07:58:46 is 315359231.445484175 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/lib/jvm.cfg: time stamp 2036-12-21 07:58:46 is 315359231.445438897 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/lib/libjli.so: time stamp 2036-12-21 07:58:46 is 315359231.445308014 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/lib/libsyslookup.so: time stamp 2036-12-21 07:58:46 is 315359231.445236197 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/lib/libinstrument.so: time stamp 2036-12-21 07:58:46 is 315359231.438733862 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/lib/libextnet.so: time stamp 2036-12-21 07:58:46 is 315359231.438628866 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/lib/libnet.so: time stamp 2036-12-21 07:58:46 is 315359231.438506385 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/lib/libverify.so: time stamp 2036-12-21 07:58:46 is 315359231.438374609 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/lib/libjava.so: time stamp 2036-12-21 07:58:46 is 315359231.438134353 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/lib/libzip.so: time stamp 2036-12-21 07:58:46 is 315359231.438042768 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/lib/server/libjvm.so: time stamp 2036-12-21 07:58:46 is 315359231.284581337 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/lib/server/libjsig.so: time stamp 2036-12-21 07:58:46 is 315359231.284427609 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/jdk/ASSEMBLY_EXCEPTION: time stamp 2036-12-21 07:58:46 is 315359231.284349283 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/build_rules/java_rules_skylark.bzl: time stamp 2036-12-21 07:58:46 is 315359231.284221033 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/build_rules/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.284177038 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/build_rules/utilities.bzl: time stamp 2036-12-21 07:58:46 is 315359231.284132252 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/build_rules/test_rules_private.bzl: time stamp 2036-12-21 07:58:46 is 315359231.284092343 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/build_rules/test_rules.bzl: time stamp 2036-12-21 07:58:46 is 315359231.284041367 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/python/python_version.bzl: time stamp 2036-12-21 07:58:46 is 315359231.283956311 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/python/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.283919637 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/python/pywrapper_template.txt: time stamp 2036-12-21 07:58:46 is 315359231.283879237 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/python/runfiles/runfiles.py: time stamp 2036-12-21 07:58:46 is 315359231.283803935 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/python/runfiles/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.283743035 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/python/srcs_version.bzl: time stamp 2036-12-21 07:58:46 is 315359231.283566393 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/python/toolchain.bzl: time stamp 2036-12-21 07:58:46 is 315359231.283507636 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/python/utils.bzl: time stamp 2036-12-21 07:58:46 is 315359231.283439255 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/python/python_bootstrap_template.txt: time stamp 2036-12-21 07:58:46 is 315359231.283364574 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/python/private/py_test_alias.bzl: time stamp 2036-12-21 07:58:46 is 315359231.283291055 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/python/pywrapper_test.py: time stamp 2036-12-21 07:58:46 is 315359231.283236124 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/allowlists/config_feature_flag/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.283127964 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/allowlists/initializer_allowlist/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.283056858 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/allowlists/skip_validations_allowlist/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.282989238 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/allowlists/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.282937501 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/allowlists/subrules_allowlist/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.282869691 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/allowlists/dormant_dependency_allowlist/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.282702974 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/allowlists/function_transition_allowlist/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.282601684 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/allowlists/extend_rule_allowlist/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.282527083 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/test/CoverageOutputGenerator/java/com/google/devtools/coverageoutputgenerator/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.282250824 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/test/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.282168772 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/test/test-setup.sh: time stamp 2036-12-21 07:58:46 is 315359231.282114893 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/test/generate-xml.sh: time stamp 2036-12-21 07:58:46 is 315359231.282074823 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/test/dummy.sh: time stamp 2036-12-21 07:58:46 is 315359231.282040462 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/test/collect_coverage.sh: time stamp 2036-12-21 07:58:46 is 315359231.281992762 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/test/collect_cc_coverage.sh: time stamp 2036-12-21 07:58:46 is 315359231.281865603 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/test/extensions.bzl: time stamp 2036-12-21 07:58:46 is 315359231.281804593 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/test/default_test_toolchain.bzl: time stamp 2036-12-21 07:58:46 is 315359231.281745545 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/objc/mcov_stub: time stamp 2036-12-21 07:58:46 is 315359231.281652017 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/objc/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.281614531 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/objc/objc_dummy.mm: time stamp 2036-12-21 07:58:46 is 315359231.281580571 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/objc/gcov_stub: time stamp 2036-12-21 07:58:46 is 315359231.281545909 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/objc/dummy.c: time stamp 2036-12-21 07:58:46 is 315359231.281504318 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/cpp/cc_toolchain_config_lib.bzl: time stamp 2036-12-21 07:58:46 is 315359231.281438941 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/cpp/build_info_translation_helper.cc: time stamp 2036-12-21 07:58:46 is 315359231.28141143 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/cpp/cc_configure.bzl: time stamp 2036-12-21 07:58:46 is 315359231.281369578 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/cpp/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.281331912 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/cpp/runfiles/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.281261118 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/cpp/runfiles/runfiles.h: time stamp 2036-12-21 07:58:46 is 315359231.281228509 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/cpp/build_info_entry_set.cc: time stamp 2036-12-21 07:58:46 is 315359231.281189061 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/cpp/windows_cc_configure.bzl: time stamp 2036-12-21 07:58:46 is 315359231.281151054 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/cpp/build_info_translation_helper_test.cc: time stamp 2036-12-21 07:58:46 is 315359231.281108672 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/cpp/lib_cc_configure.bzl: time stamp 2036-12-21 07:58:46 is 315359231.281061652 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/cpp/cc_flags_supplier.bzl: time stamp 2036-12-21 07:58:46 is 315359231.281004968 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/cpp/test_data/duplicated_key.txt: time stamp 2036-12-21 07:58:46 is 315359231.28091849 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/cpp/test_data/correct_file_format.txt: time stamp 2036-12-21 07:58:46 is 315359231.280869057 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/cpp/test_data/no_separator.txt: time stamp 2036-12-21 07:58:46 is 315359231.280816439 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/cpp/build_info_translation_helper.h: time stamp 2036-12-21 07:58:46 is 315359231.280736951 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/cpp/build_info_entry_set.h: time stamp 2036-12-21 07:58:46 is 315359231.280684914 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/cpp/toolchain_utils.bzl: time stamp 2036-12-21 07:58:46 is 315359231.280625245 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/cpp/modules_tools/aggregate-ddi: time stamp 2036-12-21 07:58:46 is 315359231.280442354 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/cpp/modules_tools/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.280396636 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/cpp/modules_tools/generate-modmap: time stamp 2036-12-21 07:58:46 is 315359231.280230761 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/cpp/compiler_flag.bzl: time stamp 2036-12-21 07:58:46 is 315359231.280180466 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/cpp/unix_cc_toolchain_config.bzl: time stamp 2036-12-21 07:58:46 is 315359231.280140497 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.280087328 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/res/winsdk_toolchain.bzl: time stamp 2036-12-21 07:58:46 is 315359231.279998567 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/res/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.279947661 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/res/win_res.bzl: time stamp 2036-12-21 07:58:46 is 315359231.279891197 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/res/winsdk_configure.bzl: time stamp 2036-12-21 07:58:46 is 315359231.279833552 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/launcher/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.279728747 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/launcher/empty.sh: time stamp 2036-12-21 07:58:46 is 315359231.279677501 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/launcher/BUILD.bootstrap: time stamp 2036-12-21 07:58:46 is 315359231.279620346 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/sh/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.279537603 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/sh/sh_toolchain.bzl: time stamp 2036-12-21 07:58:46 is 315359231.279490053 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/build_defs/cc/action_names.bzl: time stamp 2036-12-21 07:58:46 is 315359231.279373781 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/build_defs/cc/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.2793196 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/build_defs/cc/whitelists/starlark_hdrs_check/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.279206503 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/build_defs/cc/whitelists/parse_headers_and_layering_check/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.279134086 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/build_defs/cc/cc_import.bzl: time stamp 2036-12-21 07:58:46 is 315359231.279080216 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/build_defs/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.279036791 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/build_defs/repo/cache.bzl: time stamp 2036-12-21 07:58:46 is 315359231.278962401 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/build_defs/repo/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.278926548 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/build_defs/repo/jvm.bzl: time stamp 2036-12-21 07:58:46 is 315359231.278879789 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/build_defs/repo/local.bzl: time stamp 2036-12-21 07:58:46 is 315359231.278826139 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/build_defs/repo/git.bzl: time stamp 2036-12-21 07:58:46 is 315359231.278758269 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/build_defs/repo/http.bzl: time stamp 2036-12-21 07:58:46 is 315359231.278690468 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/build_defs/repo/java.bzl: time stamp 2036-12-21 07:58:46 is 315359231.27864441 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/build_defs/repo/utils.bzl: time stamp 2036-12-21 07:58:46 is 315359231.278574126 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/build_defs/repo/git_worker.bzl: time stamp 2036-12-21 07:58:46 is 315359231.278510101 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/build_defs/build_info/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.278418034 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/build_defs/build_info/bazel_java_build_info.bzl: time stamp 2036-12-21 07:58:46 is 315359231.278366338 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/build_defs/build_info/bazel_cc_build_info.bzl: time stamp 2036-12-21 07:58:46 is 315359231.278324516 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/build_defs/build_info/templates/non_volatile_file.h.template: time stamp 2036-12-21 07:58:46 is 315359231.27826671 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/build_defs/build_info/templates/volatile_file.h.template: time stamp 2036-12-21 07:58:46 is 315359231.27823975 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/build_defs/build_info/templates/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.278214032 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/build_defs/build_info/templates/volatile_file.properties.template: time stamp 2036-12-21 07:58:46 is 315359231.278182786 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/build_defs/build_info/templates/redacted_file.h.template: time stamp 2036-12-21 07:58:46 is 315359231.278156457 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/build_defs/build_info/templates/redacted_file.properties.template: time stamp 2036-12-21 07:58:46 is 315359231.278128586 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/build_defs/build_info/templates/non_volatile_file.properties.template: time stamp 2036-12-21 07:58:46 is 315359231.278102106 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/build_defs/pkg/path.bzl: time stamp 2036-12-21 07:58:46 is 315359231.278039874 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/build_defs/pkg/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.278004712 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/build_defs/pkg/archive.py: time stamp 2036-12-21 07:58:46 is 315359231.277970882 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/build_defs/pkg/pkg.bzl: time stamp 2036-12-21 07:58:46 is 315359231.27794261 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/build_defs/pkg/build_tar.py: time stamp 2036-12-21 07:58:46 is 315359231.277913437 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/build_defs/hash/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.277860699 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/build_defs/hash/sha256.py: time stamp 2036-12-21 07:58:46 is 315359231.277829012 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/build_defs/hash/hash.bzl: time stamp 2036-12-21 07:58:46 is 315359231.277783084 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/whitelists/config_feature_flag/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.277670467 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/whitelists/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.277609737 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/whitelists/function_transition_whitelist/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.277525562 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/buildstamp/get_workspace_status: time stamp 2036-12-21 07:58:46 is 315359231.27742979 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/buildstamp/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.277380858 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/osx/xcode_locator.m: time stamp 2036-12-21 07:58:46 is 315359231.277270344 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/osx/xcode_version_flag.bzl: time stamp 2036-12-21 07:58:46 is 315359231.277204556 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/osx/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.277150476 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/osx/xcode_locator_stub.sh: time stamp 2036-12-21 07:58:46 is 315359231.277101984 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/osx/xcode_configure.bzl: time stamp 2036-12-21 07:58:46 is 315359231.277034645 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/proto/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.276947515 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/jdk/local_java_repository.bzl: time stamp 2036-12-21 07:58:46 is 315359231.276851123 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/jdk/default_java_toolchain.bzl: time stamp 2036-12-21 07:58:46 is 315359231.276786577 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/jdk/BUILD.java_tools: time stamp 2036-12-21 07:58:46 is 315359231.276722582 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/jdk/proguard_allowlister_test_input.pgcfg: time stamp 2036-12-21 07:58:46 is 315359231.27669402 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/jdk/launcher_flag_alias.bzl: time stamp 2036-12-21 07:58:46 is 315359231.276654101 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/jdk/proguard_allowlister_test.py: time stamp 2036-12-21 07:58:46 is 315359231.276628353 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/jdk/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.276595404 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/jdk/nosystemjdk/README: time stamp 2036-12-21 07:58:46 is 315359231.276542215 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/jdk/BUILD.java_tools_prebuilt: time stamp 2036-12-21 07:58:46 is 315359231.276509917 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/jdk/proguard_allowlister.py: time stamp 2036-12-21 07:58:46 is 315359231.276478861 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/jdk/remote_java_repository.bzl: time stamp 2036-12-21 07:58:46 is 315359231.276447344 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/jdk/toolchain_utils.bzl: time stamp 2036-12-21 07:58:46 is 315359231.276421095 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/jdk/java_toolchain_alias.bzl: time stamp 2036-12-21 07:58:46 is 315359231.276391512 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/build_defs.bzl: time stamp 2036-12-21 07:58:46 is 315359231.276360305 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/android/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.276308028 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/android/android_extensions.bzl: time stamp 2036-12-21 07:58:46 is 315359231.276278344 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/genrule/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.276219497 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/genrule/genrule-setup.sh: time stamp 2036-12-21 07:58:46 is 315359231.276193158 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/def_parser/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.2761408 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/def_parser/no_op.bat: time stamp 2036-12-21 07:58:46 is 315359231.276114551 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/java/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.276055584 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/java/runfiles/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.276007903 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/bash/runfiles/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.275926052 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/zip/zipper/zipper: time stamp 2036-12-21 07:58:46 is 315359231.275516044 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/zip/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.275435365 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/coverage/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.275339913 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/coverage/dummy_coverage_report_generator: time stamp 2036-12-21 07:58:46 is 315359231.275290711 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/tools/coverage/collect-coverage.sh: time stamp 2036-12-21 07:58:46 is 315359231.27522968 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/ijar/zip_main.cc: time stamp 2036-12-21 07:58:46 is 315359231.275089863 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/ijar/common.h: time stamp 2036-12-21 07:58:46 is 315359231.275039398 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/ijar/platform_utils.h: time stamp 2036-12-21 07:58:46 is 315359231.274988833 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/ijar/mapped_file_windows.cc: time stamp 2036-12-21 07:58:46 is 315359231.274932239 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/ijar/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.274873372 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/ijar/zlib_client.h: time stamp 2036-12-21 07:58:46 is 315359231.274820954 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/ijar/mapped_file.h: time stamp 2036-12-21 07:58:46 is 315359231.274742438 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/ijar/zlib_client.cc: time stamp 2036-12-21 07:58:46 is 315359231.274685804 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/ijar/mapped_file_unix.cc: time stamp 2036-12-21 07:58:46 is 315359231.274623272 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/ijar/zip.h: time stamp 2036-12-21 07:58:46 is 315359231.274558185 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/ijar/platform_utils.cc: time stamp 2036-12-21 07:58:46 is 315359231.274504786 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/ijar/zip.cc: time stamp 2036-12-21 07:58:46 is 315359231.274419169 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/def_parser/empty_test.py: time stamp 2036-12-21 07:58:46 is 315359231.274354123 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/def_parser/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.274327133 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/def_parser/def_parser_test.py: time stamp 2036-12-21 07:58:46 is 315359231.274289918 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/def_parser/def_parser.patch: time stamp 2036-12-21 07:58:46 is 315359231.274253463 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/def_parser/def_parser.cc: time stamp 2036-12-21 07:58:46 is 315359231.274211131 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/def_parser/def_parser_main.cc: time stamp 2036-12-21 07:58:46 is 315359231.274182899 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/def_parser/Copyright.txt: time stamp 2036-12-21 07:58:46 is 315359231.27414976 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/def_parser/def_parser.h: time stamp 2036-12-21 07:58:46 is 315359231.274120677 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/py/abseil/LICENSE: time stamp 2036-12-21 07:58:46 is 315359231.274018605 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/py/abseil/README.md: time stamp 2036-12-21 07:58:46 is 315359231.273991135 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/py/abseil/setup.py: time stamp 2036-12-21 07:58:46 is 315359231.273965577 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/py/abseil/MANIFEST.in: time stamp 2036-12-21 07:58:46 is 315359231.273939949 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/py/abseil/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.27390027 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/py/abseil/absl/app.py: time stamp 2036-12-21 07:58:46 is 315359231.273824928 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/py/abseil/absl/flags/_validators_classes.py: time stamp 2036-12-21 07:58:46 is 315359231.27367106 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/py/abseil/absl/flags/_flag.py: time stamp 2036-12-21 07:58:46 is 315359231.273590681 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/py/abseil/absl/flags/_validators.py: time stamp 2036-12-21 07:58:46 is 315359231.273514659 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/py/abseil/absl/flags/_helpers.py: time stamp 2036-12-21 07:58:46 is 315359231.273446097 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/py/abseil/absl/flags/_defines.py: time stamp 2036-12-21 07:58:46 is 315359231.27334715 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/py/abseil/absl/flags/_argument_parser.py: time stamp 2036-12-21 07:58:46 is 315359231.273266982 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/py/abseil/absl/flags/__init__.py: time stamp 2036-12-21 07:58:46 is 315359231.273208956 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/py/abseil/absl/flags/_flagvalues.py: time stamp 2036-12-21 07:58:46 is 315359231.273097641 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/py/abseil/absl/flags/argparse_flags.py: time stamp 2036-12-21 07:58:46 is 315359231.273040466 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/py/abseil/absl/flags/_exceptions.py: time stamp 2036-12-21 07:58:46 is 315359231.272986776 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/py/abseil/absl/logging/converter.py: time stamp 2036-12-21 07:58:46 is 315359231.272896793 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/py/abseil/absl/logging/__init__.py: time stamp 2036-12-21 07:58:46 is 315359231.272805358 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/py/abseil/absl/command_name.py: time stamp 2036-12-21 07:58:46 is 315359231.272727182 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/py/abseil/absl/__init__.py: time stamp 2036-12-21 07:58:46 is 315359231.272683988 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/py/abseil/absl/testing/absltest.py: time stamp 2036-12-21 07:58:46 is 315359231.272461067 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/py/abseil/absl/testing/parameterized.py: time stamp 2036-12-21 07:58:46 is 315359231.272360959 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/py/abseil/absl/testing/__init__.py: time stamp 2036-12-21 07:58:46 is 315359231.272306138 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/py/abseil/absl/testing/flagsaver.py: time stamp 2036-12-21 07:58:46 is 315359231.272251116 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/py/abseil/absl/testing/_pretty_print_reporter.py: time stamp 2036-12-21 07:58:46 is 315359231.272190356 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/py/abseil/absl/testing/_bazelize_command.py: time stamp 2036-12-21 07:58:46 is 315359231.272140813 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/py/abseil/absl/testing/xml_reporter.py: time stamp 2036-12-21 07:58:46 is 315359231.272056097 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/py/abseil/PKG-INFO: time stamp 2036-12-21 07:58:46 is 315359231.271987085 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/py/abseil/setup.cfg: time stamp 2036-12-21 07:58:46 is 315359231.271938523 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/py/abseil/absl_py.egg-info/top_level.txt: time stamp 2036-12-21 07:58:46 is 315359231.271858505 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/py/abseil/absl_py.egg-info/PKG-INFO: time stamp 2036-12-21 07:58:46 is 315359231.271788851 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/py/abseil/absl_py.egg-info/dependency_links.txt: time stamp 2036-12-21 07:58:46 is 315359231.271744275 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/py/abseil/absl_py.egg-info/SOURCES.txt: time stamp 2036-12-21 07:58:46 is 315359231.271701582 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/third_party/py/abseil/AUTHORS: time stamp 2036-12-21 07:58:46 is 315359231.271643015 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/embedded_tools/MODULE.bazel: time stamp 2036-12-21 07:58:46 is 315359231.271587233 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/libcpu_profiler.so: time stamp 2036-12-21 07:58:46 is 315359231.271524349 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/platforms/os/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.271428828 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/platforms/host/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.271359906 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/platforms/host/extension.bzl: time stamp 2036-12-21 07:58:46 is 315359231.271312876 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/platforms/host/constraints.bzl: time stamp 2036-12-21 07:58:46 is 315359231.271281469 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/platforms/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.271232898 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/platforms/WORKSPACE: time stamp 2036-12-21 07:58:46 is 315359231.271190144 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/platforms/cpu/BUILD: time stamp 2036-12-21 07:58:46 is 315359231.271126991 s in the future
+/usr/bin/tar: ../../../.cache/bazel/_bazel_runner/install/1fa1a41c88a552221379e9a42f282033/A-server.jar: time stamp 2036-12-21 07:58:46 is 315359231.032457498 s in the future
+Cache restored successfully
+Cache restored from key: experiments-3237c1496bb7566637d2bacf51c67d8c984d4e56-51540744543
+##[group]Run set -euo pipefail
+[36;1mset -euo pipefail[0m
+[36;1mmkdir -p bin out[0m
+[36;1mgit clone --quiet https://github.com/sharkdp/hexyl hexyl-src[0m
+[36;1mgit -C hexyl-src checkout --quiet "$HEXYL_COMMIT"[0m
+[36;1m(cd hexyl-src && cargo build --release --locked --quiet)[0m
+[36;1minstall -m 755 hexyl-src/target/release/hexyl bin/A[0m
+shell: /usr/bin/bash -e {0}
+env:
+  RATTLE_COMMIT: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+  RATTLE_SHA256: f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
+  COMPILER_RUN: 51065885581
+  HEXYL_COMMIT: 8eb6d4771ce1ec7af65d06bd335457783b77d557
+  SEED: 20261222
+  NAME: H12
+##[endgroup]
+warning: `package.homepage` is redundant with `package.repository`
+  --> Cargo.toml:6:12
+   |
+ 6 | homepage = "https://github.com/sharkdp/hexyl"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+10 | repository = "https://github.com/sharkdp/hexyl"
+   |              ----------------------------------
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+##[group]Run set -euo pipefail
+[36;1mset -euo pipefail[0m
+[36;1mif [ -f "bench/mutations/$NAME.rattle.patch" ]; then[0m
+[36;1m  patch -p1 < "bench/mutations/$NAME.rattle.patch"[0m
+[36;1m  git diff --stat[0m
+[36;1melse[0m
+[36;1m  echo "no Rattle patch"[0m
+[36;1mfi[0m
+shell: /usr/bin/bash -e {0}
+env:
+  RATTLE_COMMIT: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+  RATTLE_SHA256: f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
+  COMPILER_RUN: 51065885581
+  HEXYL_COMMIT: 8eb6d4771ce1ec7af65d06bd335457783b77d557
+  SEED: 20261222
+  NAME: H12
+##[endgroup]
+patching file rattle/src/render.rt
+Hunk #1 succeeded at 118 (offset 3 lines).
+ rattle/src/render.rt | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+##[group]Run bazel build --output_groups=code //library/{core,os,access,heap,global,alloc,std}
+[36;1mbazel build --output_groups=code //library/{core,os,access,heap,global,alloc,std}[0m
+shell: /usr/bin/bash -e {0}
+env:
+  RATTLE_COMMIT: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+  RATTLE_SHA256: f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
+  COMPILER_RUN: 51065885581
+  HEXYL_COMMIT: 8eb6d4771ce1ec7af65d06bd335457783b77d557
+  SEED: 20261222
+  NAME: H12
+##[endgroup]
+2026/12/24 08:12:01 Downloading https://releases.bazel.build/9.3.1/release/bazel-9.3.1-linux-x86_64...
+Starting local Bazel server (9.3.1) and connecting to it...
+Computing main repo mapping: 
+Loading: 
+Loading: 1 packages loaded
+Analyzing: 7 targets (12 packages loaded, 6 targets configured)
+Analyzing: 7 targets (12 packages loaded, 6 targets configured)
+
+Analyzing: 7 targets (54 packages loaded, 4496 targets configured)
+
+Analyzing: 7 targets (110 packages loaded, 4498 targets configured)
+
+Analyzing: 7 targets (110 packages loaded, 4498 targets configured)
+
+Analyzing: 7 targets (173 packages loaded, 8143 targets configured)
+
+INFO: Analyzed 7 targets (173 packages loaded, 8147 targets configured).
+INFO: Found 7 targets...
+INFO: Elapsed time: 39.982s, Critical Path: 0.13s
+INFO: 1 process: 29 action cache hit, 1 internal.
+INFO: Build completed successfully, 1 total action
+##[group]Run lib=rattle-src/rattle/bazel-bin/library
+[36;1mlib=rattle-src/rattle/bazel-bin/library[0m
+[36;1mset +e[0m
+[36;1mrattle-src/rattle/build/rattle build --unproved --crate-name hexview --output bin/C \[0m
+[36;1m  --library-crates core,os,access,heap,global,alloc,std \[0m
+[36;1m  $(for c in core os access heap global alloc std; do echo $c=$lib/$c/$c.rti; done) \[0m
+[36;1m  hexview=rattle/src/main.rt,core,std > out/unproved.log 2>&1[0m
+[36;1mecho $? > out/unproved.status[0m
+[36;1mtail -n 40 out/unproved.log[0m
+shell: /usr/bin/bash -e {0}
+env:
+  RATTLE_COMMIT: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+  RATTLE_SHA256: f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
+  COMPILER_RUN: 51065885581
+  HEXYL_COMMIT: 8eb6d4771ce1ec7af65d06bd335457783b77d557
+  SEED: 20261222
+  NAME: H12
+##[endgroup]
+note: this build checks no proof, so no theorem covers it
+##[group]Run set +e
+[36;1mset +e[0m
+[36;1mstart=$(date +%s)[0m
+[36;1mbazel build //:hexview > ../out/prove.log 2>&1[0m
+[36;1mecho $? > ../out/prove.status[0m
+[36;1mecho $(( $(date +%s) - start )) > ../out/prove.seconds[0m
+[36;1m# Every error in full, each line cut at 600 characters.[0m
+[36;1msed -n '/^error: /,$p' ../out/prove.log | grep -v DeprecationWarning | cut -c1-600 | head -n 3000[0m
+[36;1mecho "prove status $(cat ../out/prove.status), $(cat ../out/prove.seconds) s"[0m
+shell: /usr/bin/bash -e {0}
+env:
+  RATTLE_COMMIT: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+  RATTLE_SHA256: f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
+  COMPILER_RUN: 51065885581
+  HEXYL_COMMIT: 8eb6d4771ce1ec7af65d06bd335457783b77d557
+  SEED: 20261222
+  NAME: H12
+##[endgroup]
+error: `render-color_of` has goals that its tactic doesn't prove
+   --> src/render.rt:117:1
+    |
+117 | fn color_of(byte: u8) -> u8
+    | ^
+      this-call : ThisCall
+      args : { byte : ℕ; }
+      ranges : { byte : args.byte < (2 ^ 8); }
+      if-byte-eq0 : { value : ℕ; branch :
+      | inl way
+        if-byte-eq0 : { is : args.byte ≡ 0; }
+        value-is : if-byte-eq0.value ≡ 3
+      | inr way
+        if-byte-eq0 : { is : ¬ (args.byte ≡ 0); }
+        after-if-byte-ge33 : { value : ℕ; branch :
+        | inl way
+          if-byte-ge33 : { is : 33 ≤ args.byte; }
+          if-byte-le126 : { is : args.byte ≤ 126; }
+          value-is : after-if-byte-ge33.value ≡ 1
+        | inr way
+          not-then-byte-ge33 : { branch :
+          | inl way
+            if-byte-ge33 : { is : args.byte < 33; }
+          | inr way
+            if-byte-ge33 : { is : 33 ≤ args.byte; }
+            if-byte-le126 : { is : 126 < args.byte; }
+          }
+          if-byte-lt128 : { value : ℕ; branch :
+          | inl way
+            if-byte-lt128 : { is : args.byte < 128; }
+            value-is : if-byte-lt128.value ≡ 2
+          | inr way
+            if-byte-lt128 : { is : 128 ≤ args.byte; }
+            value-is : if-byte-lt128.value ≡ 0
+          }
+          ranges-if-byte-lt128 : { value : if-byte-lt128.value < (2 ^ 8); }
+          value-is : after-if-byte-ge33.value ≡ if-byte-lt128.value
+        }
+        ranges-after-if-byte-ge33 : { value : after-if-byte-ge33.value < (2 ^ 8); }
+        value-is : if-byte-eq0.value ≡ after-if-byte-ge33.value
+      }
+      ranges-if-byte-eq0 : { value : if-byte-eq0.value < (2 ^ 8); }
+    goal returns, line 129 : ⟦result ≡ specs.color_of byte⟧ where byte = args.byte, result = if-byte-eq0.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.hexview.crate.contracts.render-color_of-ensures-as-written {𝓁} record {} known.this-call known.args.byte known.if-byte-eq0.value`
+      -- at `Rattle.hexview.specs.color_of known.args.byte` = `0`, `known.if-byte-eq0.value` = `3`, `Prim.Native.Nat.compare known.args.byte 0` = `Prim.Native.Nat.eq`, `native.Bool.eqb known.args.byte 0` = `std.Bool.true`, `Prim.Native.Nat.compare 33 known.args.byte` = `Prim.Native.Nat.gt`, `native.Bool.leb 33 known.args.byte` = `std.Bool.false`, `Prim.Native.Nat.compare known.args.byte 126` =
+      -- `Prim.Native.Nat.lt`, `native.Bool.leb known.args.byte 126` = `std.Bool.true`, `std.Bool.◌&&◌ (native.Bool.leb 33 known.args.byte) (native.Bool.leb known.args.byte 126)`
+      -- = `std.Bool.false`, `Prim.Native.Nat.compare (Prim.Native.Nat.suc known.args.byte) 128` = `Prim.Native.Nat.lt`, `native.Bool.ltb known.args.byte 128` = `std.Bool.true`
+      -- `std.Bool.cond {A = Prim.Native.Nat.ℕ} (native.Bool.ltb known.args.byte 128) 2 3` = `2`, and 2 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.hexview.crate.needs use render-color_of-returns-goal
+      pub render-color_of-returns {𝓁} : render-color_of-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      render-color_of-returns known = grind_qf
+
+found 1 error
+INFO: Found 1 target...
+Target //:hexview failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 25.878s, Critical Path: 17.44s
+INFO: 4 processes: 52 action cache hit, 2 internal, 2 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+prove status 1, 26 s
+##[group]Run set +e
+[36;1mset +e[0m
+[36;1mif [ ! -f "bench/mutations/$NAME.hexyl.patch" ]; then echo "no hexyl patch"; exit 0; fi[0m
+[36;1mcd hexyl-src[0m
+[36;1mpatch -p1 < "../bench/mutations/$NAME.hexyl.patch"[0m
+[36;1mcargo build --release --locked --quiet > ../out/hexyl-build.log 2>&1; echo $? > ../out/hexyl-build.status[0m
+[36;1m[ "$(cat ../out/hexyl-build.status)" = 0 ] && install -m 755 target/release/hexyl ../bin/H[0m
+[36;1mfor t in "--lib" "--bins" "--test integration_tests"; do[0m
+[36;1m  label=$(echo "$t" | tr -d ' -')[0m
+[36;1m  cargo test --locked $t > "../out/test-$label.log" 2>&1; echo $? > "../out/test-$label.status"[0m
+[36;1m  grep -E '^test result|^test .* FAILED|panicked' "../out/test-$label.log" | head -n 20[0m
+[36;1mdone[0m
+shell: /usr/bin/bash -e {0}
+env:
+  RATTLE_COMMIT: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+  RATTLE_SHA256: f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
+  COMPILER_RUN: 51065885581
+  HEXYL_COMMIT: 8eb6d4771ce1ec7af65d06bd335457783b77d557
+  SEED: 20261222
+  NAME: H12
+##[endgroup]
+patching file src/lib.rs
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test colors::hex_colors ... FAILED
+test colors::binary_colors ... FAILED
+test colors::groupsize_colors ... FAILED
+thread 'colors::hex_colors' (5222) panicked at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/ops/function.rs:250:5:
+thread 'colors::binary_colors' (5220) panicked at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/ops/function.rs:250:5:
+thread 'colors::groupsize_colors' (5221) panicked at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/ops/function.rs:250:5:
+test result: FAILED. 38 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+##[group]Run set +e
+[36;1mset +e[0m
+[36;1mfor b in C H; do[0m
+[36;1m  [ -x "bin/$b" ] || continue[0m
+[36;1m  python3 -I bench/compare.py suite --ref bin/A --cand bin/$b --out out/suite-$b.json --show 2 | tail -n 8[0m
+[36;1m  python3 -I bench/compare.py fuzz --ref bin/A --cand bin/$b -n 100000 --seed "$SEED" --out out/fuzz-$b.json --show 2 | tail -n 8[0m
+[36;1mdone[0m
+[36;1mpython3 -I bench/demo.py "$NAME" --ref bin/A --cand rattle=bin/C --cand hexyl=bin/H --out out/demo.json[0m
+shell: /usr/bin/bash -e {0}
+env:
+  RATTLE_COMMIT: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+  RATTLE_SHA256: f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
+  COMPILER_RUN: 51065885581
+  HEXYL_COMMIT: 8eb6d4771ce1ec7af65d06bd335457783b77d557
+  SEED: 20261222
+  NAME: H12
+##[endgroup]
+  MISMATCH: --panels 2 --color always --border unicode /home/runner/work/hexyl-rattle-test/hexyl-rattle-test/tests/inputs/all_bytes.bin
+  MISMATCH: --panels 2 --color always --border unicode < /home/runner/work/hexyl-rattle-test/hexyl-rattle-test/tests/inputs/all_bytes.bin
+  MISMATCH: --panels 2 --color always --border ascii /home/runner/work/hexyl-rattle-test/hexyl-rattle-test/tests/inputs/all_bytes.bin
+  MISMATCH: --panels 2 --color always --border ascii < /home/runner/work/hexyl-rattle-test/hexyl-rattle-test/tests/inputs/all_bytes.bin
+  MISMATCH: --panels 2 --color always --border none /home/runner/work/hexyl-rattle-test/hexyl-rattle-test/tests/inputs/all_bytes.bin
+  SHOW --panels 2 --color always --border unicode /home/runner/work/hexyl-rattle-test/hexyl-rattle-test/tests/inputs/all_bytes.bin (exit ref 0, cand 0): line 2: ref b'\xe2\x94\x82\x1b[90m00000000\x1b[39m\xe2\x94\x82 \x1b[90m00 \x1b[32m01 02 03 04 05 06 07\x1b[39m \xe2\x94\x8a \x1b[32m08 09 0a 0b 0c 0d 0e 0f\x1b[39m \xe2\x94\x82\x1b[90m\xe2\x8b\x84\x1b[32m\xe2\x80\xa2\xe2\x80\xa2\xe2\x80\xa2\xe2\x80\xa2\xe2\x80\xa2\xe2\x80\xa2\xe2\x80\xa2\x1b[39m\xe2\x94\x8a\x1b[32m\xe2\x80\xa2__\xe2\x80\xa2__\xe2\x80\xa2\xe2\x80\xa2\x1b[39m\xe2\x94\x82' / cand b'\xe2\x94\x82\x1b[90m00000000\x1b[39m\xe2\x94\x82 \x1b[33m00 \x1b[32m01 02 03 04 05 06 07\x1b[39m \xe2\x94\x8a \x1b[32m08 09 0a 0b 0c 0d 0e 0f\x1b[39m \xe2\x94\x82\x1b[33m\xe2\x8b\x84\x1b[32m\xe2\x80\xa2\xe2\x80\xa2\xe2\x80\xa2\xe2\x80\xa2\xe2\x80\xa2\xe2\x80\xa2\xe2\x80\xa2\x1b[39m\xe2\x94\x8a\x1b[32m\xe2\x80\xa2__\xe2\x80\xa2__\xe2\x80\xa2\xe2\x80\xa2\x1b[39m\xe2\x94\x82'
+  SHOW --panels 2 --color always --border unicode < /home/runner/work/hexyl-rattle-test/hexyl-rattle-test/tests/inputs/all_bytes.bin (exit ref 0, cand 0): line 2: ref b'\xe2\x94\x82\x1b[90m00000000\x1b[39m\xe2\x94\x82 \x1b[90m00 \x1b[32m01 02 03 04 05 06 07\x1b[39m \xe2\x94\x8a \x1b[32m08 09 0a 0b 0c 0d 0e 0f\x1b[39m \xe2\x94\x82\x1b[90m\xe2\x8b\x84\x1b[32m\xe2\x80\xa2\xe2\x80\xa2\xe2\x80\xa2\xe2\x80\xa2\xe2\x80\xa2\xe2\x80\xa2\xe2\x80\xa2\x1b[39m\xe2\x94\x8a\x1b[32m\xe2\x80\xa2__\xe2\x80\xa2__\xe2\x80\xa2\xe2\x80\xa2\x1b[39m\xe2\x94\x82' / cand b'\xe2\x94\x82\x1b[90m00000000\x1b[39m\xe2\x94\x82 \x1b[33m00 \x1b[32m01 02 03 04 05 06 07\x1b[39m \xe2\x94\x8a \x1b[32m08 09 0a 0b 0c 0d 0e 0f\x1b[39m \xe2\x94\x82\x1b[33m\xe2\x8b\x84\x1b[32m\xe2\x80\xa2\xe2\x80\xa2\xe2\x80\xa2\xe2\x80\xa2\xe2\x80\xa2\xe2\x80\xa2\xe2\x80\xa2\x1b[39m\xe2\x94\x8a\x1b[32m\xe2\x80\xa2__\xe2\x80\xa2__\xe2\x80\xa2\xe2\x80\xa2\x1b[39m\xe2\x94\x82'
+suite: 1196 cases, 586 mismatches, 0.8 s -> out/suite-C.json
+  MISMATCH: -n 139 --no-position --panels 2 -v -o 9223372036854775807 --color=always < /tmp/hexyl-compare-imwc5gnw/in65.bin
+  MISMATCH: /tmp/hexyl-compare-imwc5gnw/in66.bin -g 2 --border=none --panels=2 --skip=156 --color always
+  MISMATCH: -g 4 --panels=5 --display-offset 9223372036854775807 --border none --color always /tmp/hexyl-compare-imwc5gnw/in67.bin
+  MISMATCH: -n180 --border none --color=always --panels 2 < /tmp/hexyl-compare-imwc5gnw/in70.bin
+  MISMATCH: --color=always --panels 2 < /tmp/hexyl-compare-imwc5gnw/in71.bin
+  SHOW -n 139 --no-position --panels 2 -v -o 9223372036854775807 --color=always < /tmp/hexyl-compare-imwc5gnw/in65.bin (exit ref 0, cand 0): line 2: ref b'\xe2\x94\x82\x1b[90m \x1b[36m41 42 \x1b[33m80 \x1b[32m20 1b 0a \x1b[33mff \x1b[32m09\x1b[39m \xe2\x94\x8a \x1b[33mff \x1b[90m00 \x1b[33m80 ff \x1b[36m41 41 \x1b[32m09 20\x1b[39m \xe2\x94\x82\x1b[36mAB\x1b[33m\xc3\x97\x1b[32m \xe2\x80\xa2_\x1b[33m\xc3\x97\x1b[32m_\x1b[39m\xe2\x94\x8a\x1b[33m\xc3\x97\x1b[90m\xe2\x8b\x84\x1b[33m\xc3\x97\xc3\x97\x1b[36mAA\x1b[32m_ \x1b[39m\xe2\x94\x82' / cand b'\xe2\x94\x82\x1b[90m \x1b[36m41 42 \x1b[90m80 \x1b[32m20 1b 0a \x1b[90mff \x1b[32m09\x1b[39m \xe2\x94\x8a \x1b[90mff \x1b[33m00 \x1b[90m80 ff \x1b[36m41 41 \x1b[32m09 20\x1b[39m \xe2\x94\x82\x1b[36mAB\x1b[90m\xc3\x97\x1b[32m \xe2\x80\xa2_\x1b[90m\xc3\x97\x1b[32m_\x1b[39m\xe2\x94\x8a\x1b[90m\xc3\x97\x1b[33m\xe2\x8b\x84\x1b[90m\xc3\x97\xc3\x97\x1b[36mAA\x1b[32m_ \x1b[39m\xe2\x94\x82'
+  SHOW /tmp/hexyl-compare-imwc5gnw/in66.bin -g 2 --border=none --panels=2 --skip=156 --color always (exit ref 0, cand 0): line 1: ref b' \x1b[90m0000009c\x1b[39m  \x1b[32m0a20 207f 0a\x1b[36m41 \x1b[32m0909\x1b[39m   \x1b[32m20\x1b[36m41 \x1b[32m1b7f 7f\x1b[33m80 \x1b[32m0a7f\x1b[39m  \x1b[32m_  \xe2\x80\xa2_\x1b[36mA\x1b[32m__\x1b[39m \x1b[32m \x1b[36mA\x1b[32m\xe2\x80\xa2\xe2\x80\xa2\xe2\x80\xa2\x1b[33m\xc3\x97\x1b[32m_\xe2\x80\xa2\x1b[39m ' / cand b' \x1b[90m0000009c\x1b[39m  \x1b[32m0a20 207f 0a\x1b[36m41 \x1b[32m0909\x1b[39m   \x1b[32m20\x1b[36m41 \x1b[32m1b7f 7f\x1b[90m80 \x1b[32m0a7f\x1b[39m  \x1b[32m_  \xe2\x80\xa2_\x1b[36mA\x1b[32m__\x1b[39m \x1b[32m \x1b[36mA\x1b[32m\xe2\x80\xa2\xe2\x80\xa2\xe2\x80\xa2\x1b[90m\xc3\x97\x1b[32m_\xe2\x80\xa2\x1b[39m '
+fuzz: 100000 cases, 36978 mismatches, 72.0 s -> out/fuzz-C.json
+  MISMATCH: --panels 2 --color always --border unicode /home/runner/work/hexyl-rattle-test/hexyl-rattle-test/tests/inputs/len007.bin
+  MISMATCH: --panels 2 --color always --border unicode < /home/runner/work/hexyl-rattle-test/hexyl-rattle-test/tests/inputs/len007.bin
+  MISMATCH: --panels 2 --color always --border ascii /home/runner/work/hexyl-rattle-test/hexyl-rattle-test/tests/inputs/len007.bin
+  MISMATCH: --panels 2 --color always --border ascii < /home/runner/work/hexyl-rattle-test/hexyl-rattle-test/tests/inputs/len007.bin
+  MISMATCH: --panels 2 --color always --border none /home/runner/work/hexyl-rattle-test/hexyl-rattle-test/tests/inputs/len007.bin
+  SHOW --panels 2 --color always --border unicode /home/runner/work/hexyl-rattle-test/hexyl-rattle-test/tests/inputs/len007.bin (exit ref 0, cand 0): line 2: ref b'\xe2\x94\x82\x1b[90m00000000\x1b[39m\xe2\x94\x82 \x1b[36m64 \x1b[90m00 \x1b[32m01 \x1b[36m48 77 30 \x1b[32m0a   \x1b[39m \xe2\x94\x8a                        \x1b[39m \xe2\x94\x82\x1b[36md\x1b[90m\xe2\x8b\x84\x1b[32m\xe2\x80\xa2\x1b[36mHw0\x1b[32m_ \x1b[39m\xe2\x94\x8a        \x1b[39m\xe2\x94\x82' / cand b'\xe2\x94\x82\x1b[90m00000000\x1b[39m\xe2\x94\x82 \x1b[36m64 \x1b[33m00 \x1b[32m01 \x1b[36m48 77 30 \x1b[32m0a   \x1b[39m \xe2\x94\x8a                        \x1b[39m \xe2\x94\x82\x1b[36md\x1b[33m\xe2\x8b\x84\x1b[32m\xe2\x80\xa2\x1b[36mHw0\x1b[32m_ \x1b[39m\xe2\x94\x8a        \x1b[39m\xe2\x94\x82'
+  SHOW --panels 2 --color always --border unicode < /home/runner/work/hexyl-rattle-test/hexyl-rattle-test/tests/inputs/len007.bin (exit ref 0, cand 0): line 2: ref b'\xe2\x94\x82\x1b[90m00000000\x1b[39m\xe2\x94\x82 \x1b[36m64 \x1b[90m00 \x1b[32m01 \x1b[36m48 77 30 \x1b[32m0a   \x1b[39m \xe2\x94\x8a                        \x1b[39m \xe2\x94\x82\x1b[36md\x1b[90m\xe2\x8b\x84\x1b[32m\xe2\x80\xa2\x1b[36mHw0\x1b[32m_ \x1b[39m\xe2\x94\x8a        \x1b[39m\xe2\x94\x82' / cand b'\xe2\x94\x82\x1b[90m00000000\x1b[39m\xe2\x94\x82 \x1b[36m64 \x1b[33m00 \x1b[32m01 \x1b[36m48 77 30 \x1b[32m0a   \x1b[39m \xe2\x94\x8a                        \x1b[39m \xe2\x94\x82\x1b[36md\x1b[33m\xe2\x8b\x84\x1b[32m\xe2\x80\xa2\x1b[36mHw0\x1b[32m_ \x1b[39m\xe2\x94\x8a        \x1b[39m\xe2\x94\x82'
+suite: 1196 cases, 586 mismatches, 1.1 s -> out/suite-H.json
+  MISMATCH: --color=always --border unicode --no-characters --character-table=ascii -n174 --no-squeezing --panels=2 < /tmp/hexyl-compare-39tvfojz/in129.bin
+  MISMATCH: -s 89 --panels=2 --color=always < /tmp/hexyl-compare-39tvfojz/in130.bin
+  MISMATCH: --groupsize 8 --no-characters --skip=68 --color always --length=31 --panels 2 < /tmp/hexyl-compare-39tvfojz/in133.bin
+  MISMATCH: --panels=1 -P --border none -p -g2 -s29 --length=37 --color always < /tmp/hexyl-compare-39tvfojz/in138.bin
+  MISMATCH: -s3 --color=always --panels=2 /tmp/hexyl-compare-39tvfojz/in139.bin
+  SHOW --color=always --border unicode --no-characters --character-table=ascii -n174 --no-squeezing --panels=2 < /tmp/hexyl-compare-39tvfojz/in129.bin (exit ref 0, cand 0): line 2: ref b'\xe2\x94\x82\x1b[90m00000000\x1b[39m\xe2\x94\x82 \x1b[32m0a 0a \x1b[36m42 4c 4c 4c 4c 4c\x1b[39m \xe2\x94\x8a \x1b[36m4c 4c 4c \x1b[33mca ed c0 9e d5\x1b[39m \xe2\x94\x82' / cand b'\xe2\x94\x82\x1b[90m00000000\x1b[39m\xe2\x94\x82 \x1b[32m0a 0a \x1b[36m42 4c 4c 4c 4c 4c\x1b[39m \xe2\x94\x8a \x1b[36m4c 4c 4c \x1b[90mca ed c0 9e d5\x1b[39m \xe2\x94\x82'
+  SHOW -s 89 --panels=2 --color=always < /tmp/hexyl-compare-39tvfojz/in130.bin (exit ref 0, cand 0): line 2: ref b'\xe2\x94\x82\x1b[90m00000059\x1b[39m\xe2\x94\x82 \x1b[36m41 41 \x1b[90m00               \x1b[39m \xe2\x94\x8a                        \x1b[39m \xe2\x94\x82\x1b[36mAA\x1b[90m\xe2\x8b\x84     \x1b[39m\xe2\x94\x8a        \x1b[39m\xe2\x94\x82' / cand b'\xe2\x94\x82\x1b[90m00000059\x1b[39m\xe2\x94\x82 \x1b[36m41 41 \x1b[33m00               \x1b[39m \xe2\x94\x8a                        \x1b[39m \xe2\x94\x82\x1b[36mAA\x1b[33m\xe2\x8b\x84     \x1b[39m\xe2\x94\x8a        \x1b[39m\xe2\x94\x82'
+fuzz: 100000 cases, 36978 mismatches, 92.1 s -> out/fuzz-H.json
+{
+ "name": "H12",
+ "args": [
+  "--panels",
+  "1",
+  "--color",
+  "always"
+ ],
+ "input": "004180ff",
+ "ref": {
+  "status": 0,
+  "stdout": "b'\\xe2\\x94\\x8c\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\xac\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\xac\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x90\\n\\xe2\\x94\\x82\\x1b[90m00000000\\x1b[39m\\xe2\\x94\\x82 \\x1b[90m00 \\x1b[36m41 \\x1b[33m80 ff            \\x1b[39m \\xe2\\x94\\x82\\x1b[90m\\xe2\\x8b\\x84\\x1b[36mA\\x1b[33m\\xc3\\x97\\xc3\\x97    \\x1b[39m\\xe2\\x94\\x82\\n\\xe2\\x94\\x94\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\xb4\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\xb4\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x98\\n'"
+ },
+ "cands": {
+  "rattle": {
+   "status": 0,
+   "stdout": "b'\\xe2\\x94\\x8c\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\xac\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\xac\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x90\\n\\xe2\\x94\\x82\\x1b[90m00000000\\x1b[39m\\xe2\\x94\\x82 \\x1b[33m00 \\x1b[36m41 \\x1b[90m80 ff            \\x1b[39m \\xe2\\x94\\x82\\x1b[33m\\xe2\\x8b\\x84\\x1b[36mA\\x1b[90m\\xc3\\x97\\xc3\\x97    \\x1b[39m\\xe2\\x94\\x82\\n\\xe2\\x94\\x94\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\xb4\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\xb4\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x98\\n'",
+   "same": false,
+   "first_difference": {
+    "line": 2,
+    "ref": "b'\\xe2\\x94\\x82\\x1b[90m00000000\\x1b[39m\\xe2\\x94\\x82 \\x1b[90m00 \\x1b[36m41 \\x1b[33m80 ff            \\x1b[39m \\xe2\\x94\\x82\\x1b[90m\\xe2\\x8b\\x84\\x1b[36mA\\x1b[33m\\xc3\\x97\\xc3\\x97    \\x1b[39m\\xe2\\x94\\x82'",
+    "cand": "b'\\xe2\\x94\\x82\\x1b[90m00000000\\x1b[39m\\xe2\\x94\\x82 \\x1b[33m00 \\x1b[36m41 \\x1b[90m80 ff            \\x1b[39m \\xe2\\x94\\x82\\x1b[33m\\xe2\\x8b\\x84\\x1b[36mA\\x1b[90m\\xc3\\x97\\xc3\\x97    \\x1b[39m\\xe2\\x94\\x82'"
+   }
+  },
+  "hexyl": {
+   "status": 0,
+   "stdout": "b'\\xe2\\x94\\x8c\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\xac\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\xac\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x90\\n\\xe2\\x94\\x82\\x1b[90m00000000\\x1b[39m\\xe2\\x94\\x82 \\x1b[33m00 \\x1b[36m41 \\x1b[90m80 ff            \\x1b[39m \\xe2\\x94\\x82\\x1b[33m\\xe2\\x8b\\x84\\x1b[36mA\\x1b[90m\\xc3\\x97\\xc3\\x97    \\x1b[39m\\xe2\\x94\\x82\\n\\xe2\\x94\\x94\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\xb4\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\xb4\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x80\\xe2\\x94\\x98\\n'",
+   "same": false,
+   "first_difference": {
+    "line": 2,
+    "ref": "b'\\xe2\\x94\\x82\\x1b[90m00000000\\x1b[39m\\xe2\\x94\\x82 \\x1b[90m00 \\x1b[36m41 \\x1b[33m80 ff            \\x1b[39m \\xe2\\x94\\x82\\x1b[90m\\xe2\\x8b\\x84\\x1b[36mA\\x1b[33m\\xc3\\x97\\xc3\\x97    \\x1b[39m\\xe2\\x94\\x82'",
+    "cand": "b'\\xe2\\x94\\x82\\x1b[90m00000000\\x1b[39m\\xe2\\x94\\x82 \\x1b[33m00 \\x1b[36m41 \\x1b[90m80 ff            \\x1b[39m \\xe2\\x94\\x82\\x1b[33m\\xe2\\x8b\\x84\\x1b[36mA\\x1b[90m\\xc3\\x97\\xc3\\x97    \\x1b[39m\\xe2\\x94\\x82'"
+   }
+  }
+ }
+}
+##[group]Run python3 - <<'EOF'
+[36;1mpython3 - <<'EOF'[0m
+[36;1mimport json, os[0m
+[36;1mdef read(p):[0m
+[36;1m    return open(p).read().strip() if os.path.exists(p) else None[0m
+[36;1mdef counts(p):[0m
+[36;1m    if not os.path.exists(p):[0m
+[36;1m        return None[0m
+[36;1m    d = json.load(open(p))[0m
+[36;1m    return {"cases": d["cases"], "mismatches": d["mismatches"],[0m
+[36;1m            "first": d["first_mismatches"][:1]}[0m
+[36;1mdef tests(label):[0m
+[36;1m    log = f"out/test-{label}.log"[0m
+[36;1m    if not os.path.exists(log):[0m
+[36;1m        return None[0m
+[36;1m    lines = [l for l in open(log, errors="replace") if l.startswith("test result")][0m
+[36;1m    return {"status": read(f"out/test-{label}.status"), "results": [l.strip() for l in lines]}[0m
+[36;1mr = {[0m
+[36;1m    "name": os.environ["NAME"],[0m
+[36;1m    "rattle_patch": os.path.exists(f"bench/mutations/{os.environ['NAME']}.rattle.patch"),[0m
+[36;1m    "hexyl_patch": os.path.exists(f"bench/mutations/{os.environ['NAME']}.hexyl.patch"),[0m
+[36;1m    "unproved_build_status": read("out/unproved.status"),[0m
+[36;1m    "prove_status": read("out/prove.status"),[0m
+[36;1m    "prove_seconds": read("out/prove.seconds"),[0m
+[36;1m    "suite_C": counts("out/suite-C.json"), "fuzz_C": counts("out/fuzz-C.json"),[0m
+[36;1m    "hexyl_build_status": read("out/hexyl-build.status"),[0m
+[36;1m    "hexyl_unit_lib": tests("lib"), "hexyl_unit_bins": tests("bins"),[0m
+[36;1m    "hexyl_integration": tests("testintegration_tests"),[0m
+[36;1m    "suite_H": counts("out/suite-H.json"), "fuzz_H": counts("out/fuzz-H.json"),[0m
+[36;1m}[0m
+[36;1md = json.load(open("out/demo.json")) if os.path.exists("out/demo.json") else {}[0m
+[36;1mif "cands" in d:[0m
+[36;1m    r["demo"] = {k: (None if v is None else {"same": v["same"], "status": v["status"], "first_difference": v["first_difference"]})[0m
+[36;1m                 for k, v in d["cands"].items()}[0m
+[36;1melif "same_output" in d:[0m
+[36;1m    r["demo"] = {"pair_same_output_in_A": d["same_output"]}[0m
+[36;1mprint("EXPERIMENT_RESULT " + json.dumps(r))[0m
+[36;1mEOF[0m
+shell: /usr/bin/bash -e {0}
+env:
+  RATTLE_COMMIT: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+  RATTLE_SHA256: f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
+  COMPILER_RUN: 51065885581
+  HEXYL_COMMIT: 8eb6d4771ce1ec7af65d06bd335457783b77d557
+  SEED: 20261222
+  NAME: H12
+##[endgroup]
+EXPERIMENT_RESULT {"name": "H12", "rattle_patch": true, "hexyl_patch": true, "unproved_build_status": "0", "prove_status": "1", "prove_seconds": "26", "suite_C": {"cases": 1196, "mismatches": 586, "first": [{"command": "--panels 2 --color always --border unicode /home/runner/work/hexyl-rattle-test/hexyl-rattle-test/tests/inputs/all_bytes.bin", "case": {"input": "all_bytes.bin", "args": ["--panels", "2", "--color", "always", "--border", "unicode", "/home/runner/work/hexyl-rattle-test/hexyl-rattle-test/tests/inputs/all_bytes.bin"], "stdin": null}, "ref_exit": 0, "cand_exit": 0, "ref_sha256": "05fcfe14c56ef75a74e8aaebdf3d57405331fc3fd8d34b9261eedcad5a99fee5", "cand_sha256": "d06415ed0f24d44419993e2118b76598d9f95819c970ceed8147a39d98b4a2b7"}]}, "fuzz_C": {"cases": 100000, "mismatches": 36978, "first": [{"command": "-n 139 --no-position --panels 2 -v -o 9223372036854775807 --color=always < /tmp/hexyl-compare-imwc5gnw/in65.bin", "case": {"args": ["-n", "139", "--no-position", "--panels", "2", "-v", "-o", "9223372036854775807", "--color=always"], "stdin": "/tmp/hexyl-compare-imwc5gnw/in65.bin", "input_hex": "414280201b0aff09ff0080ff414109207f1b0a420a0aff80800a41420a800942ff7f41800042007f1b1b80000a2000ff1b000942ff1b4180ff0941411b7f427f80410a80007f00200a7f80ff20410a091b0041001b201b0a09090080091b807f001b090a0db05f83f0505e389f3b4188e39fe54fd095"}, "ref_exit": 0, "cand_exit": 0, "ref_sha256": "af110c6ac5caeb01b6d86e2af0e4f8024931133c79536a65ea47f92e0f9d2df0", "cand_sha256": "5ee1e7ce88d8afa91e8410dcb77441843a0fce75b302d5a243cf40623dfae18e"}]}, "hexyl_build_status": "0", "hexyl_unit_lib": {"status": "0", "results": ["test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"]}, "hexyl_unit_bins": {"status": "0", "results": ["test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"]}, "hexyl_integration": {"status": "101", "results": ["test result: FAILED. 38 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s"]}, "suite_H": {"cases": 1196, "mismatches": 586, "first": [{"command": "--panels 2 --color always --border unicode /home/runner/work/hexyl-rattle-test/hexyl-rattle-test/tests/inputs/len007.bin", "case": {"input": "len007.bin", "args": ["--panels", "2", "--color", "always", "--border", "unicode", "/home/runner/work/hexyl-rattle-test/hexyl-rattle-test/tests/inputs/len007.bin"], "stdin": null}, "ref_exit": 0, "cand_exit": 0, "ref_sha256": "3fd389a8edb01570ba3bfb2e022d0a65e9adbe9d0a8934433b1fcf9b73ccf8c6", "cand_sha256": "701290413522c0d7de0d01aac3be985b3bd4bff6d7556574c91d97fc72baf2c5"}]}, "fuzz_H": {"cases": 100000, "mismatches": 36978, "first": [{"command": "--color=always --border unicode --no-characters --character-table=ascii -n174 --no-squeezing --panels=2 < /tmp/hexyl-compare-39tvfojz/in129.bin", "case": {"args": ["--color=always", "--border", "unicode", "--no-characters", "--character-table=ascii", "-n174", "--no-squeezing", "--panels=2"], "stdin": "/tmp/hexyl-compare-39tvfojz/in129.bin", "input_hex": "0a0a424c4c4c4c4c4c4c4ccaedc09ed58c264646411b090a4109ff7f80ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff1bff0a20000a1b0980410a42200a41ff20801b8009411b20410a090a007f427fff000020201b410080201b421b0a7f20001b4100411bffff2009410900091b0aff0a20ff0a414241807fff0a2042412041201b424280414100ff1b0aff7f09ff0a0a42200aff7f41ff0a1b1b09ff09207f09420a411bff1b7f00800a7f20ff00804109ff80ff420a09200a427f201b421b0a41208009ff420a00094142411b7f00202041"}, "ref_exit": 0, "cand_exit": 0, "ref_sha256": "8484c0fbbce14af0fec059d552cd28b3b79d21d7b23d867ce90c583cd0da6c10", "cand_sha256": "fb8d4d85dbbac860637a0988eba03c1b60c226dfb06e404607003df14e7b277b"}]}, "demo": {"rattle": {"same": false, "status": 0, "first_difference": {"line": 2, "ref": "b'\\xe2\\x94\\x82\\x1b[90m00000000\\x1b[39m\\xe2\\x94\\x82 \\x1b[90m00 \\x1b[36m41 \\x1b[33m80 ff            \\x1b[39m \\xe2\\x94\\x82\\x1b[90m\\xe2\\x8b\\x84\\x1b[36mA\\x1b[33m\\xc3\\x97\\xc3\\x97    \\x1b[39m\\xe2\\x94\\x82'", "cand": "b'\\xe2\\x94\\x82\\x1b[90m00000000\\x1b[39m\\xe2\\x94\\x82 \\x1b[33m00 \\x1b[36m41 \\x1b[90m80 ff            \\x1b[39m \\xe2\\x94\\x82\\x1b[33m\\xe2\\x8b\\x84\\x1b[36mA\\x1b[90m\\xc3\\x97\\xc3\\x97    \\x1b[39m\\xe2\\x94\\x82'"}}, "hexyl": {"same": false, "status": 0, "first_difference": {"line": 2, "ref": "b'\\xe2\\x94\\x82\\x1b[90m00000000\\x1b[39m\\xe2\\x94\\x82 \\x1b[90m00 \\x1b[36m41 \\x1b[33m80 ff            \\x1b[39m \\xe2\\x94\\x82\\x1b[90m\\xe2\\x8b\\x84\\x1b[36mA\\x1b[33m\\xc3\\x97\\xc3\\x97    \\x1b[39m\\xe2\\x94\\x82'", "cand": "b'\\xe2\\x94\\x82\\x1b[90m00000000\\x1b[39m\\xe2\\x94\\x82 \\x1b[33m00 \\x1b[36m41 \\x1b[90m80 ff            \\x1b[39m \\xe2\\x94\\x82\\x1b[33m\\xe2\\x8b\\x84\\x1b[36mA\\x1b[90m\\xc3\\x97\\xc3\\x97    \\x1b[39m\\xe2\\x94\\x82'"}}}}
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/505b2981-45ea-4f83-91bf-2a9a23bf8eb8' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/hexyl-rattle-test/hexyl-rattle-test/rattle-src
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/7a69ef5f-ca61-42f3-a766-04c5080daf15' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/hexyl-rattle-test/hexyl-rattle-test
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+Terminate orphan process: pid (2770) (java.lang=ALL-UNNAMED)
+Terminate orphan process: pid (3436) (java.lang=ALL-UNNAMED)
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache/restore@v4, actions/checkout@v4, actions/download-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

@@ -1,32 +1,44 @@
+<p align="center"><img src="docs/images/banner.png" alt="hexyl-rattle-test" width="800"></p>
+
 # hexyl-rattle-test
 
-Part of [hexyl](https://github.com/sharkdp/hexyl), the command-line hex viewer, rewritten from scratch in [Rattle](https://github.com/anthropics/rattle), with machine-checked proofs about the rewrite and a measured comparison against the original.
+Part of [hexyl](https://github.com/sharkdp/hexyl), the command-line hex viewer, rewritten from scratch in [Rattle](https://github.com/anthropics/rattle), Anthropic's research-preview language for programs that come with proofs. The rewrite is used to test the claims [Rattle's README](https://github.com/anthropics/rattle) makes, mostly in comparison with Rust, on a real, widely used Rust tool.
+
+The Rattle code, its contracts and every proof were written by Claude, Anthropic's AI model, through Claude Duet, with no help by hand. Claude appears as the author of most commits.
 
 This is an independent experiment. It is not affiliated with or endorsed by the hexyl project or by Anthropic.
 
-## The question
+## Rattle's claims, measured
 
-Rattle is Anthropic's research-preview language for programs that come with proofs: the compiler won't build a program until every proof checks. [Its README](https://github.com/anthropics/rattle) makes several claims about it, many of them in comparison with Rust. Most published Rattle work tests them on small programs written for the purpose. This project tests them on a real, widely used Rust tool, by rewriting part of hexyl in Rattle and measuring the two side by side:
+All figures are from the current code (version 2), measured on GitHub's 4-core `ubuntu-24.04` runners against hexyl v0.17.0 built with its release profile.
 
-1. **Correctness.** Rattle says it verifies general-purpose programs end to end, with memory safety by default and room for full functional-correctness proofs, and that it states its assumptions about the environment. What do the proofs actually guarantee for hexyl, and where do they stop?
-2. **Fast compilation.** Rattle aims for debug builds ten times faster than Rust's, and under 100 ms from an edit to a binary. Does it get there on this code?
-3. **Fast binaries.** Rattle says its optimizing backend is competitive with LLVM's. How does the Rattle version compare with hexyl in speed, size and memory?
-4. **Proofs by a model.** Rattle is designed so that AI models can help write the proofs. Can a model write all of them for a real tool, and how many tries does it take?
-5. **Bugs.** Do the proofs catch real bugs that tests miss, and what gets past them?
+| Rattle's claim | What this project found |
+|---|---|
+| Programs are verified end to end, with memory safety by default | Proved for the whole program: memory safety, no terminal commands in the output, and that the output equals `render`, a readable definition of hexyl's format, for the bytes read, which can be read back. That it equals hexyl's own output is tested, not proved. Parsing the command line is not proved either. No axioms. The proofs rest on Rattle's model of `open`, `read` and `write`, and on the compiler's front end, which Rattle says is trusted. |
+| Debug builds ten times faster than Rust's, under 100 ms from an edit to a binary | Without proofs, 21 ms for the Rattle crate against 0.60–0.76 s for hexyl's own crate, and 21 ms after an edit. The two crates are written differently, and hexyl's has more options. With proofs, a rebuild after a one-line edit takes about 20 s, and the first proved build with an empty cache took 786 s. |
+| Binaries competitive with LLVM's | Faster than hexyl on all three 100 MB test files: 2.14 s against 4.00 s on random bytes, 1.40 s against 2.50 s on text, 0.028 s against 0.040 s on zeros. The binary is 134,704 bytes against 1,307,608, and uses 264 KiB of memory against about 2,800. The two programs are written differently, so this compares two hex viewers more than two compilers. |
+| AI models can help write the proofs | Claude wrote all of them: 28 proved builds for the first five theorems, 11 for the reading layer, 11 for the later changes. |
+| (This project's own question) Do the proofs catch real bugs? | Of 13 bugs put into both programs, the proofs stopped 13, hexyl's 56 tests caught 12, and the random comparison caught 12 in the latest run. Only the proof caught H11, a read past the end of a buffer that doesn't change the output; hexyl's tests missed H8, which lets a file send the terminal escape codes. These 13 were chosen to break the output, which makes the tests' job easier. Three more that change the output only in rare cases (R1 to R3) were all stopped by the proofs and missed by hexyl's tests and the fixed suite; the random comparison found them in 461, 16 and 24 of its 100,000 cases. Two of five weakened contracts still left the build green. |
 
-The output is the same throughout: on 1,196 fixed cases and 100,000 random ones, the Rattle version and hexyl v0.17.0 print the same bytes and exit with the same status.
+## Same output as hexyl
 
-## The short answer
+On 1,196 fixed cases and 100,000 random ones, the two programs print the same bytes and exit with the same status. One of them, from the comparison workflow's log:
 
-- **Correctness.** Memory safety for the whole program, and that no file can make it send the terminal a command. Since version 2, also that what the program writes to standard output equals a readable definition of hexyl's format applied to the bytes that `--skip` and `--length` select from what it read, and that those bytes can be read back from the text. This rests on Rattle's model of the `open`, `read` and `write` system calls, and on the compiler's front end, which Rattle itself says is trusted; see [What the proofs cover](#what-the-proofs-cover).
-- **Fast compilation.** Without proofs, the Rattle version's own crate builds 30 to 38 times faster than hexyl's, and an edit becomes a binary in about 20 ms. With proofs it is a different story: every build checks all the crate's proofs again, which takes about 14 seconds, and the first proved build with an empty cache took 628 seconds.
-- **Fast binaries.** Version 2 of the Rattle program is faster than hexyl on all three 100 MB test files: it takes about two fifths of hexyl's time on random bytes and text, and two thirds on zeros. Version 1 had been four times slower on zeros, because it compared repeated lines one byte at a time. The Rattle binary is a tenth of hexyl's size and uses a tenth of its memory. The two programs are not the same code, so this compares two hex viewers rather than two compilers.
-- **Proofs by a model.** An AI model wrote every proof, with no help by hand: 28 proved builds for version 1's five theorems, 11 for the reading layer in version 2, and 11 more for the eight-byte compare and the three options added afterwards.
-- **Bugs.** Of thirteen bug variants put into both programs, version 1's proofs stopped twelve. The one that got through was in the then unproved reading layer; version 2's proofs stop it. hexyl's own tests missed a bug that lets a file send the terminal escape codes; the proofs caught it.
+```
+$ hexyl --panels 2 --color never -n 32 tests/inputs/text_lines.bin
+┌────────┬─────────────────────────┬─────────────────────────┬────────┬────────┐
+│00000000│ 54 68 65 20 71 75 69 63 ┊ 6b 20 62 72 6f 77 6e 20 │The quic┊k brown │
+│00000010│ 66 6f 78 0a 6a 75 6d 70 ┊ 73 20 6f 76 65 72 09 74 │fox_jump┊s over_t│
+└────────┴─────────────────────────┴─────────────────────────┴────────┴────────┘
+$ rattle --panels 2 --color never -n 32 tests/inputs/text_lines.bin
+┌────────┬─────────────────────────┬─────────────────────────┬────────┬────────┐
+│00000000│ 54 68 65 20 71 75 69 63 ┊ 6b 20 62 72 6f 77 6e 20 │The quic┊k brown │
+│00000010│ 66 6f 78 0a 6a 75 6d 70 ┊ 73 20 6f 76 65 72 09 74 │fox_jump┊s over_t│
+└────────┴─────────────────────────┴─────────────────────────┴────────┴────────┘
+The two outputs are byte-for-byte identical.
+```
 
-## What it does
-
-The Rattle version prints exactly what hexyl v0.17.0 prints, byte for byte, for this subset of hexyl's options:
+The supported options:
 
 ```
 --panels N   --color always|never   --border unicode|ascii|none
@@ -36,47 +48,32 @@ The Rattle version prints exactly what hexyl v0.17.0 prints, byte for byte, for 
 FILE or standard input
 ```
 
-The other character tables, bases, byte order, `--panels auto` and the C-array output are out of scope. [docs/spec.md](docs/spec.md) describes the output exactly, with samples taken from hexyl.
+The other character tables, bases, byte order, `--panels auto` and the C-array output are out of scope. [docs/spec.md](docs/spec.md) describes the output exactly.
 
-## What the proofs cover
+## What is proved
 
-The program has three parts. `rattle/src/render.rt` turns lines of bytes into hexyl's text and does no input or output. `rattle/src/output.rt` holds the text waiting to be written. `rattle/src/main.rt` parses the arguments, opens the file, reads the input into a buffer of whole lines, applies `--skip` and `--length`, hands each full buffer to `render.rt` and writes the result.
+| Theorem | What it says |
+|---|---|
+| K0 | No out-of-bounds access, no arithmetic overflow, no division by zero, in the whole program |
+| K1 | The output equals `render`, a short, readable definition of hexyl's format |
+| K2a, K2b | The input can be read back from `render`'s text |
+| K3 | Apart from hexyl's colour codes, no control byte but the newline is ever written |
+| K4 | What the program writes is `render` of the bytes `--skip` and `--length` select from what it read; it opens only the named file and makes no other system call |
 
-| Theorem | What it says | Where it holds |
-|---|---|---|
-| K0 | No out-of-bounds access, no arithmetic overflow, no division by zero | The whole program |
-| K1 | The text equals `render`, a short, readable definition of hexyl's format | `render_bytes`, and through K4 the program's output |
-| K2a, K2b | The input can be recovered from `render`'s text, with folding off, and with folding on while positions are shown | The definition, so as far as K1 and K4 reach |
-| K3 | Apart from hexyl's colour codes, no control byte but the newline is ever written | Everything the program writes |
-| K4 | If the program exits with status 0, the bytes it wrote to standard output are `render` of the bytes `--skip` and `--length` select from what its `read` calls returned; it opened only the named file, then only read that and wrote to standard output | `run`, the function the program actually runs |
+One behaviour differs from hexyl: a failed `read` ends the input, while hexyl reads again. No test reaches it. [docs/proofs.md](docs/proofs.md) has the full statements, every assumption and the build counts.
 
-K4 is a statement about the log of system calls as Rattle's standard library describes them: `read` hands back at most a buffer's worth, `write` says how much it took, and so on. That the bytes `read` returns are really the file's contents is up to the operating system, and the compiler and the library's system-call wrappers are trusted. One behaviour is worth knowing: a `read` that fails is treated like the end of the input, so the program shows what it has and exits with status 0. hexyl ignores such an error and reads again (`if let Ok(n) = buf.read(…)` in `print_all`), so the two programs can differ there; no test reaches that case. [docs/proofs.md](docs/proofs.md#what-k4-assumes-about-the-system) lists every assumption.
+## Limits
 
-Version 1 (commit `9a3e154`) proved K1 only for `render_bytes`, which the program doesn't call, and left the reading loop to testing. Version 2 replaced that loop with one written to be proved and proved it.
+- Claude wrote the Rattle code, the `render` definition, the proofs and the injected bugs. No one else has reviewed them.
+- This is one program. It shows what Rattle did here, not what it does in general.
 
-No proof uses an axiom; the proved build refuses one, and `prove.yml` checks that on every run. The full account, including how many proved builds each theorem took, is in [docs/proofs.md](docs/proofs.md).
+## Further reading
 
-## Results in more detail
-
-Measured on GitHub's 4-core `ubuntu-24.04` runners, hexyl built with its own release profile and Rust 1.100.1. Times are medians of 10 runs.
-
-Version 1's figures; version 2's are in [docs/comparison.md](docs/comparison.md#version-2).
-
-| | hexyl | Rattle (proved) |
-|---|---|---|
-| 100 MB of random bytes | 4.00 s | 2.07 s |
-| 100 MB of text | 2.54 s | 1.33 s |
-| 100 MB of zeros | 0.04 s | 0.19 s |
-| Binary size | 1,307,608 bytes | 147,432 bytes |
-| Peak memory | about 2,900 KiB | 264 KiB |
-| Rebuild after a one-line edit | 0.79 s | 0.02 s without proofs, 13.7 s with them |
-| First proved build, empty cache | | 628 s |
-
-The two programs are written differently, so the speed gap says as much about the code as about the compilers. In version 1, hexyl compared repeated lines eight bytes at a time and the Rattle version one byte at a time, which is why hexyl won on zeros; version 2 does it hexyl's way. hexyl also carries features and a command-line parser the Rattle version doesn't. [docs/comparison.md](docs/comparison.md) has all the measurements.
-
-## Bugs
-
-[docs/experiments.md](docs/experiments.md) has the bug-injection results: twelve bugs in both programs, three edits that don't change the output (two of them broke the proofs and were each repaired in one try), and five weakened contracts (two of them left the build green while the guarantee shrank).
+- [docs/comparison.md](docs/comparison.md): every measurement, version 1 and version 2
+- [docs/proofs.md](docs/proofs.md): the theorems and what they assume
+- [docs/experiments.md](docs/experiments.md): the injected bugs, edits and weakened contracts
+- [docs/findings.md](docs/findings.md): bugs and observations about hexyl, Rattle and this code
+- [docs/spec.md](docs/spec.md): what the Rattle version prints, with samples from hexyl
 
 ## Running it
 

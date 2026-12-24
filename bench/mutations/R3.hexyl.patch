@@ -1,0 +1,12 @@
+diff -ruN a/src/lib.rs b/src/lib.rs
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -798,6 +798,8 @@
+                     .line_buf
+                     .chunks_exact(std::mem::size_of::<usize>())
+                     .all(|w| usize::from_ne_bytes(w.try_into().unwrap()) == repeat_byte)
++                // R3: a line of 'Z's never starts a fold.
++                && self.line_buf[0] != 0x5a
+             {
+                 self.squeezer = Squeezer::Print;
+                 self.squeeze_byte = repeat_byte;
