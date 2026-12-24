@@ -77,7 +77,18 @@ One behaviour differs from hexyl: a failed `read` ends the input, while hexyl re
 
 ## Quick start
 
-These steps build and run both programs on x86-64 Linux with AVX2, from the repository's root. They need `git`, `rustup`, Python 3, and [Bazelisk](https://github.com/bazelbuild/bazelisk) as `bazel`, which takes Bazel 9.3.1 from `.bazelversion`. The [`quickstart.yml`](.github/workflows/quickstart.yml) workflow runs steps 2 to 5 exactly as written here; the times are from its run TIMES_RUN on GitHub's 4-core, 16 GiB runners.
+**Without building anything.** Every run of [`prove.yml`](https://github.com/MrPotato123540/hexyl-rattle-test/actions/workflows/prove.yml) keeps the proved program for 30 days, as `rattle/bazel-bin/hexview` in its `prove-logs` artifact. It runs on x86-64 Linux. GitHub lets only signed-in users download artifacts: on that page, pick the newest successful run on `main` and download `prove-logs` under Artifacts, or use the [GitHub CLI](https://cli.github.com) after `gh auth login`:
+
+```bash
+run=$(gh run list -R MrPotato123540/hexyl-rattle-test -w prove.yml -b main -s success -L 1 --json databaseId -q '.[0].databaseId')
+gh run download "$run" -R MrPotato123540/hexyl-rattle-test -n prove-logs -D prove-logs
+chmod +x prove-logs/rattle/bazel-bin/hexview   # the zip file keeps no executable bit
+prove-logs/rattle/bazel-bin/hexview --panels 2 -n 32 tests/inputs/text_lines.bin
+```
+
+prove.yml runs on `main` whenever the Rattle code changes, and can be started by hand from the Actions page by anyone with write access to the repository, which makes a new copy.
+
+**Building it yourself.** These steps build and run both programs on x86-64 Linux with AVX2, from the repository's root. They need `git`, `rustup`, Python 3, and [Bazelisk](https://github.com/bazelbuild/bazelisk) as `bazel`, which takes Bazel 9.3.1 from `.bazelversion`. The [`quickstart.yml`](.github/workflows/quickstart.yml) workflow runs every command here exactly as written, apart from building the compiler; the times are from its run TIMES_RUN on GitHub's 4-core, 16 GiB runners.
 
 1. **Build the Rattle compiler.** Anthropic publishes no built compiler. This needs 32 GiB of memory and took about 5 hours (run 51065885581 of `build-rattle.yml`); [docs/building-rattle.md](docs/building-rattle.md) has the details.
 
@@ -132,7 +143,7 @@ The same checks run in GitHub Actions, where every figure in this repository was
 | `prove.yml` | Checks every proof, builds the optimized program and checks that no axiom is accepted |
 | `measurements.yml` | Build times, edit-to-binary times, speed, size and memory |
 | `experiments.yml` | Applies each bug patch in its own job and records what caught it |
-| `quickstart.yml` | Runs the Quick start's steps 2 to 5 |
+| `quickstart.yml` | Runs the Quick start's commands, with the compiler from `build-rattle.yml` in place of step 1 |
 | `build-rattle.yml` | Builds the Rattle compiler from source (started by hand, about five hours) |
 
 ## Where things are
