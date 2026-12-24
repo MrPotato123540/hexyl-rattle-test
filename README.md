@@ -6,19 +6,22 @@ This is an independent experiment. It is not affiliated with or endorsed by the 
 
 ## The question
 
-Rattle is Anthropic's research-preview language for programs that come with proofs: the compiler won't build a program until every proof checks. Most published Rattle work uses small programs written for the purpose. This project tries it on a real, widely used tool and asks:
+Rattle is Anthropic's research-preview language for programs that come with proofs: the compiler won't build a program until every proof checks. [Its README](https://github.com/anthropics/rattle) makes several claims about it, many of them in comparison with Rust. Most published Rattle work tests them on small programs written for the purpose. This project tests them on a real, widely used Rust tool, by rewriting part of hexyl in Rattle and measuring the two side by side:
 
-1. What does it cost, in money and effort, to get a version of hexyl with proofs?
-2. What do those proofs actually guarantee, and where do they stop?
-3. How does the result compare with the original in output, speed, size and build time?
-4. Do the proofs catch real bugs that tests miss, and what gets past them?
+1. **Correctness.** Rattle says it verifies general-purpose programs end to end, with memory safety by default and room for full functional-correctness proofs, and that it states its assumptions about the environment. What do the proofs actually guarantee for hexyl, and where do they stop?
+2. **Fast compilation.** Rattle aims for debug builds ten times faster than Rust's, and under 100 ms from an edit to a binary. Does it get there on this code?
+3. **Fast binaries.** Rattle says its optimizing backend is competitive with LLVM's. How does the Rattle version compare with hexyl in speed, size and memory?
+4. **Proofs by a model.** Rattle is designed so that AI models can help write the proofs. Can a model write all of them for a real tool, and how many tries does it take?
+5. **Bugs.** Do the proofs catch real bugs that tests miss, and what gets past them?
+
+The output is the same throughout: on 1,196 fixed cases and 100,000 random ones, the Rattle version and hexyl v0.17.0 print the same bytes and exit with the same status.
 
 ## The short answer
 
-- **Same output.** On 1,196 fixed cases and 100,000 random ones, the Rattle version and hexyl v0.17.0 print the same bytes and exit with the same status.
-- **Cost.** About 29 USD of Claude Duet credit and 28 proved builds for version 1's five theorems, and about 86 USD for version 1 as a whole, from building the Rattle compiler to the experiments. Proving the reading layer in version 2 (K4) took about 25 USD and 11 proved builds more. Adding `--display-offset`, `--character-table ascii` and `--group-size` afterwards took 3, 2 and 3 proved builds; their cost wasn't measured. Nobody helped with the proofs by hand.
-- **What's proved.** Memory safety for the whole program, and that no file can make it send the terminal a command. Since version 2, also that what the program writes to standard output equals a readable definition of hexyl's format applied to the bytes that `--skip` and `--length` select from what it read, and that those bytes can be read back from the text. This rests on Rattle's model of the `open`, `read` and `write` system calls; see [What the proofs cover](#what-the-proofs-cover).
-- **Speed and size.** Version 2 of the Rattle program is faster than hexyl on all three 100 MB test files: it takes about two fifths of hexyl's time on random bytes and text, and two thirds on zeros. Version 1 had been four times slower on zeros, because it compared repeated lines one byte at a time. The Rattle binary is a tenth of hexyl's size and uses a tenth of its memory.
+- **Correctness.** Memory safety for the whole program, and that no file can make it send the terminal a command. Since version 2, also that what the program writes to standard output equals a readable definition of hexyl's format applied to the bytes that `--skip` and `--length` select from what it read, and that those bytes can be read back from the text. This rests on Rattle's model of the `open`, `read` and `write` system calls, and on the compiler's front end, which Rattle itself says is trusted; see [What the proofs cover](#what-the-proofs-cover).
+- **Fast compilation.** Without proofs, the Rattle version's own crate builds 30 to 38 times faster than hexyl's, and an edit becomes a binary in about 20 ms. With proofs it is a different story: every build checks all the crate's proofs again, which takes about 14 seconds, and the first proved build with an empty cache took 628 seconds.
+- **Fast binaries.** Version 2 of the Rattle program is faster than hexyl on all three 100 MB test files: it takes about two fifths of hexyl's time on random bytes and text, and two thirds on zeros. Version 1 had been four times slower on zeros, because it compared repeated lines one byte at a time. The Rattle binary is a tenth of hexyl's size and uses a tenth of its memory. The two programs are not the same code, so this compares two hex viewers rather than two compilers.
+- **Proofs by a model.** Claude wrote every proof, with no help by hand: 28 proved builds for version 1's five theorems, 11 for the reading layer in version 2, and 11 more for the eight-byte compare and the three options added afterwards.
 - **Bugs.** Of thirteen bug variants put into both programs, version 1's proofs stopped twelve. The one that got through was in the then unproved reading layer; version 2's proofs stop it. hexyl's own tests missed a bug that lets a file send the terminal escape codes; the proofs caught it.
 
 ## What it does
@@ -51,7 +54,7 @@ K4 is a statement about the log of system calls as Rattle's standard library des
 
 Version 1 (commit `9a3e154`) proved K1 only for `render_bytes`, which the program doesn't call, and left the reading loop to testing. Version 2 replaced that loop with one written to be proved and proved it.
 
-No proof uses an axiom; the proved build refuses one, and `prove.yml` checks that on every run. The full account, including what each theorem cost, is in [docs/proofs.md](docs/proofs.md).
+No proof uses an axiom; the proved build refuses one, and `prove.yml` checks that on every run. The full account, including how many proved builds each theorem took, is in [docs/proofs.md](docs/proofs.md).
 
 ## Results in more detail
 
@@ -72,27 +75,6 @@ Version 1's figures; version 2's are in [docs/comparison.md](docs/comparison.md#
 The two programs are written differently, so the speed gap says as much about the code as about the compilers. In version 1, hexyl compared repeated lines eight bytes at a time and the Rattle version one byte at a time, which is why hexyl won on zeros; version 2 does it hexyl's way. hexyl also carries features and a command-line parser the Rattle version doesn't. [docs/comparison.md](docs/comparison.md) has all the measurements.
 
 [docs/experiments.md](docs/experiments.md) has the bug-injection results: twelve bugs in both programs, three edits that don't change the output (two of them broke the proofs and were each repaired in one try), and five weakened contracts (two of them left the build green while the guarantee shrank).
-
-## Cost
-
-The cost figures are differences between Claude Duet usage readings, rounded to the dollar, taken at the start and end of each part; other work may have run at the same time, so they are approximate.
-
-| Part | Approximate credit |
-|---|---|
-| Building the Rattle compiler from source, licences, set-up | 23 USD |
-| Spec and test harness | 8 USD |
-| Rattle version without proofs | 7 USD |
-| Proof build set-up | 5 USD |
-| The five proofs (K0 2, K3 3, K1 11, K2a 5, K2b 8) | 29 USD |
-| Pull requests and notes | 3 USD |
-| Experiments and measurements | 11 USD |
-| **Total measured for version 1** | **86 USD** |
-| Version 2, part A: proving the reading layer (K4), with its comparison, experiments and write-up | 25 USD |
-| **Total measured** | **111 USD** |
-
-After part A, no more usage readings were taken, so the later parts of version 2 have no cost of their own.
-
-The first half hour, before the first reading, and the later clean-up of this repository are not included. The readings are in [results/project-cost.csv](results/project-cost.csv) and [results/proof-cost.csv](results/proof-cost.csv).
 
 ## Running it
 
@@ -123,11 +105,11 @@ Running locally needs the Rattle compiler, built as described in [docs/building-
 
 ## Earlier work
 
-Several people have measured Rattle before. [RattleProof](https://wpnews.pro/news/rattleproof-benchmarking-anthropic-s-rattle-and-proving-a-policy-gate) proved a policy checker and saw all 11 injected bugs rejected; [weklund/rattle-bench](https://github.com/weklund/rattle-bench) caught 8 of 8 generic bug probes; [iiviie/rattle-vs-rust](https://github.com/iiviie/rattle-vs-rust) compared speed and build times over 21 programs; [johnpyp/rattle-libs](https://github.com/johnpyp/rattle-libs) ported ripgrep and Tokei without proofs; and [Rattle issue #369](https://github.com/anthropics/rattle/issues/369) showed weak AI-written contracts letting bugs through. As far as we know, this project is the first to combine a proved, byte-for-byte identical version of a popular tool, a functional "no byte is lost" proof for its output, a cost per theorem, and an experiment that weakens the contracts on purpose. How the results relate to each of these is at the end of [docs/experiments.md](docs/experiments.md).
+Several people have measured Rattle before. [RattleProof](https://wpnews.pro/news/rattleproof-benchmarking-anthropic-s-rattle-and-proving-a-policy-gate) proved a policy checker and saw all 11 injected bugs rejected; [weklund/rattle-bench](https://github.com/weklund/rattle-bench) caught 8 of 8 generic bug probes; [iiviie/rattle-vs-rust](https://github.com/iiviie/rattle-vs-rust) compared speed and build times over 21 programs; [johnpyp/rattle-libs](https://github.com/johnpyp/rattle-libs) ported ripgrep and Tokei without proofs; and [Rattle issue #369](https://github.com/anthropics/rattle/issues/369) showed weak AI-written contracts letting bugs through. As far as we know, this project is the first to combine a proved, byte-for-byte identical version of a popular tool, a functional "no byte is lost" proof for its output, a count of proved builds per theorem, and an experiment that weakens the contracts on purpose. How the results relate to each of these is at the end of [docs/experiments.md](docs/experiments.md).
 
 ## How it was made
 
-The Rattle code, contracts and proofs were written by Claude, through Claude Duet. Claude is listed as a contributor and authored most commits; the repository owner reviewed and merged them. Measuring what that costs was part of the point.
+The Rattle code, contracts and proofs were written by Claude, through Claude Duet. Claude is listed as a contributor and authored most commits; the repository owner reviewed and merged them. Seeing how far a model gets with the proofs was part of the point.
 
 ## Thanks
 
