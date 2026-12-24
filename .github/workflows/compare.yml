@@ -107,6 +107,16 @@ jobs:
           rustc --version
           sha256sum bin/hexyl
 
+      - name: Show one example from both programs
+        run: |
+          set -euo pipefail
+          args="--panels 2 --color never -n 32 tests/inputs/text_lines.bin"
+          for prog in hexyl rattle; do
+            echo "\$ $prog $args"
+            bin/$prog $args
+          done
+          cmp <(bin/hexyl $args) <(bin/rattle $args) && echo "The two outputs are byte-for-byte identical."
+
       - name: Check the harness against hexyl itself
         run: |
           python3 -I bench/compare.py suite --ref bin/hexyl --cand bin/hexyl --out out/suite-hexyl-vs-hexyl.json
