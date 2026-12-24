@@ -2,7 +2,7 @@
 
 A proof is worth what it catches and what it misses. In these experiments bugs were put into both programs on purpose, edits that don't change the output were made, and the Rattle version's contracts were weakened. After each change, the question was which check stopped it.
 
-Every number comes from run 51313579913 of the `.github/workflows/experiments.yml` workflow. Each change's log is under `results/experiments/` under its own name, and `summary.json` gathers them in one file. A second run on a later commit (51319779834) gave identical results.
+The experiments were first run on version 1, whose reading layer was not proved. Those numbers come from run 51313579913 of the `.github/workflows/experiments.yml` workflow; each change's log is under `results/experiments/` under its own name, and `summary.json` gathers them in one file. A second run on a later commit (51319779834) gave identical results. Version 2 proved the reading layer, and the two bugs in it were run again; that is at the end of [Injected bugs](#h10-and-h10w-again-with-the-reading-layer-proved).
 
 ## Set-up
 
@@ -58,7 +58,7 @@ The random-comparison figures are the number of the 100,000 cases with different
 
 ### What stands out
 
-**The bug the proofs missed (H10w).** Reading one byte too many at the `--length` limit happens in `run` in `main.rt`, the reading layer that isn't proved. The proof says that the bytes handed to the line functions are drawn correctly, not that the right bytes are handed over (see [proofs.md](proofs.md)). hexyl's integration tests and both comparisons caught it. For example, on a 32-byte input with `-n 10`, hexyl shows 10 bytes (`30 … 39`) and the broken Rattle version shows 11 (`30 … 39 61`).
+**The bug the proofs missed in version 1 (H10w).** Reading one byte too many at the `--length` limit happens in `run` in `main.rt`, the reading layer that version 1 didn't prove. The proof says that the bytes handed to the line functions are drawn correctly, not that the right bytes are handed over (see [proofs.md](proofs.md)). hexyl's integration tests and both comparisons caught it. For example, on a 32-byte input with `-n 10`, hexyl shows 10 bytes (`30 … 39`) and the broken Rattle version shows 11 (`30 … 39 61`).
 
 **A bug caught by chance (H10).** Written the most natural way, as `length + 1`, the same bug was stopped by the proof. But not because of what it means: Rattle asks for a proof that no addition overflows, and `length + 1` overflows when `length` is at its largest value. H10w shows that this catch was luck.
 
@@ -115,7 +115,7 @@ A proof guarantees only what the contract says. When the same person or the same
 
 ## What it comes to
 
-The proofs stopped twelve of the thirteen broken builds, each time pointing straight at the broken function and contract clause. The only bug that got through was in the reading layer the proofs don't cover, and H10, in the same layer, was caught only by the overflow check, not by what it means. Two weakened contracts (S1, S3) left the build green; S4, where code and definition broke together, was caught only by examples taken from hexyl's real output and by the comparison with hexyl.
+In version 1 the proofs stopped twelve of the thirteen broken builds, each time pointing straight at the broken function and contract clause. The only bug that got through was in the reading layer the proofs didn't cover then, and H10, in the same layer, was caught only by the overflow check, not by what it means. Version 2 proves that layer, and its proofs stop both by what they mean. Two weakened contracts (S1, S3) left the build green; S4, where code and definition broke together, was caught only by examples taken from hexyl's real output and by the comparison with hexyl.
 
 The practical lesson: a green proved build reliably shows that the code does what the contract says, but not that the contract says the right thing. In this project three things closed that gap: reading the contracts and definitions, checking the definition against examples of the real program's output, and testing the layer outside the proofs against the real program.
 
@@ -123,7 +123,7 @@ The practical lesson: a green proved build reliably shows that the code does wha
 
 These results line up with what others have reported, and the experiments here build on them. All of these were read on 22 December 2026.
 
-- [RattleProof](https://wpnews.pro/news/rattleproof-benchmarking-anthropic-s-rattle-and-proving-a-policy-gate) proved a policy checker in Rattle, compared it with a Rust twin, and reports that all 11 of its injected bugs were rejected. It also ran a round of attacks on its specification. It gives an estimated cost per model run, not per theorem.
+- [RattleProof](https://wpnews.pro/news/rattleproof-benchmarking-anthropic-s-rattle-and-proving-a-policy-gate) proved a policy checker in Rattle, compared it with a Rust twin, and reports that all 11 of its injected bugs were rejected. It also ran a round of attacks on its specification.
 - [weklund/rattle-bench](https://github.com/weklund/rattle-bench) reports that all 8 of its probes were caught. They are generic bug kinds in small separate programs (out-of-bounds access, overflow, division by zero, a wrong `ensures`, a proof hole, a loop that never ends, a raw pointer, a caller breaking a precondition), not bugs put into a real program. The same repository reproduces a misleading contract that passes the proof.
 - [iiviie/rattle-vs-rust](https://github.com/iiviie/rattle-vs-rust) compares speed and build time over 21 programs, and shows Rattle rejecting three bugs put into two small functions.
 - [johnpyp/rattle-libs](https://github.com/johnpyp/rattle-libs) ports ripgrep and Tokei to Rattle, with scripts that compare them with the originals. Both ports are built unproved.

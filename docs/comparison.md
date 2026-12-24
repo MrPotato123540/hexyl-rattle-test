@@ -24,17 +24,35 @@ Yes. `bench/compare.py` ran both programs and compared standard output and exit 
 
 The same workflow also compares hexyl with itself, and there too both sets show no difference, so the harness doesn't make up differences on its own. The bug-injection experiments show that it does catch real ones ([experiments.md](experiments.md)). The supported options are listed in [spec.md](spec.md).
 
-After Rust was pinned to 1.100.1, the comparison ran again with the same result: 0 differences in both sets.
-
-*Raw output: `results/compare/run-51313579915.log`, and with the pinned Rust `results/compare/run-51344376532.log`.*
-
 Version 2 ran the comparison again after each of its parts. After part C, the random cases also use the three options it added: of the 100,000, 25,151 have `--display-offset`, 25,033 have `--character-table` (16,803 of them ending with `ascii`), and 30,167 have `--group-size` (22,575 with a size other than 1). Both sets still show no difference.
 
 *Raw output for version 2's last run: `results/compare/run-51436577868.log`.*
 
+The first version was compared the same way, before and after Rust was pinned to 1.100.1, with the same result: 0 differences in both sets.
+
+*Raw output for version 1: `results/compare/run-51313579915.log`, and with the pinned Rust `results/compare/run-51344376532.log`.*
+
 ## Speed
 
 Three 100 MB files, `--panels 2 --color always`, output to `/dev/null`. For each file, the complete output of all three programs was also compared, and it was identical.
+
+### Version 2
+
+Version 2 changed the Rattle program twice: part A replaced the reading layer with the proved one, and part B made `is_filled_with`, the check for a repeated line, compare eight bytes at a time as one 64-bit word, as hexyl does. Each was measured in its own run of `measurements.yml`. The runs landed on different machines (hexyl itself took 3.98 s on random bytes in the first and 6.05 s in the second), so the column that compares them is the Rattle time divided by hexyl's time on the same machine.
+
+| File | Part A: hexyl | Part A: Rattle | Rattle ÷ hexyl | Part B: hexyl | Part B: Rattle | Rattle ÷ hexyl |
+|---|---|---|---|---|---|---|
+| Zeros | 0.039 s | 0.049 s | 1.26 | 0.057 s | 0.038 s | 0.67 |
+| Random bytes | 3.983 s | 1.957 s | 0.49 | 6.045 s | 2.403 s | 0.40 |
+| Text | 2.513 s | 1.289 s | 0.51 | 4.504 s | 1.645 s | 0.37 |
+
+Medians of 10 runs. On zeros, version 1 took 4.3 times as long as hexyl; part A's reading layer, which hands whole buffers of lines to the renderer, brought that to 1.26, and part B's word compare to 0.67, so the Rattle version is now faster than hexyl on all three files. The word compare also helps on random bytes and text, because the program checks every line for the start of a repeat. Part C, which added three options afterwards, was not measured for speed.
+
+*Raw output: `results/v2/measurements/speed-run51414460799.log` (part A) and `results/v2/measurements/speed-run51420985260.log` (part B).*
+
+### Version 1
+
+The first measurement, of version 1, on one machine:
 
 | File | hexyl | hexyl, overflow checks on | Rattle, proved |
 |---|---|---|---|
@@ -48,21 +66,9 @@ The gap can't be put down to the compilers alone. The two programs give the same
 
 *Raw output: `results/measurements/speed-run51313579779.log`.*
 
-### Version 2
-
-Version 2 changed the Rattle program twice: part A replaced the reading layer with the proved one, and part B made `is_filled_with`, the check for a repeated line, compare eight bytes at a time as one 64-bit word, as hexyl does. Each was measured in its own run of `measurements.yml`. The runs landed on different machines (hexyl itself took 3.98 s on random bytes in the first and 6.05 s in the second), so the column that compares them is the Rattle time divided by hexyl's time on the same machine.
-
-| File | Part A: hexyl | Part A: Rattle | Rattle ÷ hexyl | Part B: hexyl | Part B: Rattle | Rattle ÷ hexyl |
-|---|---|---|---|---|---|---|
-| Zeros | 0.039 s | 0.049 s | 1.26 | 0.057 s | 0.038 s | 0.67 |
-| Random bytes | 3.983 s | 1.957 s | 0.49 | 6.045 s | 2.403 s | 0.40 |
-| Text | 2.513 s | 1.289 s | 0.51 | 4.504 s | 1.645 s | 0.37 |
-
-Medians of 10 runs. On zeros, version 1 took 4.3 times as long as hexyl; part A's reading layer, which hands whole buffers of lines to the renderer, brought that to 1.26, and part B's word compare to 0.67, so the Rattle version is now faster than hexyl on all three files. The word compare also helps on random bytes and text, because the program checks every line for the start of a repeat. The proved binary is 134,656 bytes and still peaks at 264 KiB.
-
-*Raw output: `results/v2/measurements/speed-run51414460799.log` (part A) and `results/v2/measurements/speed-run51420985260.log` (part B).*
-
 ## File size and memory
+
+Measured with version 1. Version 2's proved binary is 134,656 bytes and still peaks at 264 KiB (`results/v2/measurements/speed-run51420985260.log`).
 
 | | File | Stripped | Peak memory (zeros / random / text) |
 |---|---|---|---|
@@ -75,6 +81,8 @@ Memory is the peak resident set size reported by GNU time (`%M`), the median of 
 *Raw output: `results/measurements/speed-run51313579779.log`.*
 
 ## Build time
+
+Measured with version 1.
 
 Debug builds, after removing everything built before:
 
@@ -94,6 +102,8 @@ Comparing their own crates only, Rattle's unproved build is 30 to 38 times faste
 
 ## After a one-line edit
 
+Measured with version 1.
+
 Three kinds of edit were made the same way in both programs: the value of a constant, the body of a function, and the signature of a function (a new, unused parameter and its call sites). Each run used a new value, so no tool could reuse an earlier result. Where and how the edits are made is in `bench/edit.py`. After each kind of edit, the unproved build's output was compared with hexyl's on the 26 test inputs, and it was the same.
 
 | | Constant | Body | Signature |
@@ -110,7 +120,7 @@ The first attempt used the read buffer's size, `CHUNK`, as the constant. Making 
 
 ## Code size
 
-Blank lines and comments are not counted. The counts come from `bench/count_lines.py`, whose output is in `results/line-counts.txt`.
+Blank lines and comments are not counted. The counts come from `bench/count_lines.py`, whose output is in `results/line-counts.txt`. They are version 1's; [proofs.md](proofs.md#line-counts) has the counts after each part of version 2.
 
 | | Lines |
 |---|---|
@@ -118,4 +128,4 @@ Blank lines and comments are not counted. The counts come from `bench/count_line
 | The Rattle version: `rattle/src/`, without contracts | 997 |
 | The Rattle version's contracts, definitions and proofs | 1,616 |
 
-hexyl's code also carries options the Rattle version doesn't support (other bases and character tables, grouping, byte order, output as a C array) and clap's configuration, so this is a rough comparison. The breakdown of the proof lines is in [proofs.md](proofs.md).
+hexyl's code also carries options the Rattle version doesn't support (other bases, three more character tables, byte order, output as a C array) and clap's configuration, so this is a rough comparison. The breakdown of the proof lines is in [proofs.md](proofs.md).
