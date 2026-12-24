@@ -4,6 +4,17 @@ A proof is worth what it catches and what it misses. In these experiments bugs w
 
 The experiments were first run on version 1, whose reading layer was not proved. Those numbers come from run 51313579913 of the `.github/workflows/experiments.yml` workflow; each change's log is under `results/experiments/` under its own name, and `summary.json` gathers them in one file. A second run on a later commit (51319779834) gave identical results. Version 2 proved the reading layer, and the two bugs in it were run again; that is at the end of [Injected bugs](#h10-and-h10w-again-with-the-reading-layer-proved).
 
+## The latest run
+
+All 28 changes were run again on the current code, version 2 with its three added options, in run 51540744543 of `experiments.yml`; S4 was run again in run 51544808617, after its code change, lost when the patch was ported, was put back. The logs and `summary.json` are in `results/v2/final/experiments/`.
+
+The outcomes are those of the first run, with two differences:
+
+- **H10w** is now stopped by the proof, by what it means: the main loop's invariant fails at its start (see [below](#h10-and-h10w-again-with-the-reading-layer-proved)).
+- **H11** (reading one byte past the end of the line buffer) no longer changes the unproved build's output: 0 of 1,196 and 0 of 100,000 cases differ. The proved build still stops it, at the precondition of `read_into` that the window it reads into fits in the buffer. This is a memory-safety bug that the comparisons can't see and the proof catches.
+
+So the proofs stopped all 13 bug variants, and two of the five weakened contracts (S1 and S3) still left the build green. The random comparison now also draws the three new options, so its counts of differing cases differ a little from the first run's; the fixed-suite counts are the same, apart from H11.
+
 ## Set-up
 
 Each change is a patch file under `bench/mutations/`. The workflow applies each patch to a clean copy in a job of its own, so no broken code ever lands on a branch. A job does this:
@@ -115,7 +126,7 @@ A proof guarantees only what the contract says. When the same person or the same
 
 ## What it comes to
 
-In version 1 the proofs stopped twelve of the thirteen broken builds, each time pointing straight at the broken function and contract clause. The only bug that got through was in the reading layer the proofs didn't cover then, and H10, in the same layer, was caught only by the overflow check, not by what it means. Version 2 proves that layer, and its proofs stop both by what they mean. Two weakened contracts (S1, S3) left the build green; S4, where code and definition broke together, was caught only by examples taken from hexyl's real output and by the comparison with hexyl.
+In version 1 the proofs stopped twelve of the thirteen broken builds, each time pointing straight at the broken function and contract clause. The only bug that got through was in the reading layer the proofs didn't cover then, and H10, in the same layer, was caught only by the overflow check, not by what it means. Version 2 proves that layer, and its proofs stop both by what they mean; in the latest run on the current code they stopped all thirteen. Two weakened contracts (S1, S3) left the build green; S4, where code and definition broke together, was caught only by examples taken from hexyl's real output and by the comparison with hexyl.
 
 The practical lesson: a green proved build reliably shows that the code does what the contract says, but not that the contract says the right thing. In this project three things closed that gap: reading the contracts and definitions, checking the definition against examples of the real program's output, and testing the layer outside the proofs against the real program.
 

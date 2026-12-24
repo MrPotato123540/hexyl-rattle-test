@@ -1,0 +1,761 @@
+﻿2026-12-24T07:58:05.6310194Z Current runner version: '2.338.2'
+##[group]Runner Image Provisioner
+Hosted Compute Agent
+Version: 20261111.635
+Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Build Date: 2026-11-11T01:49:01Z
+Worker ID: {08385f8f-fe05-4bcf-a14e-f4187d781629}
+Region: westus
+Cloud: Azure
+##[endgroup]
+##[group]Operating System
+Ubuntu
+24.04.5
+LTS
+##[endgroup]
+##[group]Runner Image
+Image: ubuntu-24.04
+Version: 20261129.29.1
+Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+##[endgroup]
+##[group]GITHUB_TOKEN Permissions
+Actions: read
+Contents: read
+Metadata: read
+##[endgroup]
+Secret source: Actions
+Cache mode: write
+Prepare workflow directory
+Prepare all required actions
+Getting action download info
+Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+Download action repository 'actions/download-artifact@v4' (SHA:d3f86a106a0bac45b974a628896c90dbdf5c8093)
+Download action repository 'actions/cache@v4' (SHA:0057852bfaa89a56745cba8c7296529d2fc39830)
+Complete job name: measure (proofs)
+##[group]Run actions/checkout@v4
+with:
+  repository: MrPotato123540/hexyl-rattle-test
+  token: ***
+  ssh-strict: true
+  ssh-user: git
+  persist-credentials: true
+  clean: true
+  sparse-checkout-cone-mode: true
+  fetch-depth: 1
+  fetch-tags: false
+  show-progress: true
+  lfs: false
+  submodules: false
+  set-safe-directory: true
+  allow-unsafe-pr-checkout: false
+env:
+  RATTLE_COMMIT: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+  RATTLE_SHA256: f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
+  COMPILER_RUN: 51065885581
+  HEXYL_COMMIT: 8eb6d4771ce1ec7af65d06bd335457783b77d557
+  PART: proofs
+##[endgroup]
+Syncing repository: MrPotato123540/hexyl-rattle-test
+##[group]Getting Git version info
+Working directory is '/home/runner/work/hexyl-rattle-test/hexyl-rattle-test'
+[command]/usr/bin/git version
+git version 2.56.1
+##[endgroup]
+Temporarily overriding HOME='/home/runner/work/_temp/5a006fa7-2ec9-47aa-a595-192e46575828' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/hexyl-rattle-test/hexyl-rattle-test
+Deleting the contents of '/home/runner/work/hexyl-rattle-test/hexyl-rattle-test'
+##[group]Initializing the repository
+[command]/usr/bin/git init /home/runner/work/hexyl-rattle-test/hexyl-rattle-test
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set advice.defaultBranchName false"
+Initialized empty Git repository in /home/runner/work/hexyl-rattle-test/hexyl-rattle-test/.git/
+[command]/usr/bin/git remote add origin https://github.com/MrPotato123540/hexyl-rattle-test
+##[endgroup]
+##[group]Disabling automatic garbage collection
+[command]/usr/bin/git config --local gc.auto 0
+##[endgroup]
+##[group]Setting up auth
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+[command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+##[endgroup]
+##[group]Fetching the repository
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +9455d4954824ee147658346610a24389543f9a4a:refs/remotes/origin/v2-remeasure
+From https://github.com/MrPotato123540/hexyl-rattle-test
+ * [new ref]         9455d4954824ee147658346610a24389543f9a4a -> origin/v2-remeasure
+##[endgroup]
+##[group]Determining the checkout info
+##[endgroup]
+[command]/usr/bin/git sparse-checkout disable
+[command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+##[group]Checking out the ref
+[command]/usr/bin/git checkout --progress --force -B v2-remeasure refs/remotes/origin/v2-remeasure
+Switched to a new branch 'v2-remeasure'
+branch 'v2-remeasure' set up to track 'origin/v2-remeasure'.
+##[endgroup]
+[command]/usr/bin/git log -1 --format=%H
+9455d4954824ee147658346610a24389543f9a4a
+##[group]Run rustup toolchain install "$(sed -n 's/^channel = "\(.*\)"$/\1/p' rust-toolchain.toml)" --profile minimal
+[36;1mrustup toolchain install "$(sed -n 's/^channel = "\(.*\)"$/\1/p' rust-toolchain.toml)" --profile minimal[0m
+[36;1mrustc --version[0m
+shell: /usr/bin/bash -e {0}
+env:
+  RATTLE_COMMIT: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+  RATTLE_SHA256: f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
+  COMPILER_RUN: 51065885581
+  HEXYL_COMMIT: 8eb6d4771ce1ec7af65d06bd335457783b77d557
+  PART: proofs
+##[endgroup]
+info: syncing channel updates for 1.100.1-x86_64-unknown-linux-gnu
+info: latest update on 2026-11-27 for version 1.100.1 (20ddd0171 2026-11-25)
+info: downloading 3 components
+
+  1.100.1-x86_64-unknown-linux-gnu installed - rustc 1.100.1 (20ddd0171 2026-11-25)
+
+rustc 1.100.1 (20ddd0171 2026-11-25)
+##[group]Run actions/checkout@v4
+with:
+  repository: anthropics/rattle
+  ref: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+  path: rattle-src
+  token: ***
+  ssh-strict: true
+  ssh-user: git
+  persist-credentials: true
+  clean: true
+  sparse-checkout-cone-mode: true
+  fetch-depth: 1
+  fetch-tags: false
+  show-progress: true
+  lfs: false
+  submodules: false
+  set-safe-directory: true
+  allow-unsafe-pr-checkout: false
+env:
+  RATTLE_COMMIT: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+  RATTLE_SHA256: f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
+  COMPILER_RUN: 51065885581
+  HEXYL_COMMIT: 8eb6d4771ce1ec7af65d06bd335457783b77d557
+  PART: proofs
+##[endgroup]
+Syncing repository: anthropics/rattle
+##[group]Getting Git version info
+Working directory is '/home/runner/work/hexyl-rattle-test/hexyl-rattle-test/rattle-src'
+[command]/usr/bin/git version
+git version 2.56.1
+##[endgroup]
+Temporarily overriding HOME='/home/runner/work/_temp/a106895e-63f0-4012-8729-3f694df9e5e5' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/hexyl-rattle-test/hexyl-rattle-test/rattle-src
+##[group]Initializing the repository
+[command]/usr/bin/git init /home/runner/work/hexyl-rattle-test/hexyl-rattle-test/rattle-src
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set advice.defaultBranchName false"
+Initialized empty Git repository in /home/runner/work/hexyl-rattle-test/hexyl-rattle-test/rattle-src/.git/
+[command]/usr/bin/git remote add origin https://github.com/anthropics/rattle
+##[endgroup]
+##[group]Disabling automatic garbage collection
+[command]/usr/bin/git config --local gc.auto 0
+##[endgroup]
+##[group]Setting up auth
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+[command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+##[endgroup]
+##[group]Fetching the repository
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 3237c1496bb7566637d2bacf51c67d8c984d4e56
+From https://github.com/anthropics/rattle
+ * branch                3237c1496bb7566637d2bacf51c67d8c984d4e56 -> FETCH_HEAD
+##[endgroup]
+##[group]Determining the checkout info
+##[endgroup]
+[command]/usr/bin/git sparse-checkout disable
+[command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+##[group]Checking out the ref
+[command]/usr/bin/git checkout --progress --force 3237c1496bb7566637d2bacf51c67d8c984d4e56
+Updating files:  21% (12720/59151)
+Updating files:  22% (13014/59151)
+Updating files:  23% (13605/59151)
+Updating files:  24% (14197/59151)
+Updating files:  25% (14788/59151)
+Updating files:  26% (15380/59151)
+Updating files:  27% (15971/59151)
+Updating files:  28% (16563/59151)
+Updating files:  29% (17154/59151)
+Updating files:  30% (17746/59151)
+Updating files:  31% (18337/59151)
+Updating files:  32% (18929/59151)
+Updating files:  33% (19520/59151)
+Updating files:  34% (20112/59151)
+Updating files:  34% (20559/59151)
+Updating files:  35% (20703/59151)
+Updating files:  36% (21295/59151)
+Updating files:  37% (21886/59151)
+Updating files:  38% (22478/59151)
+Updating files:  39% (23069/59151)
+Updating files:  40% (23661/59151)
+Updating files:  41% (24252/59151)
+Updating files:  42% (24844/59151)
+Updating files:  43% (25435/59151)
+Updating files:  44% (26027/59151)
+Updating files:  45% (26618/59151)
+Updating files:  46% (27210/59151)
+Updating files:  47% (27801/59151)
+Updating files:  48% (28393/59151)
+Updating files:  49% (28984/59151)
+Updating files:  50% (29576/59151)
+Updating files:  51% (30168/59151)
+Updating files:  52% (30759/59151)
+Updating files:  53% (31351/59151)
+Updating files:  54% (31942/59151)
+Updating files:  55% (32534/59151)
+Updating files:  56% (33125/59151)
+Updating files:  57% (33717/59151)
+Updating files:  57% (33990/59151)
+Updating files:  58% (34308/59151)
+Updating files:  59% (34900/59151)
+Updating files:  60% (35491/59151)
+Updating files:  61% (36083/59151)
+Updating files:  62% (36674/59151)
+Updating files:  63% (37266/59151)
+Updating files:  64% (37857/59151)
+Updating files:  65% (38449/59151)
+Updating files:  66% (39040/59151)
+Updating files:  67% (39632/59151)
+Updating files:  68% (40223/59151)
+Updating files:  69% (40815/59151)
+Updating files:  70% (41406/59151)
+Updating files:  71% (41998/59151)
+Updating files:  72% (42589/59151)
+Updating files:  73% (43181/59151)
+Updating files:  74% (43772/59151)
+Updating files:  75% (44364/59151)
+Updating files:  76% (44955/59151)
+Updating files:  77% (45547/59151)
+Updating files:  78% (46138/59151)
+Updating files:  79% (46730/59151)
+Updating files:  80% (47321/59151)
+Updating files:  81% (47913/59151)
+Updating files:  82% (48504/59151)
+Updating files:  83% (49096/59151)
+Updating files:  83% (49133/59151)
+Updating files:  84% (49687/59151)
+Updating files:  85% (50279/59151)
+Updating files:  86% (50870/59151)
+Updating files:  87% (51462/59151)
+Updating files:  88% (52053/59151)
+Updating files:  89% (52645/59151)
+Updating files:  90% (53236/59151)
+Updating files:  91% (53828/59151)
+Updating files:  92% (54419/59151)
+Updating files:  93% (55011/59151)
+Updating files:  94% (55602/59151)
+Updating files:  95% (56194/59151)
+Updating files:  96% (56785/59151)
+Updating files:  97% (57377/59151)
+Updating files:  98% (57968/59151)
+Updating files:  99% (58560/59151)
+Updating files: 100% (59151/59151)
+Updating files: 100% (59151/59151), done.
+Note: switching to '3237c1496bb7566637d2bacf51c67d8c984d4e56'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 3237c1496 Initial release
+##[endgroup]
+[command]/usr/bin/git log -1 --format=%H
+3237c1496bb7566637d2bacf51c67d8c984d4e56
+##[group]Run actions/download-artifact@v4
+with:
+  name: rattle-compiler
+  run-id: 51065885581
+  github-token: ***
+  path: compiler
+  merge-multiple: false
+  repository: MrPotato123540/hexyl-rattle-test
+env:
+  RATTLE_COMMIT: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+  RATTLE_SHA256: f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
+  COMPILER_RUN: 51065885581
+  HEXYL_COMMIT: 8eb6d4771ce1ec7af65d06bd335457783b77d557
+  PART: proofs
+##[endgroup]
+Downloading single artifact
+(node:2441) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:2441) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+Preparing to download the following artifacts:
+- rattle-compiler (ID: 17578747235, Size: 34172253, Expected Digest: sha256:b83406cc087e9b5631bf9105985c61e5daaabbf541c9a0a3d5f5dd8cbd2abce2)
+Downloading artifact '17578747235' from 'MrPotato123540/hexyl-rattle-test'
+Redirecting to blob download url: https://productionresultssa15.blob.core.windows.net/actions-results/aa1a2b0b-9ad0-8022-b564-d27907fe783c/workflow-job-run-5631334b-e49a-5e8a-996f-89f0059fc46c/artifacts/c2920ee6167275ec8e546624d6797a90031932c0fa1da257dffdd2642332361c.zip
+Starting download of artifact to: /home/runner/work/hexyl-rattle-test/hexyl-rattle-test/compiler
+(node:2441) [DEP0005] DeprecationWarning: Buffer() is deprecated due to security and usability issues. Please use the Buffer.alloc(), Buffer.allocUnsafe(), or Buffer.from() methods instead.
+SHA256 digest of downloaded artifact is b83406cc087e9b5631bf9105985c61e5daaabbf541c9a0a3d5f5dd8cbd2abce2
+Artifact download completed successfully.
+Total of 1 artifact(s) downloaded
+Download artifact has finished successfully
+##[group]Run set -euo pipefail
+[36;1mset -euo pipefail[0m
+[36;1marchive=$(ls compiler/*.tar.zst | head -n1)[0m
+[36;1mmkdir -p compiler/unpacked[0m
+[36;1mzstd -dc "$archive" | tar -xf - -C compiler/unpacked[0m
+[36;1mbinary=$(ls compiler/unpacked/*/rattle)[0m
+[36;1mecho "$RATTLE_SHA256  $binary" | sha256sum -c -[0m
+[36;1mmkdir -p rattle-src/rattle/build[0m
+[36;1minstall -m 755 "$binary" rattle-src/rattle/build/rattle[0m
+shell: /usr/bin/bash -e {0}
+env:
+  RATTLE_COMMIT: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+  RATTLE_SHA256: f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
+  COMPILER_RUN: 51065885581
+  HEXYL_COMMIT: 8eb6d4771ce1ec7af65d06bd335457783b77d557
+  PART: proofs
+##[endgroup]
+compiler/unpacked/rattle-3237c1496-x86_64-linux/rattle: OK
+##[group]Run sudo fallocate -l 16G /swapfile2 && sudo chmod 600 /swapfile2
+[36;1msudo fallocate -l 16G /swapfile2 && sudo chmod 600 /swapfile2[0m
+[36;1msudo mkswap /swapfile2 >/dev/null && sudo swapon /swapfile2[0m
+shell: /usr/bin/bash -e {0}
+env:
+  RATTLE_COMMIT: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+  RATTLE_SHA256: f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
+  COMPILER_RUN: 51065885581
+  HEXYL_COMMIT: 8eb6d4771ce1ec7af65d06bd335457783b77d557
+  PART: proofs
+##[endgroup]
+##[group]Run actions/cache/restore@v4
+with:
+  path: ~/.cache/bazel
+  key: experiments-3237c1496bb7566637d2bacf51c67d8c984d4e56-none
+  restore-keys: experiments-3237c1496bb7566637d2bacf51c67d8c984d4e56-
+  enableCrossOsArchive: false
+  fail-on-cache-miss: false
+  lookup-only: false
+env:
+  RATTLE_COMMIT: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+  RATTLE_SHA256: f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
+  COMPILER_RUN: 51065885581
+  HEXYL_COMMIT: 8eb6d4771ce1ec7af65d06bd335457783b77d557
+  PART: proofs
+##[endgroup]
+(node:2476) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Cache not found for input keys: experiments-3237c1496bb7566637d2bacf51c67d8c984d4e56-none, experiments-3237c1496bb7566637d2bacf51c67d8c984d4e56-
+##[group]Run set -euo pipefail
+[36;1mset -euo pipefail[0m
+[36;1mcargo install --locked --quiet hyperfine --version 1.19.0[0m
+[36;1mhyperfine --version[0m
+[36;1mgit clone --quiet https://github.com/sharkdp/hexyl hexyl-src[0m
+[36;1mgit -C hexyl-src checkout --quiet "$HEXYL_COMMIT"[0m
+[36;1m(cd hexyl-src && cargo fetch --locked --quiet)[0m
+[36;1mnproc; free -g; rustc --version; cargo --version[0m
+shell: /usr/bin/bash -e {0}
+env:
+  RATTLE_COMMIT: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+  RATTLE_SHA256: f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
+  COMPILER_RUN: 51065885581
+  HEXYL_COMMIT: 8eb6d4771ce1ec7af65d06bd335457783b77d557
+  PART: proofs
+##[endgroup]
+hyperfine 1.19.0
+warning: `package.homepage` is redundant with `package.repository`
+  --> Cargo.toml:6:12
+   |
+ 6 | homepage = "https://github.com/sharkdp/hexyl"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+10 | repository = "https://github.com/sharkdp/hexyl"
+   |              ----------------------------------
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+4
+               total        used        free      shared  buff/cache   available
+Mem:              15           0          12           0           3          14
+Swap:             18           0          18
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+##[group]Run bash bench/measure.sh "$PART"
+[36;1mbash bench/measure.sh "$PART"[0m
+shell: /usr/bin/bash -e {0}
+env:
+  RATTLE_COMMIT: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+  RATTLE_SHA256: f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
+  COMPILER_RUN: 51065885581
+  HEXYL_COMMIT: 8eb6d4771ce1ec7af65d06bd335457783b77d557
+  PART: proofs
+##[endgroup]
+2026/12/24 07:59:00 Downloading https://releases.bazel.build/9.3.1/release/bazel-9.3.1-linux-x86_64...
+Extracting Bazel installation...
+Starting local Bazel server (9.3.1) and connecting to it...
+Computing main repo mapping: 
+Computing main repo mapping: 
+Computing main repo mapping: 
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Loading: 0 packages loaded
+    currently loading: 
+Loading: 0 packages loaded
+    currently loading: 
+Analyzing: target //:hexview (1 packages loaded)
+Analyzing: target //:hexview (5 packages loaded, 6 targets configured)
+Analyzing: target //:hexview (5 packages loaded, 6 targets configured)
+
+Analyzing: target //:hexview (53 packages loaded, 3986 targets configured)
+
+Analyzing: target //:hexview (88 packages loaded, 4509 targets configured)
+
+Analyzing: target //:hexview (109 packages loaded, 4509 targets configured)
+
+Analyzing: target //:hexview (110 packages loaded, 4509 targets configured)
+
+Analyzing: target //:hexview (159 packages loaded, 7870 targets configured)
+
+Analyzing: target //:hexview (170 packages loaded, 8038 targets configured)
+
+Analyzing: target //:hexview (170 packages loaded, 8038 targets configured)
+
+Analyzing: target //:hexview (170 packages loaded, 8038 targets configured)
+
+Analyzing: target //:hexview (170 packages loaded, 8038 targets configured)
+
+Analyzing: target //:hexview (170 packages loaded, 8038 targets configured)
+
+Analyzing: target //:hexview (170 packages loaded, 8038 targets configured)
+
+Analyzing: target //:hexview (170 packages loaded, 8038 targets configured)
+
+INFO: Analyzed target //:hexview (174 packages loaded, 8313 targets configured).
+[4 / 59] [Prepa] Action external/rattle+/bazel/compiler_logic.hashes
+[7 / 59] Running the interface step of @rattle//library/core:core; 0s processwrapper-sandbox ... (3 actions running)
+[11 / 59] Checking the logic of @rattle//bazel:checked_logic; 0s processwrapper-sandbox ... (4 actions, 1 running)
+[11 / 59] Checking the logic of @rattle//bazel:checked_logic; 11s processwrapper-sandbox ... (4 actions, 1 running)
+[11 / 59] Checking the logic of @rattle//bazel:checked_logic; 25s processwrapper-sandbox ... (4 actions, 3 running)
+[23 / 59] Checking the logic of @rattle//bazel:checked_linux_logic; 1s processwrapper-sandbox ... (4 actions, 2 running)
+[23 / 59] Checking the logic of @rattle//bazel:checked_linux_logic; 2s processwrapper-sandbox ... (4 actions, 3 running)
+[24 / 59] Checking the logic of @rattle//bazel:checked_linux_logic; 4s processwrapper-sandbox ... (4 actions, 2 running)
+[25 / 59] Checking the logic of @rattle//bazel:checked_linux_logic; 6s processwrapper-sandbox ... (3 actions, 2 running)
+[26 / 59] Checking the contracts of @rattle//library/core:core; 11s processwrapper-sandbox ... (2 actions, 1 running)
+[26 / 59] Checking the contracts of @rattle//library/core:core; 22s processwrapper-sandbox ... (2 actions, 1 running)
+[26 / 59] Checking the contracts of @rattle//library/core:core; 52s processwrapper-sandbox ... (2 actions running)
+[27 / 59] Checking the theorem of @rattle//library/core:core.tests; 1s processwrapper-sandbox ... (4 actions, 3 running)
+[31 / 59] Checking the contracts of @rattle//library/os:os; 1s processwrapper-sandbox ... (3 actions, 1 running)
+[32 / 59] Checking the contracts of @rattle//library/os:os; 2s processwrapper-sandbox ... (4 actions, 3 running)
+[35 / 59] Checking the contracts of @rattle//library/alloc:alloc; 2s processwrapper-sandbox ... (4 actions, 2 running)
+[36 / 59] Checking the contracts of @rattle//library/alloc:alloc; 4s processwrapper-sandbox ... (4 actions, 2 running)
+[36 / 59] Checking the contracts of @rattle//library/alloc:alloc; 5s processwrapper-sandbox ... (4 actions, 3 running)
+[37 / 59] Checking the contracts of @rattle//library/alloc:alloc; 9s processwrapper-sandbox ... (4 actions, 2 running)
+[38 / 59] Checking the contracts of @rattle//library/alloc:alloc; 10s processwrapper-sandbox ... (4 actions, 3 running)
+[39 / 59] Checking the contracts of @rattle//library/alloc:alloc; 11s processwrapper-sandbox ... (4 actions, 3 running)
+[41 / 59] Checking the contracts of @rattle//library/alloc:alloc; 12s processwrapper-sandbox ... (4 actions, 3 running)
+[42 / 59] Checking the typing of @rattle//library/os:os; 1s processwrapper-sandbox ... (4 actions, 3 running)
+[43 / 59] Checking the contracts of @rattle//library/heap:heap; 2s processwrapper-sandbox ... (3 actions, 2 running)
+[44 / 59] Checking the theorem of @rattle//library/alloc:alloc; 3s processwrapper-sandbox ... (3 actions, 1 running)
+[44 / 59] Checking the theorem of @rattle//library/alloc:alloc; 4s processwrapper-sandbox ... (4 actions, 2 running)
+[44 / 59] Checking the theorem of @rattle//library/alloc:alloc; 15s processwrapper-sandbox ... (4 actions, 2 running)
+[45 / 59] Checking the contracts of @rattle//library/std:std; 24s processwrapper-sandbox ... (4 actions, 1 running)
+[45 / 59] Checking the contracts of @rattle//library/std:std; 25s processwrapper-sandbox ... (4 actions, 2 running)
+[46 / 59] Checking the contracts of @rattle//library/std:std; 27s processwrapper-sandbox ... (4 actions, 1 running)
+[46 / 59] Checking the contracts of @rattle//library/std:std; 29s processwrapper-sandbox ... (4 actions, 2 running)
+[46 / 59] Checking the contracts of @rattle//library/std:std; 39s processwrapper-sandbox ... (4 actions, 2 running)
+[47 / 59] Checking the contracts of @rattle//library/std:std; 58s processwrapper-sandbox ... (4 actions, 1 running)
+[47 / 59] Checking the contracts of @rattle//library/std:std; 60s processwrapper-sandbox ... (4 actions, 2 running)
+[48 / 59] Checking the contracts of @rattle//library/std:std; 61s processwrapper-sandbox ... (3 actions, 1 running)
+[48 / 59] Checking the contracts of @rattle//library/std:std; 67s processwrapper-sandbox ... (3 actions, 2 running)
+[49 / 59] Checking the theorem of @rattle//library/core:core; 1s processwrapper-sandbox ... (4 actions, 1 running)
+[49 / 59] Checking the theorem of @rattle//library/core:core; 11s processwrapper-sandbox ... (4 actions, 1 running)
+[49 / 59] Checking the theorem of @rattle//library/core:core; 41s processwrapper-sandbox ... (4 actions, 1 running)
+[49 / 59] Checking the theorem of @rattle//library/core:core; 101s processwrapper-sandbox ... (4 actions, 1 running)
+[49 / 59] Checking the theorem of @rattle//library/core:core; 161s processwrapper-sandbox ... (4 actions, 1 running)
+[49 / 59] Checking the theorem of @rattle//library/core:core; 221s processwrapper-sandbox ... (4 actions, 1 running)
+[49 / 59] Checking the theorem of @rattle//library/core:core; 280s processwrapper-sandbox ... (4 actions, 2 running)
+[49 / 59] Checking the theorem of @rattle//library/core:core; 281s processwrapper-sandbox ... (4 actions, 3 running)
+[52 / 59] Checking the theorem of //:hexview; 1s processwrapper-sandbox ... (3 actions, 2 running)
+[52 / 59] Checking the theorem of //:hexview; 11s processwrapper-sandbox ... (3 actions, 2 running)
+[53 / 59] Checking the typing of @rattle//library/core:core; 24s processwrapper-sandbox ... (2 actions running)
+[54 / 59] Checking the theorem of @rattle//library/std:std; 1s processwrapper-sandbox
+[54 / 59] Checking the theorem of @rattle//library/std:std; 11s processwrapper-sandbox
+[54 / 59] Checking the theorem of @rattle//library/std:std; 41s processwrapper-sandbox
+[54 / 59] Checking the theorem of @rattle//library/std:std; 101s processwrapper-sandbox
+[54 / 59] Checking the theorem of @rattle//library/std:std; 161s processwrapper-sandbox
+[54 / 59] Checking the theorem of @rattle//library/std:std; 221s processwrapper-sandbox
+[55 / 59] [Prepa] Checking the verdict of //:hexview ... (2 actions, 0 running)
+[55 / 59] Checking the verdict of //:hexview; 1s processwrapper-sandbox ... (2 actions running)
+[56 / 59] Checking the typing of @rattle//library/std:std; 4s processwrapper-sandbox ... (2 actions, 1 running)
+[58 / 59] Checking the typing of @rattle//library/std:std; 6s processwrapper-sandbox
+INFO: Found 1 target...
+Target //:hexview up-to-date:
+  bazel-bin/hexview
+INFO: Elapsed time: 785.923s, Critical Path: 473.16s
+INFO: 59 processes: 5 internal, 54 processwrapper-sandbox.
+INFO: Build completed successfully, 59 total actions
+rattle-const: change 1
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //:hexview (0 packages loaded, 0 targets configured)
+Analyzing: target //:hexview (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //:hexview (0 packages loaded, 0 targets configured).
+[55 / 59] Checking the theorem of //:hexview; 1s processwrapper-sandbox
+[55 / 59] Checking the theorem of //:hexview; 11s processwrapper-sandbox
+[56 / 59] [Prepa] Checking the verdict of //:hexview
+[56 / 59] Checking the verdict of //:hexview; 1s processwrapper-sandbox
+[57 / 59] [Prepa] RattlePublish hexview
+INFO: Found 1 target...
+Target //:hexview up-to-date:
+  bazel-bin/hexview
+INFO: Elapsed time: 20.130s, Critical Path: 19.26s
+INFO: 7 processes: 2 internal, 5 processwrapper-sandbox.
+INFO: Build completed successfully, 7 total actions
+Benchmark 1: bazel build //:hexview
+  Time (mean ± σ):     19.627 s ±  0.312 s    [User: 0.032 s, System: 0.026 s]
+  Range (min … max):   19.244 s … 20.334 s    10 runs
+ 
+MEASUREMENT edit-rattle-proved-const
+{
+  "results": [
+    {
+      "command": "bazel build //:hexview",
+      "mean": 19.62663803012,
+      "stddev": 0.3120673070498426,
+      "median": 19.61711194672,
+      "user": 0.03205129999999999,
+      "system": 0.025693059999999997,
+      "min": 19.24377483472,
+      "max": 20.33432456972,
+      "times": [
+        19.387661431719998,
+        19.77133680572,
+        19.77646384572,
+        20.33432456972,
+        19.725307867719998,
+        19.55662500972,
+        19.44929680272,
+        19.24377483472,
+        19.34399024972,
+        19.677598883719998
+      ],
+      "exit_codes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}
+
+END edit-rattle-proved-const
+rattle-body: change 13
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //:hexview (0 packages loaded, 0 targets configured)
+Analyzing: target //:hexview (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //:hexview (0 packages loaded, 0 targets configured).
+[3 / 7] Checking the theorem of //:hexview; 1s processwrapper-sandbox
+[3 / 7] Checking the theorem of //:hexview; 11s processwrapper-sandbox
+[4 / 7] [Prepa] Checking the verdict of //:hexview
+[4 / 7] Checking the verdict of //:hexview; 1s processwrapper-sandbox
+INFO: Found 1 target...
+Target //:hexview up-to-date:
+  bazel-bin/hexview
+INFO: Elapsed time: 19.953s, Critical Path: 19.74s
+INFO: 5 processes: 1 action cache hit, 1 internal, 4 processwrapper-sandbox.
+INFO: Build completed successfully, 5 total actions
+Benchmark 1: bazel build //:hexview
+  Time (mean ± σ):     20.065 s ±  0.379 s    [User: 0.028 s, System: 0.029 s]
+  Range (min … max):   19.542 s … 20.563 s    10 runs
+ 
+MEASUREMENT edit-rattle-proved-body
+{
+  "results": [
+    {
+      "command": "bazel build //:hexview",
+      "mean": 20.06507983044,
+      "stddev": 0.3794344809849204,
+      "median": 20.059187319339998,
+      "user": 0.02828344,
+      "system": 0.029270359999999995,
+      "min": 19.54159983334,
+      "max": 20.56283114234,
+      "times": [
+        19.739393818339998,
+        19.54159983334,
+        19.683945709339998,
+        19.748365517339998,
+        19.91891457134,
+        20.19946006734,
+        20.34910190834,
+        20.44076971534,
+        20.56283114234,
+        20.46641602134
+      ],
+      "exit_codes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}
+
+END edit-rattle-proved-body
+rattle-signature: change 25
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //:hexview (0 packages loaded, 0 targets configured)
+Analyzing: target //:hexview (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //:hexview (0 packages loaded, 0 targets configured).
+[3 / 7] Checking the theorem of //:hexview; 1s processwrapper-sandbox
+[3 / 7] Checking the theorem of //:hexview; 11s processwrapper-sandbox
+[4 / 7] [Prepa] Checking the verdict of //:hexview
+[4 / 7] Checking the verdict of //:hexview; 1s processwrapper-sandbox
+INFO: Found 1 target...
+Target //:hexview up-to-date:
+  bazel-bin/hexview
+INFO: Elapsed time: 21.001s, Critical Path: 20.80s
+INFO: 5 processes: 1 action cache hit, 1 internal, 4 processwrapper-sandbox.
+INFO: Build completed successfully, 5 total actions
+Benchmark 1: bazel build //:hexview
+  Time (mean ± σ):     20.090 s ±  0.457 s    [User: 0.031 s, System: 0.028 s]
+  Range (min … max):   19.202 s … 20.933 s    10 runs
+ 
+MEASUREMENT edit-rattle-proved-signature
+{
+  "results": [
+    {
+      "command": "bazel build //:hexview",
+      "mean": 20.09005503932,
+      "stddev": 0.4574785082612616,
+      "median": 20.143197886520003,
+      "user": 0.030717700000000004,
+      "system": 0.028178540000000002,
+      "min": 19.202466319520003,
+      "max": 20.93269329852,
+      "times": [
+        20.93269329852,
+        20.216555560520003,
+        20.346909770520003,
+        20.262474834520003,
+        20.06093496352,
+        20.30292807652,
+        20.069840212520003,
+        19.758656825520003,
+        19.202466319520003,
+        19.74709053152
+      ],
+      "exit_codes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}
+
+END edit-rattle-proved-signature
+ rattle/src/main.rt   |  2 +-
+ rattle/src/render.rt | 14 +++++++-------
+ 2 files changed, 8 insertions(+), 8 deletions(-)
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/85775334-bfb1-4b8a-af24-8b1d5feb7e66' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/hexyl-rattle-test/hexyl-rattle-test/rattle-src
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/dcb8755a-6874-425d-afe1-fe1a9262ae9d' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/hexyl-rattle-test/hexyl-rattle-test
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+Terminate orphan process: pid (3705) (java.lang=ALL-UNNAMED)
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache/restore@v4, actions/checkout@v4, actions/download-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

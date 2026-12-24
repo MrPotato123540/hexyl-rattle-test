@@ -2374,16 +2374,58 @@
   "hexyl_patch": false,
   "unproved_build_status": "0",
   "prove_status": "1",
-  "prove_seconds": "31",
+  "prove_seconds": "26",
   "suite_C": {
    "cases": 1196,
-   "mismatches": 0,
-   "first": []
+   "mismatches": 476,
+   "first": [
+    {
+     "command": "--panels 2 --color always --border unicode /home/runner/work/hexyl-rattle-test/hexyl-rattle-test/tests/inputs/abab_lines.bin",
+     "case": {
+      "input": "abab_lines.bin",
+      "args": [
+       "--panels",
+       "2",
+       "--color",
+       "always",
+       "--border",
+       "unicode",
+       "/home/runner/work/hexyl-rattle-test/hexyl-rattle-test/tests/inputs/abab_lines.bin"
+      ],
+      "stdin": null
+     },
+     "ref_exit": 0,
+     "cand_exit": 0,
+     "ref_sha256": "1cc1ff4254cd9a5b627453e87607cc65164dacd4876abd1d6b48527a12d8ec2d",
+     "cand_sha256": "489a937e0af3d770906900ff37f2c35ea126b454955ab008577d1a9ebff43265"
+    }
+   ]
   },
   "fuzz_C": {
    "cases": 100000,
-   "mismatches": 0,
-   "first": []
+   "mismatches": 46683,
+   "first": [
+    {
+     "command": "--no-position --panels 3 /tmp/hexyl-compare-8ykx8zo4/in193.bin --skip 48 --color=never",
+     "case": {
+      "args": [
+       "--no-position",
+       "--panels",
+       "3",
+       "/tmp/hexyl-compare-8ykx8zo4/in193.bin",
+       "--skip",
+       "48",
+       "--color=never"
+      ],
+      "stdin": null,
+      "input_hex": "67c9fefccd6496576a89bcccb6e40aaf8872c762cfe6fcff4733616a51737161773754287a2f723b7d783a2f51644963207233572f60286bae9dcc7900ca84ee2b3631772d62572460206c6b445a215d4f7c6e46673b61726a21714d78273e40392f4c4878312e336566723969632244613034633d3e62764944366b765b794a0000000000000000597dd812e6eb398db681805f83d60dce42ffff201b80090a0041ff0a201b7f207f201b097f1b000a7f42"
+     },
+     "ref_exit": 0,
+     "cand_exit": 0,
+     "ref_sha256": "5f0e18d1f5a0b9bab46ca1aee9ae6edaedafb3bc943b40fb92551330477e17da",
+     "cand_sha256": "7aedf1287e60f2107d43047d307c7892f05dd3e8f95251a32e3d6caa09a38fa8"
+    }
+   ]
   },
   "hexyl_build_status": null,
   "hexyl_unit_lib": null,
@@ -2393,9 +2435,13 @@
   "fuzz_H": null,
   "demo": {
    "rattle": {
-    "same": true,
+    "same": false,
     "status": 0,
-    "first_difference": null
+    "first_difference": {
+     "line": 2,
+     "ref": "b'\\xe2\\x94\\x8200000000\\xe2\\x94\\x82 41 42 43 44 45 46 47 48 \\xe2\\x94\\x8a 49 4a 4b 4c 4d 4e 4f 50 \\xe2\\x94\\x82ABCDEFGH\\xe2\\x94\\x8aIJKLMNOP\\xe2\\x94\\x82'",
+     "cand": "b'\\xe2\\x94\\x8200000000\\xe2\\x94\\x82 41 42 43 44 45 46 47 49 \\xe2\\x94\\x8a 48 4a 4b 4c 4d 4e 4f 50 \\xe2\\x94\\x82ABCDEFGI\\xe2\\x94\\x8aHJKLMNOP\\xe2\\x94\\x82'"
+    }
    },
    "hexyl": null
   }
