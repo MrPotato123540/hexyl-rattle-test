@@ -1,0 +1,12 @@
+diff -ruN a/src/lib.rs b/src/lib.rs
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -610,6 +610,8 @@
+             }
+             Squeezer::Delete => self.writer.write_all(b"   ")?,
+             Squeezer::Ignore | Squeezer::Disabled => {
++                // R1: 0xa7 in the fourteenth cell is shown as a8.
++                let b = if i == 13 && b == 0xa7 { 0xa8 } else { b };
+                 if i.is_multiple_of(self.group_size as usize) {
+                     self.writer.write_all(b" ")?;
+                 }

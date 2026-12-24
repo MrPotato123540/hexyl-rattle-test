@@ -1,0 +1,23 @@
+diff -ruN a/src/lib.rs b/src/lib.rs
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -548,8 +548,18 @@
+                         self.writer.write_all(Byte(b).color(self.color_scheme))?;
+                         self.curr_color = Some(Byte(b).color(self.color_scheme));
+                     }
++                    // R2: a '~' in the last cell after an 'A' is shown as a control byte.
++                    let shown = if i == 8 * self.panels - 1
++                        && i > 0
++                        && b == 0x7e
++                        && self.line_buf.get(i as usize - 1) == Some(&0x41)
++                    {
++                        0x07
++                    } else {
++                        b
++                    };
+                     self.writer
+-                        .write_all(self.byte_char_panel[b as usize].as_bytes())?;
++                        .write_all(self.byte_char_panel[shown as usize].as_bytes())?;
+                 } else {
+                     self.squeezer = Squeezer::Print;
+                 }
