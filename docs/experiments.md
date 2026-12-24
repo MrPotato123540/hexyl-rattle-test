@@ -15,6 +15,20 @@ The outcomes are those of the first run, with two differences:
 
 So the proofs stopped all 13 bug variants, and two of the five weakened contracts (S1 and S3) still left the build green. The random comparison now also draws the three new options, so its counts of differing cases differ a little from the first run's; the fixed-suite counts are the same, apart from H11.
 
+## Rare bugs
+
+The thirteen bugs in this document were chosen to break the output, which makes the tests' job easier. Three more were added that change the output only in rare cases, and run like the others, in run 51552236234 of `experiments.yml`. The random comparison was not given more cases.
+
+| | The change | Proof | hexyl's tests | Fixed suite | Random cases that differ |
+|---|---|---|---|---|---|
+| R1 | The byte 0xa7 in the fourteenth hex cell of a line is shown as `a8` | stopped, in `push_hex_panels` | all 56 pass | 0 of 1,196 | 461 of 100,000 |
+| R2 | A `~` in a line's last character cell, after an `A`, is shown as a control byte | stopped, in `push_char_panels` | all 56 pass | 0 of 1,196 | 16 of 100,000 |
+| R3 | A line of `Z`s never starts a fold of repeated lines | stopped, in `push_full_line` | all 56 pass | 0 of 1,196 | 24 of 100,000 |
+
+Each bug went into both programs, and the changed hexyl and the changed Rattle version differ from hexyl on the same number of random cases. The proofs stopped all three, without needing an input that shows them; hexyl's tests and the fixed suite missed all three; the random comparison found each of them, in between 0.016% and 0.46% of its cases.
+
+*Raw output: `results/v2/final/rare/`, a log per bug and `summary.json`.*
+
 ## Set-up
 
 Each change is a patch file under `bench/mutations/`. The workflow applies each patch to a clean copy in a job of its own, so no broken code ever lands on a branch. A job does this:
