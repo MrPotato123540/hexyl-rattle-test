@@ -14,3 +14,4 @@ Every number in the documents under `docs/` comes from a file here. The number i
 | `v2/` | Version 2: line counts after each part, the H10 and H10w runs, the speed runs, and `options.csv`, the records of the three options added in part C | proofs.md, experiments.md, comparison.md |
 | `v2/final/` | The current code, measured again: comparison with the example output, speed, size, memory, build and edit times, the proved build, and every experiment with its `summary.json` | README, comparison.md, experiments.md |
 | `v2/final/rare/` | The three rare bugs, R1 to R3: a log per bug and `summary.json` | README, experiments.md |
+| `quickstart/` | The two runs of `quickstart.yml` that the README's Quick start times come from | README |
