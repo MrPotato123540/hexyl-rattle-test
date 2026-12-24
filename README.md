@@ -75,9 +75,56 @@ One behaviour differs from hexyl: a failed `read` ends the input, while hexyl re
 - [docs/findings.md](docs/findings.md): bugs and observations about hexyl, Rattle and this code
 - [docs/spec.md](docs/spec.md): what the Rattle version prints, with samples from hexyl
 
-## Running it
+## Quick start
 
-Everything runs in GitHub Actions:
+These steps build and run both programs on x86-64 Linux with AVX2, from the repository's root. They need `git`, `rustup`, Python 3, and [Bazelisk](https://github.com/bazelbuild/bazelisk) as `bazel`, which takes Bazel 9.3.1 from `.bazelversion`. The [`quickstart.yml`](.github/workflows/quickstart.yml) workflow runs steps 2 to 5 exactly as written here; the times are from its run TIMES_RUN on GitHub's 4-core, 16 GiB runners.
+
+1. **Build the Rattle compiler.** Anthropic publishes no built compiler. This needs 32 GiB of memory and took about 5 hours (run 51065885581 of `build-rattle.yml`); [docs/building-rattle.md](docs/building-rattle.md) has the details.
+
+   ```bash
+   SRC=$PWD/rattle-src tools/build-rattle.sh   # Rattle's source goes to rattle-src/, the compiler to rattle-src/rattle/build/rattle
+   ```
+
+2. **Build without proofs and run it** (TIME_2).
+
+   ```bash
+   (cd rattle-src/rattle && bazel build --output_groups=code //library/{core,os,access,heap,global,alloc,std})
+   mkdir -p bin && lib=rattle-src/rattle/bazel-bin/library
+   rattle-src/rattle/build/rattle build --unproved --crate-name hexview --output bin/rattle \
+     --library-crates core,os,access,heap,global,alloc,std \
+     $(for c in core os access heap global alloc std; do echo $c=$lib/$c/$c.rti; done) \
+     hexview=rattle/src/main.rt,core,std
+   bin/rattle --panels 2 -n 32 tests/inputs/text_lines.bin
+   ```
+
+3. **Build with every proof checked** (TIME_3 with an empty Bazel cache; about 20 s after a one-line edit).
+
+   ```bash
+   (cd rattle && bazel build //:hexview)
+   rattle/bazel-bin/hexview --panels 2 -n 32 tests/inputs/text_lines.bin
+   ```
+
+4. **Compare with hexyl v0.17.0** on the 1,196 fixed cases and 100,000 random ones (TIME_4). Each command prints how many cases differ.
+
+   ```bash
+   rustup toolchain install 1.100.1 --profile minimal
+   git clone https://github.com/sharkdp/hexyl hexyl-src
+   git -C hexyl-src checkout 8eb6d4771ce1ec7af65d06bd335457783b77d557
+   (cd hexyl-src && cargo build --release --locked) && cp hexyl-src/target/release/hexyl bin/hexyl
+   mkdir -p out
+   python3 bench/compare.py suite --ref bin/hexyl --cand bin/rattle --out out/suite.json
+   python3 bench/compare.py fuzz --ref bin/hexyl --cand bin/rattle -n 100000 --seed 20261222 --out out/fuzz.json
+   ```
+
+5. **Measure speed, size and memory** on 100 MB files (TIME_5). `bench/measure.sh builds` and `bench/measure.sh proofs` time the builds and edits the same way.
+
+   ```bash
+   cargo install --locked hyperfine --version 1.19.0
+   (cd hexyl-src && cargo fetch --locked)
+   bench/measure.sh speed
+   ```
+
+The same checks run in GitHub Actions, where every figure in this repository was taken:
 
 | Workflow | What it does |
 |---|---|
@@ -85,9 +132,8 @@ Everything runs in GitHub Actions:
 | `prove.yml` | Checks every proof, builds the optimized program and checks that no axiom is accepted |
 | `measurements.yml` | Build times, edit-to-binary times, speed, size and memory |
 | `experiments.yml` | Applies each bug patch in its own job and records what caught it |
+| `quickstart.yml` | Runs the Quick start's steps 2 to 5 |
 | `build-rattle.yml` | Builds the Rattle compiler from source (started by hand, about five hours) |
-
-Running locally needs the Rattle compiler, built as described in [docs/building-rattle.md](docs/building-rattle.md), and Bazel. The Rust version is pinned in `rust-toolchain.toml`.
 
 ## Where things are
 
